@@ -1,0 +1,24 @@
+# Enable only after the Worker hostname, origin DNS and ingress are reviewed.
+services:
+  app:
+    environment:
+      APP_URL: https://${TREK_PUBLIC_HOST:?Set TREK_PUBLIC_HOST in .env}
+      ALLOWED_ORIGINS: https://${TREK_PUBLIC_HOST:?Set TREK_PUBLIC_HOST in .env}
+      COOKIE_SECURE: "true"
+      FORCE_HTTPS: "true"
+      TRUST_PROXY: "1"
+  proxy:
+    image: caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+    env_file: [.env.edge]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./state/caddy:/data
+      - ./state/caddy-config:/config
+    mem_limit: 96m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}

@@ -1,0 +1,35 @@
+name: trek-osaka
+services:
+  app:
+    image: trek-osaka:5.0.1-details
+    build:
+      context: ..
+      dockerfile: local-osaka/Dockerfile.client
+    container_name: trek-osaka-local
+    ports:
+      - "127.0.0.1:4180:3000"
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TZ: Asia/Tokyo
+      DEFAULT_LANGUAGE: zh-TW
+      COOKIE_SECURE: "false"
+      APP_URL: http://localhost:4180
+      ALLOWED_ORIGINS: http://localhost:4180,http://127.0.0.1:4180
+    volumes:
+      - ./state/data:/app/data
+      - ./state/uploads:/app/uploads
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s

@@ -1,0 +1,13 @@
+{
+  "name": "trek-osaka",
+  "account_id": "cccdfd0b868dad60d923752ef83abc49",
+  "main": "proxy.mjs",
+  "compatibility_date": "2026-10-31",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "TREK_ORIGIN": "https://trek.35.212.151.32.sslip.io",
+    "TREK_PUBLIC_HOST": "trek-osaka.evavesun.workers.dev"
+  }
+}

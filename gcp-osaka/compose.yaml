@@ -1,0 +1,41 @@
+name: trek-osaka-gcp
+services:
+  app:
+    image: trek-osaka:5.0.1-gcp
+    platform: linux/amd64
+    pull_policy: never
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, KILL]
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    ports:
+      - "127.0.0.1:4180:3000"
+    env_file: [.env.runtime]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=256
+      PORT: "3000"
+      TZ: Asia/Tokyo
+      DEFAULT_LANGUAGE: zh-TW
+      APP_URL: http://localhost:4180
+      ALLOWED_ORIGINS: http://localhost:4180,http://127.0.0.1:4180
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./state/data:/app/data
+      - ./state/uploads:/app/uploads
+    mem_limit: 640m
+    memswap_limit: 1280m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}
+    healthcheck:
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s

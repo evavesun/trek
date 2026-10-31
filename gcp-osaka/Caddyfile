@@ -1,0 +1,13 @@
+{$TREK_ORIGIN_HOST} {
+	@unauthorized not header X-Trek-Origin-Token {$TREK_ORIGIN_TOKEN}
+	respond @unauthorized 403
+	reverse_proxy app:3000 {
+		header_up -X-Trek-Origin-Token
+		header_up Host {$TREK_PUBLIC_HOST}
+		header_up X-Forwarded-Host {$TREK_PUBLIC_HOST}
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-For {http.request.header.X-Trek-Client-IP}
+		header_up -X-Trek-Client-IP
+		flush_interval -1
+	}
+}

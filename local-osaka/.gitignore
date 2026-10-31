@@ -1,0 +1,6 @@
+.env.local
+LOGIN.txt
+state/
+snapshots/
+import-report.json
+__pycache__/
