@@ -16,6 +16,29 @@ import type { LegAlternatives } from '../../../../src/components/Roadtrip/useRou
 import { openLeg } from '../../../helpers/legAlternatives'
 import { RT_ALT_BAR_LIFT } from '../../../../src/mobile/screens/trip/roadtrip/useMRtAlternatives'
 import { corePoiCategories, pluginPoiCategories } from '../../../../src/components/Map/usePoiCategories'
+import { fireEvent } from '../../../helpers/render'
+
+it('shows only a tour and its stops, with working details and return controls', () => {
+  const tourMapFocus = {
+    placeId: 42, name: 'Umeda walk', key: 'tour:42:1', places: [],
+    route: [[[34.7, 135.5], [34.71, 135.51]]], routeColors: [{ line: 'green', casing: 'green' }],
+    stops: [{ id: 'a', lat: 34.7, lng: 135.5, name: 'Cafe', label: '1' }],
+    focusPoints: [[34.7, 135.5], [34.71, 135.51]], selectedStop: null, loading: false, failed: false,
+  } as NonNullable<TripPlanner['tourMapFocus']>
+  const closeTourMap = vi.fn(), openTourMapDetails = vi.fn(), selectTourMapStop = vi.fn()
+  renderArea({}, { tourMapFocus, closeTourMap, openTourMapDetails, selectTourMapStop, overviewActive: true,
+    tripOverview: { lines: [], lineColors: [], segments: [], focusPoints: [], days: [], distance: 0, duration: 0 } as unknown as TripPlanner['tripOverview'] })
+  expect(mocks.props).toMatchObject({
+    places: [], route: tourMapFocus.route, plannerWaypoints: tourMapFocus.stops,
+    reservations: [], visibleConnectionIds: [], pois: [], showTransitRoutes: false,
+    dawarichTrack: null, routeSegments: [], routeVias: [],
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+  expect(openTourMapDetails).toHaveBeenCalledOnce()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to trip map' }))
+  expect(closeTourMap).toHaveBeenCalledOnce()
+  expect(screen.queryByText('Total distance')).toBeNull()
+})
 
 // FE-MOB-MAPAREA-001 to FE-MOB-MAPAREA-051
 //

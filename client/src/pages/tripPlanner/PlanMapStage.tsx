@@ -15,12 +15,14 @@ import { RoadtripAlternativesBar } from './plannerLazy'
 import { LazyPanel } from './LazyPanel'
 import type { useTripPlanner } from './useTripPlanner'
 import type { useTripPlannerPage } from './useTripPlannerPage'
+import TourMapFocusBar from '../../components/Tours/TourMapFocusBar'
+import { tourFocusMapProps } from './useTourMapFocus'
 
 type Planner = ReturnType<typeof useTripPlanner>
 type PageState = ReturnType<typeof useTripPlannerPage>
 
 // Picked per concern so the key lists stay short and typed by the hook that owns them.
-type StageTrip = Pick<Planner, 'tripId' | 'trip' | 'can' | 'days' | 'places' | 'assignments' | 'tripAccommodations' | 'reservations' | 'isMobile' | 'selectedDayId' | 'selectedPlaceId' | 'selectedPlace' | 'showDayDetail' | 'handleSelectDay'>
+type StageTrip = Pick<Planner, 'tripId' | 'trip' | 'can' | 'days' | 'places' | 'assignments' | 'tripAccommodations' | 'reservations' | 'isMobile' | 'selectedDayId' | 'selectedPlaceId' | 'selectedPlace' | 'showDayDetail' | 'handleSelectDay' | 'tourMapFocus' | 'closeTourMap' | 'openTourMapDetails' | 'selectTourMapStop'>
 type StageMap = Pick<Planner,
   | 'mapPlaces' | 'dayPlaces' | 'dayOrderMap' | 'mapTileUrl' | 'fitKey' | 'mapLocked' | 'toggleMapLocked' | 'mapFocusPoints'
   | 'route' | 'routeWalking' | 'routeSegments' | 'routeVias' | 'transitRoutesShown'
@@ -77,6 +79,7 @@ export function PlanMapStage({
   mobileSidebarOpen, showPlaceForm, showMembersModal, showReservationModal,
   poi, tourMap, leftPanelPx, rightPanelPx, mapInsetLeft, mapInsetRight,
   glMap, setGlMap, poiPillEnabled, mapPois, distanceUnit, inspectorHeight,
+  tourMapFocus, closeTourMap, openTourMapDetails, selectTourMapStop,
 }: Readonly<PlanMapStageProps>): ReactElement {
   // One selected day scopes the whole overview map, while the legend keeps all
   // days available. Reuse its already-routed geometry instead of routing again.
@@ -181,11 +184,20 @@ export function PlanMapStage({
         onMapReady={setGlMap}
         // The assistant's suggestions, camera and pin marks (useAssistantMapLink).
         {...assistantMap}
+        {...(tourMapFocus ? tourFocusMapProps(tourMapFocus) : {})}
+        onPlannerWaypointClick={tourMapFocus ? selectTourMapStop : undefined}
+        {...(tourMapFocus ? { fitPadding: { top: 110, bottom: 40, left: mapInsetLeft + 24, right: mapInsetRight + 24 } } : {})}
       />
+
+      {tourMapFocus && (
+        <div className="pointer-events-none absolute z-[26]" style={{ top: 14, left: mapInsetLeft + 12, right: mapInsetRight + 12 }}>
+          <TourMapFocusBar focus={tourMapFocus} onClose={closeTourMap} onDetails={openTourMapDetails} />
+        </div>
+      )}
 
       {/* Over the map rather than in a dialog: the answer to "which of these" is the
           roads drawn behind it, so covering them to ask would hide the point. */}
-      {routeAlternatives.open && (
+      {!tourMapFocus && routeAlternatives.open && (
         <div style={{ position: 'absolute', bottom: 18, left: '50%', /* rtl-lint-disable: centred on the map */ transform: 'translateX(-50%)', zIndex: 26, pointerEvents: 'none', display: 'flex', justifyContent: 'center' }}>
           <LazyPanel id="roadtrip-alternatives">
             <RoadtripAlternativesBar
@@ -204,7 +216,7 @@ export function PlanMapStage({
           bottom-left corner, where Leaflet's base-layer switcher sits at
           z-index 1000 and would cover this. The right corner is free on both
           renderers: the locate button that lives there is phone-only. */}
-      {(!roadtripActive || dawarichEnabled) && (
+      {!tourMapFocus && (!roadtripActive || dawarichEnabled) && (
         <div className="hidden md:flex" style={{
           position: 'absolute', bottom: 18, right: mapInsetRight + 14, zIndex: 26, // rtl-lint-disable: measured from the right panel's inset
           pointerEvents: 'none', flexDirection: 'column', alignItems: 'flex-end', gap: 8,
@@ -235,7 +247,7 @@ export function PlanMapStage({
         </div>
       )}
 
-      {(poiPillEnabled || glMap) && (
+      {!tourMapFocus && (poiPillEnabled || glMap) && (
         <div className="hidden md:flex" style={{
           position: 'absolute', top: 14,
           // Centred on the corridor the panels leave, not on the viewport: at
@@ -256,7 +268,7 @@ export function PlanMapStage({
 
       {/* Mobile: the compass/reset-orientation control lives centre-top on its own
           (the desktop cluster above is hidden below md), between the edge Plan/Places tabs. */}
-      {glMap && (
+      {!tourMapFocus && glMap && (
         <div className="flex md:hidden" style={{ position: 'absolute', top: 14, left: '50%', /* rtl-lint-disable: centred on the map */ transform: 'translateX(-50%)', zIndex: 25, pointerEvents: 'none' }}>
           <MapCompassPill map={glMap} />
         </div>
@@ -264,7 +276,7 @@ export function PlanMapStage({
 
       {/* Mobile POI search controls live in a portal like the Plan/Places
           buttons so map touch handlers cannot swallow the tap targets. */}
-      {poiPillEnabled && !focusedDay && !mobileSidebarOpen && !showPlaceForm && !showMembersModal && !showReservationModal && createPortal(
+      {!tourMapFocus && poiPillEnabled && !focusedDay && !mobileSidebarOpen && !showPlaceForm && !showMembersModal && !showReservationModal && createPortal(
         <div data-testid="mobile-poi-category-pill" className="flex md:hidden" style={{ position: 'fixed', insetInline: 12, bottom: 'calc(var(--bottom-nav-h, 0px) + 12px)', justifyContent: 'center', zIndex: 100, pointerEvents: 'none' }}>
           <PoiCategoryPill categories={poi.categories} active={poi.active} onToggle={poi.toggle} loadingKeys={poi.loadingKeys} errorKeys={poi.errorKeys} moved={poi.moved} onSearchArea={poi.searchArea} />
         </div>,

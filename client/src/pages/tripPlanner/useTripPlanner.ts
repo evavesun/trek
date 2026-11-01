@@ -1,4 +1,5 @@
 import { useTourVisitsSync } from '../../components/Tours/walk/useTourVisitsSync'
+import { useTourMapFocus } from './useTourMapFocus'
 import { useRoadtripSettings } from '../../hooks/useRoadtripSettings'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router'
@@ -501,16 +502,28 @@ export function useTripPlanner() {
     tripId, isMobile, mapLocked, mapPlaces, assignments: assistantView.assignments, markersLocked: assistantView.markersLocked, selectDay: handleSelectDay,
   })
 
+  const tourMap = useTourMapFocus({
+    tripId, selectedDayId, activeTab, toursEnabled, tours, places, setSelectedPlaceId, selectAssignment,
+    refit: () => setFitKey(key => key + 1),
+  })
   const handlePlaceClick = useCallback((placeId: number | null, assignmentId?: number | null) => {
+    if (placeId != null && activeTab === 'plan' && toursEnabled && tourPlaceIds.has(placeId)) {
+      tourMap.openTourMap(placeId, assignmentId)
+      return
+    }
     if (assignmentId) {
       selectAssignment(assignmentId, placeId)
     } else {
       setSelectedPlaceId(placeId)
     }
     if (placeId) { if (showDayDetailRef.current) stashedDayDetailRef.current = showDayDetailRef.current; setShowDayDetail(null); setLeftCollapsed(false); setRightCollapsed(false) }
-  }, [selectAssignment, setSelectedPlaceId])
+  }, [selectAssignment, setSelectedPlaceId, activeTab, toursEnabled, tourPlaceIds, tourMap.openTourMap])
 
   const handleMarkerClick = useCallback((placeId?: number) => {
+    if (placeId != null && activeTab === 'plan' && toursEnabled && tourPlaceIds.has(placeId)) {
+      tourMap.openTourMap(placeId)
+      return
+    }
     if (placeId === undefined) {
       setSelectedPlaceId(null)
       return
@@ -543,7 +556,7 @@ export function useTripPlanner() {
       }
     }
     setLeftCollapsed(false); setRightCollapsed(false)
-  }, [selectAssignment, selectedAssignmentId, selectedPlaceId, setSelectedPlaceId])
+  }, [selectAssignment, selectedAssignmentId, selectedPlaceId, setSelectedPlaceId, activeTab, toursEnabled, tourPlaceIds, tourMap.openTourMap])
 
   const handleMapClick = useCallback(() => {
     setSelectedPlaceId(null)
@@ -720,7 +733,7 @@ export function useTripPlanner() {
     startResizeLeft, startResizeRight, nudgeLeft, nudgeRight, resizeMin, resizeMax,
     selectedPlaceId, selectedAssignmentId, setSelectedPlaceId, selectAssignment,
     toursEnabled, toursMode, setToursMode, tours, toursLoading, tourDataReady, tourPlaceIds,
-    reloadTourPlaceIds, invalidateTourPlaceIds, upsertTour, selectedTour, tourStageStops,
+    reloadTourPlaceIds, invalidateTourPlaceIds, upsertTour, selectedTour, tourStageStops, ...tourMap,
     showDayDetail, setShowDayDetail, dayDetailCollapsed, setDayDetailCollapsed,
     stayPickerDayId, setStayPickerDayId,
     showPlaceForm, setShowPlaceForm, editingPlace, setEditingPlace,

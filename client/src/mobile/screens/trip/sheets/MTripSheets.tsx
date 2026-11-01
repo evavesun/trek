@@ -42,7 +42,8 @@ import { focusDialog, trapTab } from '../../../../components/shared/dialogFocus'
 /** The one global mobile tour-detail owner, independent of which surface selected it. */
 export function MSelectedTourDetail({ planner }: Pick<MTripSheetsProps, 'planner'>) {
   const panelRef = useRef<HTMLDivElement>(null)
-  const selectedTourId = planner.selectedTour?.place_id ?? null
+  const visible = planner.tourMapDetailsOpen !== false
+  const selectedTourId = visible ? planner.selectedTour?.place_id ?? null : null
   const selectedPlaceId = planner.selectedPlace?.id ?? null
   useEffect(() => {
     if (selectedTourId == null || selectedPlaceId == null) return
@@ -55,7 +56,8 @@ export function MSelectedTourDetail({ planner }: Pick<MTripSheetsProps, 'planner
       const openPanels = document.querySelectorAll('[data-m-sheet="open"]')
       if (openPanels.length && openPanels[openPanels.length - 1] !== panel) return
       event.preventDefault()
-      planner.setSelectedPlaceId(null)
+      if (planner.tourMapFocus) planner.closeTourMapDetails()
+      else planner.setSelectedPlaceId(null)
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
@@ -65,10 +67,14 @@ export function MSelectedTourDetail({ planner }: Pick<MTripSheetsProps, 'planner
     }
   }, [planner.setSelectedPlaceId, selectedPlaceId, selectedTourId])
 
-  if (!planner.selectedTour || !planner.selectedPlace) return null
+  if (!visible || !planner.selectedTour || !planner.selectedPlace) return null
+  const close = () => {
+    if (planner.tourMapFocus) planner.closeTourMapDetails()
+    else planner.setSelectedPlaceId(null)
+  }
 
   return createPortal(
-    <div className="bg-[rgba(0,0,0,0.3)]" style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 'var(--bottom-nav-h)' }} role="presentation" onClick={() => planner.setSelectedPlaceId(null)}>
+    <div className="bg-[rgba(0,0,0,0.3)]" style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 'var(--bottom-nav-h)' }} role="presentation" onClick={close}>
       <div ref={panelRef} style={{ width: '100%', maxHeight: '85vh' }} role="dialog" aria-modal="true" aria-label={planner.selectedPlace.name}
         data-m-sheet="open"
         tabIndex={-1} onClick={event => event.stopPropagation()} onKeyDown={event => trapTab(event, panelRef.current!)}>
@@ -83,7 +89,7 @@ export function MSelectedTourDetail({ planner }: Pick<MTripSheetsProps, 'planner
           readOnly
           canEdit={false}
           canAssign={planner.can('day_edit', planner.trip)}
-          onClose={() => planner.setSelectedPlaceId(null)}
+          onClose={close}
           onAssignToDay={planner.handleAssignToDay}
           onRemoveAssignment={planner.handleRemoveAssignment}
         />

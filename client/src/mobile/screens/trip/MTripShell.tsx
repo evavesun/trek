@@ -214,6 +214,12 @@ export default function MTripShell({
   const distanceUnit = useSettingsStore(s => s.settings.distance_unit)
 
   const [view, setView] = useState<MTripView>('plan')
+  const tourFocusKey = planner.tourMapFocus?.key
+  useEffect(() => {
+    if (!tourFocusKey) return
+    setView('map')
+    setMode('go')
+  }, [tourFocusKey])
   // Its own state rather than a share of `view`: the two tabs carry different
   // things on the same map, and forcing one into the other's half is the kind of
   // coupling nobody can predict from the outside.
@@ -302,6 +308,7 @@ export default function MTripShell({
   }
 
   const setTravelMode = (next: MTripMode) => {
+    if (planner.tourMapFocus) planner.closeTourMap()
     setBrowseFromEdit(next === 'browse' && mode === 'edit')
     setMode(next)
     setView('plan')
@@ -350,6 +357,7 @@ export default function MTripShell({
   }
 
   const toggleView = () => {
+    if (planner.tourMapFocus) planner.closeTourMap()
     const next = view === 'plan' ? 'map' : 'plan'
     setView(next)
     if (mode === 'browse') setMode('go')

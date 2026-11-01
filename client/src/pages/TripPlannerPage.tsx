@@ -63,6 +63,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
   // Page = wiring container: the entire planner state machine (store, tabs,
   // selection, CRUD handlers with undo, map filters, splash) lives in the hook.
   const pageState = useTripPlannerPage()
+  const planner = pageState.planner
   const {
     tripId, navigate, toast, t, language, placesPhotosEnabled,
     trip, days, places, assignments, packingItems, todoItems, categories, reservations, budgetItems, files,
@@ -273,6 +274,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
               mapPlaces={mapPlaces} dayPlaces={dayPlaces} dayOrderMap={dayOrderMap} mapTileUrl={mapTileUrl} fitKey={fitKey} mapLocked={mapLocked} toggleMapLocked={toggleMapLocked} mapFocusPoints={mapFocusPoints}
               route={route} routeWalking={routeWalking} routeSegments={routeSegments} routeVias={routeVias} transitRoutesShown={transitRoutesShown}
               handleMarkerClick={handleMarkerClick} handleMapClick={handleMapClick} handleMapContextMenu={handleMapContextMenu} handlePoiClick={handlePoiClick}
+              tourMapFocus={planner.tourMapFocus} closeTourMap={planner.closeTourMap} openTourMapDetails={planner.openTourMapDetails} selectTourMapStop={planner.selectTourMapStop}
               visibleConnections={visibleConnections} setMapTransportDetail={setMapTransportDetail} openBookingDetail={openBookingDetail} assistantMap={assistantMap}
               roadtripActive={roadtripActive} roadtripMapPlaces={roadtripMapPlaces} roadtripMapLines={roadtripMapLines} roadtripLineColors={roadtripLineColors} roadtripMapVias={roadtripMapVias}
               roadtripRoutes={roadtripRoutes} roadtripConnections={roadtripConnections} roadtripVias={roadtripVias}
@@ -570,7 +572,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
               document.body
             )}
 
-            {selectedTour && selectedPlace && !isMobile && (
+            {selectedTour && selectedPlace && !isMobile && (!planner.tourMapFocus || planner.tourMapDetailsOpen) && (
               <TourDetailDialog
                 tour={selectedTour}
                 desktopNonModal

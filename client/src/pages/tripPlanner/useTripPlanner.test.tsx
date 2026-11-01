@@ -711,7 +711,7 @@ describe('useTripPlanner — map derivations', () => {
     expect(result.current.mapPlaces.map(p => p.id)).toEqual([1, 2])
   })
 
-  it('FE-TP-HOOK-030: collapsing a day hides its stops unless another expanded day shows them', async () => {
+  it('FE-TP-HOOK-030: the All pool keeps saved pins when the day rail folds', async () => {
     const shared = geo(1)
     seedTrip({
       places: [shared],
@@ -724,7 +724,7 @@ describe('useTripPlanner — map derivations', () => {
     const { result } = await renderPlanner()
 
     act(() => { result.current.setExpandedDayIds(new Set([999])) })
-    expect(result.current.mapPlaces).toHaveLength(0)
+    expect(result.current.mapPlaces.map(p => p.id)).toEqual([1])
 
     act(() => { result.current.setExpandedDayIds(new Set([8])) })
     expect(result.current.mapPlaces.map(p => p.id)).toEqual([1])
@@ -1579,6 +1579,34 @@ describe('useTripPlanner — place CRUD', () => {
 })
 
 describe('useTripPlanner — day plan CRUD', () => {
+  it('opens a tour map from a day row or map pin while preserving tour-editor selection', async () => {
+    const tour: TourListItem = {
+      place_id: 1, name: 'Ridge walk', tour_type: 'hike', distance: 4, elevation_gain: 100,
+      elevation_loss: 80, duration: null, difficulty: null, wanderer_ref: null, match_confidence: 1,
+      max_hiking_difficulty: 2, planned: true, caution: false,
+    }
+    const tourPlace = buildPlace({ id: 1, name: tour.name, tour_place_id: 1, route_geometry: '[[34.7,135.5],[34.71,135.51]]' })
+    useAddonStore.setState({ addons: [{ id: 'tours', enabled: true } as never], loaded: true })
+    vi.mocked(addonsApi.enabled).mockResolvedValue({ addons: [{ id: 'tours' }] })
+    vi.spyOn(toursApi, 'list').mockResolvedValue({ tours: [tour] })
+    vi.spyOn(toursApi, 'detail').mockResolvedValue({ tour, waypoints: [] })
+    seedTrip({ places: [tourPlace] })
+    const { result } = await renderPlanner()
+    await waitFor(() => expect(result.current.tours).toEqual([tour]))
+    act(() => result.current.handlePlaceClick(1, 70))
+    expect(result.current.tourMapFocus?.placeId).toBe(1)
+    expect(result.current.selectedAssignmentId).toBe(70)
+    expect(result.current.tourMapDetailsOpen).toBe(false)
+    act(() => result.current.closeTourMap())
+    act(() => result.current.handleMarkerClick(1))
+    expect(result.current.tourMapFocus?.placeId).toBe(1)
+    act(() => result.current.handleTabChange('tour-planner'))
+    await waitFor(() => expect(result.current.tourMapFocus).toBeNull())
+    act(() => result.current.handlePlaceClick(1))
+    expect(result.current.selectedTour?.place_id).toBe(1)
+    expect(result.current.tourMapFocus).toBeNull()
+    expect(result.current.tourMapDetailsOpen).toBe(true)
+  })
   it('does not write a Tour assignment twice to one day, but allows another day and preserves Place writes', async () => {
     const tour: TourListItem = {
       place_id: 1, name: 'Ridge walk', tour_type: 'hike', distance: 4, elevation_gain: 100,

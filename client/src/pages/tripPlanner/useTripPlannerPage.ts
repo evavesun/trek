@@ -126,7 +126,7 @@ export function useTripPlannerPage() {
 
   const onSelectTour = (tour: (typeof tours)[number] | null, opener?: HTMLElement) => {
     tourDetailOpenerRef.current = tour && opener ? { placeId: tour.place_id, element: opener } : null
-    setSelectedPlaceId(tour?.place_id ?? null)
+    planner.handlePlaceClick(tour?.place_id ?? null)
   }
 
   return {

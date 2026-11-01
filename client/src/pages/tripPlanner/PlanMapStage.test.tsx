@@ -73,6 +73,27 @@ beforeEach(() => {
 })
 
 describe('PlanMapStage', () => {
+  it('isolates a selected tour even over trip overview and restores the previous layers on exit', () => {
+    const focus = {
+      placeId: 42, name: 'Umeda walk', key: 'tour:42:1', places: [],
+      route: [[[34.7, 135.5], [34.71, 135.51]]], routeColors: [{ line: 'green', casing: 'green' }],
+      stops: [{ id: 'a', lat: 34.7, lng: 135.5, name: 'Cafe', label: '1' }],
+      focusPoints: [[34.7, 135.5], [34.71, 135.51]], selectedStop: null, loading: false, failed: false,
+    }
+    const props = stageProps({ overviewActive: true, tourMapFocus: focus, closeTourMap: vi.fn(), openTourMapDetails: vi.fn() })
+    const { rerender } = render(<PlanMapStage {...props} />)
+    expect(recorded('map')).toMatchObject({
+      places: [], route: focus.route, plannerWaypoints: focus.stops, focusPoints: focus.focusPoints,
+      reservations: [], visibleConnectionIds: [], pois: [], routeSegments: [],
+      routeVias: [], showTransitRoutes: false, dawarichTrack: null,
+    })
+    expect(screen.getByTestId('tour-map-focus')).toHaveTextContent('Umeda walk')
+    expect(screen.queryByTestId('overview-panel')).toBeNull()
+    expect(screen.queryByTestId('poi-pill')).toBeNull()
+    rerender(<PlanMapStage {...props} tourMapFocus={null} />)
+    expect(recorded('map').route).toEqual(['overview'])
+    expect(screen.getByTestId('overview-panel')).toBeInTheDocument()
+  })
   it('FE-PAGE-PLANNER-MAPSTAGE-001: on an ordinary day the map draws that day', () => {
     renderStage()
     const map = recorded('map')

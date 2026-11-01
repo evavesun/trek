@@ -18,6 +18,8 @@ import { RT_ALT_BAR_LIFT } from '../roadtrip/useMRtAlternatives'
 import type { MMapAreaProps } from '../MTripShell'
 import type { Poi } from '../../../../components/Map/poiCategories'
 import type { ViewportPadding } from '../../../../utils/mapViewport'
+import TourMapFocusBar from '../../../../components/Tours/TourMapFocusBar'
+import { tourFocusMapProps } from '../../../../pages/tripPlanner/useTourMapFocus'
 
 /** One array, so an explore set switched off does not move every pin on the stage. */
 const NO_POIS: Poi[] = []
@@ -185,6 +187,7 @@ export default function MMapArea({ planner, shell }: MMapAreaProps) {
   // `view`, which only ever meant the plan tab.
   const mapActive = shell.mapFront
   const onStage = shell.trTab === 'roadtrip'
+  const tourFocus = !onStage ? planner.tourMapFocus : null
 
   // The stage the road trip tab is looking at, and what the map draws for it. Passed
   // through unconditionally while that tab is open, list half included: `focusPoints`
@@ -432,13 +435,22 @@ export default function MMapArea({ planner, shell }: MMapAreaProps) {
         {...(onStage ? {} : planner.assistantMap)}
         onAssistantGhostHover={undefined}
         onAssistantRouteHover={undefined}
+        {...(tourFocus ? tourFocusMapProps(tourFocus) : {})}
+        onPlannerWaypointClick={tourFocus ? planner.selectTourMapStop : undefined}
+        {...(tourFocus ? { fitPadding: { top: insets.top + 190, bottom: insets.bottom + 110, left: 28, right: 28 } } : {})}
       />
+
+      {mapActive && tourFocus && (
+        <div className="pointer-events-none absolute inset-x-4 z-[25] top-[calc(var(--m-safe-top,12px)+96px)]">
+          <TourMapFocusBar focus={tourFocus} onClose={planner.closeTourMap} onDetails={planner.openTourMapDetails} />
+        </div>
+      )}
 
       {/* Floating map chrome — only while the map view is front-most. The POI bar
           sits below the day-chip rail (safe-top + 50px + ~42px chip height) and
           takes the full width between the screen margins, so its segments are
           the same size as everything else the thumb aims at on this screen. */}
-      {mapActive && !onStage && poiPillEnabled && (
+      {mapActive && !onStage && !tourFocus && poiPillEnabled && (
         <div className="pointer-events-none absolute inset-x-4 z-[25] flex flex-col items-center gap-2 top-[calc(var(--m-safe-top,12px)+96px)]">
           <PoiCategoryPill
             fullWidth
@@ -472,7 +484,7 @@ export default function MMapArea({ planner, shell }: MMapAreaProps) {
           filter closes the stack, under the toggles, so the overview card stays
           right above its own toggle: it decides which pins the plan map shows, so it is
           there whatever else is; the stage draws its own pins and has no use for it. */}
-      {mapActive && !onStage && (
+      {mapActive && !onStage && !tourFocus && (
         <div className="pointer-events-none absolute inset-x-3 z-[25] flex flex-col items-end gap-2 bottom-[calc(var(--bottom-nav-h,84px)+58px)]">
           {!planner.roadtripActive && planner.overviewActive && (
             <TripRouteOverviewPanel

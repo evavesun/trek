@@ -124,6 +124,15 @@ const spy = (planner: TripPlanner, name: keyof TripPlanner) =>
   vi.mocked(planner[name] as unknown as ReturnType<typeof vi.fn>)
 
 describe('MTripShell', () => {
+  it('switches directly from a tour selection to its map without toggling saved route preferences', async () => {
+    const { planner, rerenderShell } = renderShell()
+    act(() => shellApi.setTravelMode('browse'))
+    planner.tourMapFocus = { key: 'tour:42:1' } as NonNullable<TripPlanner['tourMapFocus']>
+    rerenderShell()
+    await waitFor(() => expect(shellApi.view).toBe('map'))
+    expect(shellApi.mode).toBe('go')
+    expect(spy(planner, 'autoShowRoute')).not.toHaveBeenCalled()
+  })
   beforeEach(() => {
     sessionStorage.clear()
     // Document sync as a fresh install has it: every provider off, nothing bound.

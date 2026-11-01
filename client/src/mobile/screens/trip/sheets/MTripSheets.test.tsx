@@ -65,6 +65,11 @@ beforeEach(() => {
 })
 
 describe('MSelectedTourDetail', () => {
+  it('keeps the map visible until the focused tour details are requested', () => {
+    render(<MSelectedTourDetail planner={planner({ tourMapDetailsOpen: false })} />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.body.style.overflow).not.toBe('hidden')
+  })
   it('is the single mobile modal owner for Escape, focus containment, scroll lock and focus return', () => {
     const opener = document.createElement('button')
     opener.textContent = 'Open mobile Tour'
