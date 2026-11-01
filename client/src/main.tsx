@@ -43,6 +43,7 @@ import { requestPersistentStorage } from './sync/persistentStorage'
 import ErrorBoundary, { RootErrorFallback } from './components/shared/ErrorBoundary'
 import { installGlobalErrorHandlers } from './utils/globalErrorHandlers'
 import { schedulePrecacheRepair } from './utils/serviceWorkerShell'
+import { installExternalLinkDefaults } from './utils/externalLinkDefaults'
 
 void maybeInstallTouchDragPolyfill()
 startConnectivityProbe()
@@ -50,6 +51,7 @@ startConnectivityProbe()
 void requestPersistentStorage()
 // Event handlers and async code never reach a boundary; this is where they land.
 installGlobalErrorHandlers()
+installExternalLinkDefaults()
 // A page the precache keeps under a stylesheet's or a script's name would be
 // handed on to every later release (#2524).
 schedulePrecacheRepair()

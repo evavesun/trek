@@ -1,8 +1,24 @@
 # GCP 旅遊站部署與還原
 
-狀態：2026-11-01 最新前端已發布至 `5.1.0+osaka.9`。先前依使用者指示跳過演練，以兩個獨立階段完成 `5.1.0+osaka.7` 的程式／資料庫升級與內容整理；此次僅更新前端。以下舊版紀錄保留為歷史。
+狀態：2026-11-01 最新前端已發布至 `5.1.0+osaka.10`。先前依使用者指示跳過演練，以兩個獨立階段完成 `5.1.0+osaka.7` 的程式／資料庫升級與內容整理；此次僅更新前端。以下舊版紀錄保留為歷史。
 
 正式網址：[開啟旅遊站](https://trek-osaka.evavesun.workers.dev)
+
+## 全站外部網站連結 `5.1.0+osaka.10`（已發布）
+
+HTTP／HTTPS 連結若與目前網站不同來源，預設使用新分頁並補上 `noopener noreferrer`，保留原有 nofollow 等關係標記。網站入口只安裝一組共用規則，涵蓋 React、地圖函式庫及後續動態加入的連結；元件更新 href、target 或 rel 後也會重新判定。連結改回站內路徑或下載時，還原此規則所修改的屬性，避免重用 DOM 元素殘留新分頁設定。
+
+保留瀏覽器原生點擊、鍵盤及快捷鍵行為，不以 window.open 攔截所有導航。站內路徑、頁內錨點、電話／郵件／地圖 App／行事曆協定、Blob 及下載不套用此規則；元件原有明確的新分頁設定亦保留。登入授權與已安裝 PWA 的原生導航交接沿用既有流程。
+
+已知：4 份測試檔共 62 項測試通過，其中新增 23 項共用規則測試；另涵蓋既有 Markdown、檔案下載與導航回歸。完整 production TypeScript 增量檢查及 Vite 正式建置通過，入口為 `index-Cpc2XIe5.js`；保留既有大於 500 kB 區塊的建置提示。建置容器 exited 0，資源限制已還原 3 GiB／4 GiB（含交換空間）。紀錄與產物位於 `/private/tmp/trek-manual-release/external-links/`。
+
+已知：Browser plugin 未提供，使用 CUA 內建瀏覽器及其 Playwright 介面驗證。本機 1280 × 800 桌面確認四個地圖來源連結從沒有 target／rel，變為新分頁及對應保護；實際點開 OpenStreetMap 產生另一分頁，原旅行頁與地圖仍在。站內 TREK 連結則在原分頁導向 dashboard，返回後正常。本機另以獨立 450 × 779 分頁，驗證地點備註的外部網站另開分頁，原地點詳情保留；無水平溢位、框架覆蓋錯誤或相關主控台錯誤。部分分頁未跟隨尺寸覆寫，因此未將仍回報 1280px 的結果當作手機驗收，最後已清除覆寫。
+
+已知：依既有發布流程，透過 ChatGPT 內建瀏覽器 Cloud Shell 完成前端發布，回報 `FRONTEND_RELEASE_SUCCESS 5.1.0+osaka.10`。差異套件 `private/frontend-osaka10.tar.gz` 共 205 份檔案、2,710,044 bytes，SHA-256 為 `befec96c1d8c9c3d2017e2441e4fbd456fb2ea82373235ff96babf2a991c71d4`；Cloud Shell 與 VM 皆核對一致。部署逐檔驗證，沿用 osaka.9 的原首頁雜湊檢查及只替換靜態前端／VERSION 的回復流程。回復設定在 `/opt/trek-osaka/upgrade-backups/frontend-osaka10-20261101T081732Z/`，新前端在 `/opt/trek-osaka/releases/osaka-5.1.0-10-20261101T081732Z/`，執行紀錄在 `/opt/trek-osaka/frontend-osaka10-deploy.log`。未上傳本機資料庫或重跑內容搬移。
+
+已知：正式站內部與公開 HTML 比對一致，公開健康回覆 `{"status":"ok"}`，容器 running healthy、重啟次數 0，沿用原官方 5.1.0 後端映像。SQLite 唯讀 quick_check 回覆 ok，當下 users 2、trips 1、places 95 筆；此為發布後觀測，沒有發布前逐筆快照，故不聲稱已逐筆證明資料不變。正式站已載入新入口，450 × 779 實測酒店備註的外部網站另開分頁，旅行頁與詳情仍保留，連結的 nofollow 亦保留；無水平溢位或相關主控台錯誤。驗收截圖為 `/private/tmp/trek-osaka10-external-links.jpg`。舊 PWA 可開啟[新版入口](https://trek-osaka.evavesun.workers.dev/api-release-osaka10.html)。待驗證：其他瀏覽器、實體裝置及安裝版 PWA 的實機外部 App 交接；本次保留其既有測試。
+
+可重用原則：全站導航規則應依連結用途分類，使用原生屬性增強一般網站連結，保留授權、下載及 App 交接；同時驗證動態新增與用途改變後的還原。跨分頁做響應式驗收時，逐頁核對實際 innerWidth／innerHeight，不能以尺寸設定 API 成功替代畫面證據。
 
 ## 遊程地圖檢視 `5.1.0+osaka.9`（已發布）
 
@@ -92,7 +108,7 @@ IAB 已確認本機載入 `index-CNJv_rjK.js`，離線誤判提示消失；重�
 
 ## 目前部署限制與本機預覽
 
-先前依使用者要求將修改累積於本機；2026-11-01 已獲明確指示分階段發布，後續旅行頁與遊程地圖更新已完成，雲端與本機預覽前端均為 `5.1.0+osaka.9`。先前 `5.0.1+osaka.manual.3` 的客製功能均已帶入，最新雲端發布與備份狀態見上方紀錄。Dockerfile 的預設建置版本仍為 osaka.7；osaka.8／osaka.9 使用靜態前端產物發布，未建立同名 Docker 映像。
+先前依使用者要求將修改累積於本機；2026-11-01 已獲明確指示分階段發布，後續旅行頁、遊程地圖與全站外部連結更新已完成，雲端與本機預覽前端均為 `5.1.0+osaka.10`。先前 `5.0.1+osaka.manual.3` 的客製功能均已帶入，最新雲端發布與備份狀態見上方紀錄。Dockerfile 的預設建置版本仍為 osaka.7；osaka.8／osaka.9／osaka.10 使用靜態前端產物發布，未建立同名 Docker 映像。
 
 本機預覽已啟動於 `http://localhost:4181`，另提供 `http://localhost:4183` 的乾淨前端入口；兩個埠連到同一個容器與同一份資料庫，避免舊 PWA 快取造成版本誤認。Compose 與獨立資料位於 `private/local-preview/`，不覆寫舊 `local-osaka/state/`。資料源為雲端原生備份 `backup-2026-10-31T13-58-40.zip`，解包後 SQLite 完整性與 94 / 94 筆座標已核對，搭配原金鑰副本。本機測試不回寫雲端；之後只部署程式，不把本機測試資料庫反向覆蓋到正式站。備份後的雲端資料更動不會自動同步至本機。
 
