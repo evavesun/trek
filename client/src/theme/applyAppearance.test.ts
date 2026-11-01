@@ -166,6 +166,22 @@ describe('applyAppearance', () => {
 });
 
 describe('appearance snapshot', () => {
+  it('applies, snapshots and clears personal text colors independently of the scheme', () => {
+    const colors = { light: '#123456', dark: '#abcdef' };
+    applyAppearance({ darkMode: 'light', appearance: { schemeId: 'highContrast' }, faintTextColors: colors });
+    expect(root.getAttribute('data-scheme')).toBe('highContrast');
+    expect(root.hasAttribute('data-custom-faint')).toBe(true);
+    expect(root.style.getPropertyValue('--text-faint-custom-light')).toBe(colors.light);
+    expect(root.style.getPropertyValue('--text-faint-custom-dark')).toBe(colors.dark);
+    expect(snapshot().faintTextColors).toEqual(colors);
+    applyAppearance({ darkMode: 'dark', faintTextColors: colors, isSharedPage: true });
+    expect(root.hasAttribute('data-custom-faint')).toBe(false);
+    expect(root.style.getPropertyValue('--text-faint-custom-light')).toBe('');
+    expect(snapshot().faintTextColors).toBeNull();
+    applyAppearance({ darkMode: false, faintTextColors: colors });
+    applyAppearance({ darkMode: false, faintTextColors: { light: 'url(bad)', dark: '#123456' } });
+    expect(root.hasAttribute('data-custom-faint')).toBe(false);
+  });
   it('FE-THEME-APPLY-015: persists the resolved state for the pre-paint boot script', () => {
     applyAppearance({
       darkMode: 'dark',

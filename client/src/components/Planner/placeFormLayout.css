@@ -1,0 +1,13 @@
+/* Size the columns by the dialog's available space, not the screen breakpoint.
+   A wrapped panel grows to fill its row instead of leaving a fixed 320px strip. */
+.place-form-columns > aside {
+  flex: 1 1 20rem;
+  width: auto;
+  min-width: min(100%, 20rem);
+  max-width: 100%;
+}
+.place-form-columns > form {
+  flex: 2 1 24rem;
+  min-width: min(100%, 24rem);
+  max-width: 100%;
+}

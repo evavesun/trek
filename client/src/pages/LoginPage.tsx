@@ -455,7 +455,7 @@ export default function LoginPage(): React.ReactElement {
               style={{
                 margin: 0,
                 fontSize: 'calc(16px * var(--fs-scale-subtitle, 1))',
-                color: '#9ca3af',
+                color: 'var(--text-faint)',
                 fontFamily: "'MuseoModerno', sans-serif",
                 textTransform: 'lowercase',
                 whiteSpace: 'nowrap',
@@ -501,7 +501,7 @@ export default function LoginPage(): React.ReactElement {
               // Which sign-in this instance offers is not known yet: no form it
               // might not accept, only that something is on its way.
               <div role="status" aria-label={t('common.loading')} style={{ display: 'flex', justifyContent: 'center', padding: '40px 0' }}>
-                <Loader2 size={24} className="animate-spin" style={{ color: '#9ca3af' }} aria-hidden="true" />
+                <Loader2 size={24} className="animate-spin" style={{ color: 'var(--text-faint)' }} aria-hidden="true" />
               </div>
             ) : oidcOnly ? (
               <>
@@ -515,7 +515,7 @@ export default function LoginPage(): React.ReactElement {
                 >
                   {t('login.title')}
                 </h2>
-                <p style={{ margin: '0 0 24px', fontSize: 'calc(13.5px * var(--fs-scale-body, 1))', color: '#9ca3af' }}>
+                <p style={{ margin: '0 0 24px', fontSize: 'calc(13.5px * var(--fs-scale-body, 1))', color: 'var(--text-faint)' }}>
                   {noRedirect ? t('login.oidcLoggedOut') : t('login.oidcOnly')}
                 </p>
                 {error && (
@@ -588,7 +588,7 @@ export default function LoginPage(): React.ReactElement {
                           : t('login.createAccount')
                         : t('login.title')}
                 </h2>
-                <p style={{ margin: '0 0 28px', fontSize: 'calc(13.5px * var(--fs-scale-body, 1))', color: '#9ca3af' }}>
+                <p style={{ margin: '0 0 28px', fontSize: 'calc(13.5px * var(--fs-scale-body, 1))', color: 'var(--text-faint)' }}>
                   {passwordChangeStep
                     ? t('login.setNewPasswordHint')
                     : mode === 'login' && mfaStep
@@ -675,7 +675,7 @@ export default function LoginPage(): React.ReactElement {
                         <div style={{ position: 'relative' }}>
                           <Lock
                             size={15}
-                            className="text-[#9ca3af]"
+                            className="text-content-faint"
                             style={{
                               position: 'absolute',
                               insetInlineStart: 13,
@@ -714,7 +714,7 @@ export default function LoginPage(): React.ReactElement {
                         <div style={{ position: 'relative' }}>
                           <Lock
                             size={15}
-                            className="text-[#9ca3af]"
+                            className="text-content-faint"
                             style={{
                               position: 'absolute',
                               insetInlineStart: 13,
@@ -756,7 +756,7 @@ export default function LoginPage(): React.ReactElement {
                       <div style={{ position: 'relative' }}>
                         <KeyRound
                           size={15}
-                          className="text-[#9ca3af]"
+                          className="text-content-faint"
                           style={{
                             position: 'absolute',
                             insetInlineStart: 13,
@@ -781,7 +781,7 @@ export default function LoginPage(): React.ReactElement {
                           onBlur={(e: React.FocusEvent<HTMLInputElement>) => (e.target.style.borderColor = '#e5e7eb')}
                         />
                       </div>
-                      <p style={{ fontSize: 'calc(12px * var(--fs-scale-body, 1))', color: '#9ca3af', marginTop: 8 }}>
+                      <p style={{ fontSize: 'calc(12px * var(--fs-scale-body, 1))', color: 'var(--text-faint)', marginTop: 8 }}>
                         {t('login.mfaHint')}
                       </p>
                       <button
@@ -825,7 +825,7 @@ export default function LoginPage(): React.ReactElement {
                       <div style={{ position: 'relative' }}>
                         <User
                           size={15}
-                          className="text-[#9ca3af]"
+                          className="text-content-faint"
                           style={{
                             position: 'absolute',
                             insetInlineStart: 13,
@@ -865,7 +865,7 @@ export default function LoginPage(): React.ReactElement {
                       <div style={{ position: 'relative' }}>
                         <Mail
                           size={15}
-                          className="text-[#9ca3af]"
+                          className="text-content-faint"
                           style={{
                             position: 'absolute',
                             insetInlineStart: 13,
@@ -905,7 +905,7 @@ export default function LoginPage(): React.ReactElement {
                       <div style={{ position: 'relative' }}>
                         <Lock
                           size={15}
-                          className="text-[#9ca3af]"
+                          className="text-content-faint"
                           style={{
                             position: 'absolute',
                             insetInlineStart: 13,
@@ -936,7 +936,7 @@ export default function LoginPage(): React.ReactElement {
                             border: 'none',
                             cursor: 'pointer',
                             padding: 2,
-                            color: '#9ca3af',
+                            color: 'var(--text-faint)',
                             width: 22,
                             height: 22,
                           }}
@@ -1099,7 +1099,7 @@ export default function LoginPage(): React.ReactElement {
                       textAlign: 'center',
                       marginTop: 16,
                       fontSize: 'calc(13px * var(--fs-scale-body, 1))',
-                      color: '#9ca3af',
+                      color: 'var(--text-faint)',
                     }}
                   >
                     {mode === 'login' ? t('login.noAccount') + ' ' : t('login.hasAccount') + ' '}
@@ -1134,7 +1134,7 @@ export default function LoginPage(): React.ReactElement {
             <>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
                 <div style={{ flex: 1, height: 1, background: '#e5e7eb' }} />
-                <span style={{ fontSize: 'calc(12px * var(--fs-scale-body, 1))', color: '#9ca3af' }}>
+                <span style={{ fontSize: 'calc(12px * var(--fs-scale-body, 1))', color: 'var(--text-faint)' }}>
                   {t('common.or')}
                 </span>
                 <div style={{ flex: 1, height: 1, background: '#e5e7eb' }} />
@@ -1171,7 +1171,7 @@ export default function LoginPage(): React.ReactElement {
                 }}
                 onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => {
                   e.currentTarget.style.background = '#f9fafb';
-                  e.currentTarget.style.borderColor = '#9ca3af';
+                  e.currentTarget.style.borderColor = 'var(--text-faint)';
                 }}
                 onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => {
                   e.currentTarget.style.background = 'white';
@@ -1190,7 +1190,7 @@ export default function LoginPage(): React.ReactElement {
               {!oidcButtonShown && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
                   <div style={{ flex: 1, height: 1, background: '#e5e7eb' }} />
-                  <span style={{ fontSize: 'calc(12px * var(--fs-scale-body, 1))', color: '#9ca3af' }}>
+                  <span style={{ fontSize: 'calc(12px * var(--fs-scale-body, 1))', color: 'var(--text-faint)' }}>
                     {t('common.or')}
                   </span>
                   <div style={{ flex: 1, height: 1, background: '#e5e7eb' }} />
@@ -1224,7 +1224,7 @@ export default function LoginPage(): React.ReactElement {
                 onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
                   if (!isLoading) {
                     e.currentTarget.style.background = '#f9fafb';
-                    e.currentTarget.style.borderColor = '#9ca3af';
+                    e.currentTarget.style.borderColor = 'var(--text-faint)';
                   }
                 }}
                 onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {

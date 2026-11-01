@@ -115,13 +115,14 @@ class LocalReadModel:
     def call(self, method, path, body=None):
         if method != 'GET':
             raise ValueError('Verification never writes to SQLite')
-        match = re.fullmatch(r'/api/trips/(\d+)/(days|places|packing|accommodations)', path)
+        match = re.fullmatch(r'/api/trips/(\d+)/(days|places|packing|todo|accommodations)', path)
         if match:
             trip_id, resource = match.groups()
             table, key, order = {
                 'days': ('days', 'days', 'day_number'),
                 'places': ('places', 'places', 'id'),
                 'packing': ('packing_items', 'items', 'id'),
+                'todo': ('todo_items', 'items', 'id'),
                 'accommodations': ('day_accommodations', 'accommodations', 'id'),
             }[resource]
             rows = self.db.execute(f'SELECT * FROM {table} WHERE trip_id=? ORDER BY {order}', (trip_id,))
@@ -171,7 +172,8 @@ def verify(api, journal, payload, items):
     prefix = f'/api/trips/{trip_id}'
     days = api.call('GET', prefix + '/days')['days']
     places = api.call('GET', prefix + '/places')['places']
-    packing = api.call('GET', prefix + '/packing')['items']
+    product_storage = journal.get('product_storage', 'packing')
+    packing = api.call('GET', prefix + '/' + product_storage)['items']
     stays = api.call('GET', prefix + '/accommodations')['accommodations']
     by_id = {p['id']: p for p in places}
     products = {p['id']: p for p in packing}
@@ -183,6 +185,8 @@ def verify(api, journal, payload, items):
     for key, item in items.items():
         if is_product(item):
             assert products[journal['products'][key]]['name'] == item['name']
+            if product_storage == 'todo':
+                assert products[journal['products'][key]]['description'] == notes_for(item, payload['images'])
         else:
             actual = by_id[journal['places'][key]]
             assert actual['name'] == item['name']
@@ -244,10 +248,13 @@ def main():
         return
     journal = read_json(JOURNAL) if JOURNAL.exists() else {
         'source_sha256': digest, 'source_path': str(source_path),
+        'product_storage': 'todo',
         'places': {}, 'products': {}, 'assignments': {}, 'operations': {}, 'stays': {},
     }
     if digest != journal['source_sha256']:
         raise SystemExit('Source changed since the first import; refusing to overwrite the new site. Create a new import explicitly.')
+    if not (args.verify or args.verify_local) and journal.get('product_storage') != 'todo':
+        raise SystemExit('Legacy import journal: do not replay it. Use move_shopping_to_lists.py to migrate existing products safely.')
     if (args.verify or args.verify_local) and not journal.get('trip_id'):
         raise SystemExit('No imported trip to verify')
     snapshot = ROOT / 'snapshots' / (digest + '.json')
@@ -287,8 +294,9 @@ def main():
                 {'name': name, 'color': color, 'icon': icon})['category']['id']
     for key, item in items.items():
         if is_product(item):
-            result = once('product:' + key, 'POST', prefix + '/packing', {
-                'name': item['name'], 'category': '大阪購物清單', 'checked': False,
+            result = once('product:' + key, 'POST', prefix + '/todo', {
+                'name': item['name'], 'category': '大阪購物清單',
+                'description': notes_for(item, payload['images']),
             })
             journal['products'][key] = result['item']['id']
         else:
@@ -325,10 +333,6 @@ def main():
         for ref in source.get('refs', []):
             url = migrate_reference(ref['url'])
             add_note(ref['label'], f"[{ref['label']}]({url})")
-        if index == 2:
-            for item in items.values():
-                if is_product(item):
-                    add_note('購物商品｜' + item['name'], notes_for(item, payload['images']))
         assignments = []
         for position, stop in enumerate(source['stops']):
             assignment = once(f'assignment:{index}:{position}', 'POST', day_path + '/assignments', {

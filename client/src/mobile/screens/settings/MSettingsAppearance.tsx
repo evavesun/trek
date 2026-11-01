@@ -9,6 +9,7 @@ import MToggle from '../../components/MToggle'
 import { MSetCard, MSetEyebrow, MSetSegments, MSetRow } from './MSettingsUi'
 import MMobileNavCustomizer from './MMobileNavCustomizer'
 import MMobileDashOrder from './MMobileDashOrder'
+import FaintTextColorFields from '../../../components/Settings/FaintTextColorFields'
 
 function SliderRow({ label, sub, value, onChange }: { label: string; sub?: string; value: number; onChange: (v: number) => void }) {
   return (
@@ -41,7 +42,7 @@ function SliderRow({ label, sub, value, onChange }: { label: string; sub?: strin
  */
 export default function MSettingsAppearance() {
   const { t } = useTranslation()
-  const { cfg, darkMode, isDark, update, setMode, setWidget, resetAll, accentLight, accentDark, customRatio } =
+  const { cfg, darkMode, isDark, update, setMode, setWidget, resetAll, accentLight, accentDark, customRatio, faintText } =
     useAppearanceEditor()
 
   const modeValue = darkMode === true || darkMode === 'dark' ? 'dark' : darkMode === 'auto' ? 'auto' : 'light'
@@ -154,6 +155,10 @@ export default function MSettingsAppearance() {
             </div>
           </>
         )}
+      </MSetCard>
+
+      <MSetCard title={t('settings.appearance.faintText')} icon={Paintbrush} className="mt-3">
+        <FaintTextColorFields value={faintText.value} schemeId={cfg.schemeId} onChange={colors => faintText.update(colors, cfg)} />
       </MSetCard>
 
       <MSetCard title={t('settings.appearance.mobile')} icon={Smartphone} className="mt-3">

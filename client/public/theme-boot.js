@@ -32,6 +32,15 @@
     if (s.density === 'compact') root.setAttribute('data-density', 'compact');
     if (s.reduceMotion) root.setAttribute('data-reduce-motion', '');
 
+    var textColors = s.faintTextColors;
+    var solidHex = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
+    if (!isShared && textColors && typeof textColors.light === 'string' && typeof textColors.dark === 'string'
+        && solidHex.test(textColors.light) && solidHex.test(textColors.dark)) {
+      root.style.setProperty('--text-faint-custom-light', textColors.light);
+      root.style.setProperty('--text-faint-custom-dark', textColors.dark);
+      root.setAttribute('data-custom-faint', '');
+    }
+
     if (!isShared && scheme === 'custom' && s.accent) {
       root.style.setProperty('--accent-custom-light', s.accent.light);
       root.style.setProperty('--accent-custom-dark', s.accent.dark);

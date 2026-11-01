@@ -5,7 +5,7 @@
 // switches between (day route, road trip, trip overview) is read off directly.
 import React from 'react'
 import { render, screen } from '../../../tests/helpers/render'
-import { buildTrip, buildPlace, buildReservation } from '../../../tests/helpers/factories'
+import { buildTrip, buildPlace, buildReservation, buildDay, buildAssignment } from '../../../tests/helpers/factories'
 import { useTourActivityCompareStore } from '../../store/tourActivityCompareStore'
 import { PlanMapStage, type PlanMapStageProps } from './PlanMapStage'
 
@@ -36,7 +36,7 @@ const flight = buildReservation({ id: 70, trip_id: 12 })
 // The fixture holds what the stage reads; the hook's full types do not matter here.
 function stageProps(overrides: Partial<Record<keyof PlanMapStageProps, unknown>> = {}): PlanMapStageProps {
   const base: Partial<Record<keyof PlanMapStageProps, unknown>> = {
-    tripId: 12, trip, can: () => true, days: [], reservations: [flight], isMobile: false,
+    tripId: 12, trip, can: () => true, days: [], assignments: {}, tripAccommodations: [], places: [], reservations: [flight], isMobile: false,
     selectedDayId: 3, selectedPlaceId: null, selectedPlace: null, showDayDetail: null, handleSelectDay: vi.fn(),
     mapPlaces: ['day places'], dayPlaces: [], dayOrderMap: {}, mapTileUrl: 'tiles', fitKey: 1,
     mapLocked: false, toggleMapLocked: vi.fn(), mapFocusPoints: ['day focus'],
@@ -50,7 +50,7 @@ function stageProps(overrides: Partial<Record<keyof PlanMapStageProps, unknown>>
     routeAlternatives: { open: null, close: vi.fn() }, alternativeOverlays: ['overlays'], highlightedAlternative: null,
     chooseRouteAlternative: vi.fn(), setHighlightedAlternative: vi.fn(),
     overviewActive: false, overviewShown: false, toggleOverview: vi.fn(),
-    tripOverview: { lines: ['overview'], lineColors: ['blue'], segments: ['overview segments'], focusPoints: ['overview focus'] },
+    tripOverview: { days: [], lines: ['overview'], lineColors: ['blue'], segments: ['overview segments'], focusPoints: ['overview focus'] },
     dawarichEnabled: false, dawarichTrail: { track: ['recorded'], status: 'idle' }, dawarichHiddenDates: ['2025-06-02'],
     dawarichTrailShown: false, toggleDawarichTrail: vi.fn(),
     mobileSidebarOpen: null, showPlaceForm: false, showMembersModal: false, showReservationModal: false,
@@ -131,6 +131,67 @@ describe('PlanMapStage', () => {
     recorded('overviewPanel').onSelectDay(5)
     expect(props.handleSelectDay).toHaveBeenCalledWith(5)
     expect(recorded('overviewPill')).toMatchObject({ active: true, onToggle: props.toggleOverview })
+  })
+
+  it('filters both lines and pins to the selected overview day, then restores the full map on a second click', () => {
+    const airport = buildPlace({ id: 101, lat: 34.4, lng: 135.2 })
+    const hotel = buildPlace({ id: 102, lat: 34.7, lng: 135.4 })
+    const shrine = buildPlace({ id: 103, lat: 35.3, lng: 136.0 })
+    const spare = buildPlace({ id: 104, lat: 35.4, lng: 136.1 })
+    const days = [buildDay({ id: 3, day_number: 1 }), buildDay({ id: 5, day_number: 2 })]
+    const firstLine = [[34.4, 135.2], [34.7, 135.4]]
+    const secondLine = [[34.7, 135.4], [35.3, 136.0]]
+    const firstColor = { line: 'blue', casing: 'navy' }
+    const secondColor = { line: 'purple', casing: 'violet' }
+    const overview = {
+      days: [
+        { dayId: 3, lines: [firstLine], segments: [], color: firstColor, distance: 100, duration: 10 },
+        { dayId: 5, lines: [secondLine], segments: [], color: secondColor, distance: 200, duration: 20 },
+      ],
+      lines: [firstLine, secondLine], lineColors: [firstColor, secondColor], segments: [],
+      focusPoints: [...firstLine, ...secondLine],
+    }
+    const base = stageProps({
+      overviewActive: true, overviewShown: true, selectedDayId: null,
+      tripOverview: overview, days, places: [airport, hotel, shrine, spare],
+      mapPlaces: [airport, hotel, shrine, spare],
+      assignments: {
+        3: [buildAssignment({ day_id: 3, place: airport })],
+        5: [buildAssignment({ day_id: 5, place: shrine })],
+      },
+      // A hotel without a duplicate assignment is still part of each day's plan.
+      tripAccommodations: [{ id: 91, place_id: hotel.id, start_day_id: 3, end_day_id: 5 }],
+    })
+    const { rerender } = render(<PlanMapStage {...base} />)
+    expect(recorded('map').places).toEqual([airport, hotel, shrine, spare])
+    recorded('overviewPanel').onSelectDay(3)
+    expect(base.handleSelectDay).toHaveBeenLastCalledWith(3)
+    expect(base.handleMarkerClick).toHaveBeenCalledWith()
+
+    rerender(<PlanMapStage {...base} selectedDayId={3} />)
+    expect(recorded('map')).toMatchObject({
+      places: [airport, hotel], route: [firstLine], routeColors: [firstColor],
+      scopeConnectionsToDay: true, pois: [], dawarichTrack: null,
+    })
+    expect(recorded('map').focusPoints).toContainEqual([hotel.lat, hotel.lng])
+    // The full legend stays present so the user can choose another day or cancel.
+    expect(recorded('overviewPanel').overview).toBe(overview)
+    expect(screen.queryByTestId('poi-pill')).toBeNull()
+    recorded('overviewPanel').onSelectDay(5)
+    expect(base.handleSelectDay).toHaveBeenLastCalledWith(5)
+
+    rerender(<PlanMapStage {...base} selectedDayId={5} />)
+    expect(recorded('map')).toMatchObject({ places: [hotel, shrine], route: [secondLine] })
+    recorded('overviewPanel').onSelectDay(5)
+    expect(base.handleSelectDay).toHaveBeenLastCalledWith(null)
+
+    rerender(<PlanMapStage {...base} selectedDayId={null} />)
+    expect(recorded('map')).toMatchObject({
+      places: [airport, hotel, shrine, spare], route: [firstLine, secondLine],
+      scopeConnectionsToDay: false, pois: ['pois'], dawarichTrack: ['recorded'],
+    })
+    expect(recorded('map').focusPoints).toBe(overview.focusPoints)
+    expect(screen.getAllByTestId('poi-pill').length).toBeGreaterThan(0)
   })
 
   it('FE-PAGE-PLANNER-MAPSTAGE-005: the recorded trail stays beside the drive in road trip mode', () => {

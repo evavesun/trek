@@ -7,6 +7,7 @@ import { applyAppearance } from '../../theme/applyAppearance';
 import { useToast } from '../shared/Toast';
 import { contrastRatio } from './appearanceModel';
 import { useSettingSaver } from './useSettingSaver';
+import { useFaintTextEditor } from './useFaintTextEditor';
 
 /**
  * The appearance editor behind both settings shells (the desktop tab and the phone
@@ -19,6 +20,7 @@ export function useAppearanceEditor() {
   const { t } = useTranslation();
   const toast = useToast();
   const { save } = useSettingSaver();
+  const faintText = useFaintTextEditor();
 
   const [cfg, setCfg] = useState<AppearanceConfig>(() => normalizeAppearance(settings.appearance));
   const persistTimer = useRef<number | undefined>(undefined);
@@ -51,7 +53,7 @@ export function useAppearanceEditor() {
   const update = (patch: Partial<AppearanceConfig>) => {
     const next = { ...cfg, ...patch };
     setCfg(next);
-    applyAppearance({ darkMode: settings.dark_mode, appearance: next, isSharedPage: false });
+    applyAppearance({ darkMode: settings.dark_mode, appearance: next, faintTextColors: faintText.value, isSharedPage: false });
     if (persistTimer.current) window.clearTimeout(persistTimer.current);
     pendingWrite.current = next;
     persistTimer.current = window.setTimeout(() => {
@@ -73,7 +75,10 @@ export function useAppearanceEditor() {
     });
   };
 
-  const resetAll = () => update({ ...DEFAULT_APPEARANCE });
+  const resetAll = () => {
+    update({ ...DEFAULT_APPEARANCE });
+    faintText.update(null, DEFAULT_APPEARANCE);
+  };
 
   const accentLight = cfg.accent?.light ?? '#4f46e5';
   const accentDark = cfg.accent?.dark ?? '#6366f1';
@@ -90,5 +95,6 @@ export function useAppearanceEditor() {
     accentLight,
     accentDark,
     customRatio,
+    faintText,
   };
 }

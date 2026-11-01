@@ -67,3 +67,18 @@
     pointer-events: auto;
   }
 }
+
+/* An open day shows its full heading without a timer or a separate hover state.
+   Closed days reveal it on pointer/keyboard interaction or selection as well. */
+.dp-day-header:is([data-expanded='true'], [data-selected='true'], :hover, :focus-within) .dp-day-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.dp-day-header:is([data-expanded='true'], [data-selected='true'], :hover, :focus-within) :is(.dp-day-heading-primary, .dp-day-heading-secondary) {
+  max-width: 100%;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}

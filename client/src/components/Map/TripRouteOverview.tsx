@@ -124,7 +124,7 @@ export function TripRouteOverviewPanel({ overview, unit, selectedDayId, onSelect
             border: 'none',
           }
           return onSelectDay ? (
-            <button key={day.dayId} type="button" onClick={() => onSelectDay(day.dayId)} style={{ ...style, cursor: 'pointer' }}>
+            <button key={day.dayId} type="button" aria-pressed={day.dayId === selectedDayId} onClick={() => onSelectDay(day.dayId)} style={{ ...style, cursor: 'pointer' }}>
               {row}
             </button>
           ) : (

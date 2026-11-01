@@ -19,6 +19,7 @@ const okHealth: Partial<Response> = {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('location', new URL('https://trek.example'))
   setOnline(true)
   fetchReturns(okHealth)
 })

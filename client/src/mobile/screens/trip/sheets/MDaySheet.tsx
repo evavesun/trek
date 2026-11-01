@@ -270,7 +270,7 @@ export default function MDaySheet({ planner, shell }: MTripSheetsProps) {
                   <div className="flex items-center gap-3">
                     <WeatherIcon size={32} strokeWidth={1.6} />
                     <span className="text-[2rem] font-bold leading-none">
-                      {weather.type === 'climate' ? 'Ø ' : ''}{cTemp(weather.temp)}°
+                      {cTemp(weather.temp)}°
                     </span>
                     <span className="min-w-0 font-geist text-[0.75rem] text-m-muted">
                       {weather.temp_max != null && weather.temp_min != null && (

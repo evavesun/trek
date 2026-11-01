@@ -19,6 +19,31 @@ free **if they follow the contract below**.
 - Schemes are data: swatch metadata in `src/theme/schemes.ts`, token values in
   the `[data-scheme="…"]` blocks in `src/index.css`.
 
+## Personal supporting text colors
+
+Appearance settings on desktop and phone share `FaintTextColorFields`. Each
+account can override the light and dark values of `--text-faint`, covering dates
+and every existing consumer of that semantic token. The color picker and hex
+field preview immediately and save with the existing per-user settings API.
+`null` follows the selected scheme (the default scheme uses coffee colors).
+
+The extension uses the `faint_text_colors` key alongside `appearance`: official
+5.1.0 servers intentionally strip unknown fields inside the v1 appearance blob.
+Keeping a separate supported key/value preference lets the original backend
+persist it without a schema migration or an incompatible appearance version.
+`normalizeFaintTextColors` accepts solid hex pairs only, at the client read and
+DOM boundaries. `applyAppearance` remains the only runtime DOM writer, and
+`theme-boot.js` replays the same validated pair before paint. Shared pages ignore
+the override; loading an account without the key clears any previous account's
+in-memory value. Resetting text colors changes this preference only; the full
+appearance reset clears it along with the original appearance config.
+
+The verification path is settings → pick separate light/dark colors → revisit
+the planner's date and other supporting labels → reload → reset. Check both the
+color token and the visible consumer; a correctly colored preview alone does
+not prove the planner uses the saved setting. It reuses semantic tokens and keeps
+preferences per user.
+
 ## Token taxonomy
 
 | Purpose | Token / utility |

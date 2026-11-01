@@ -711,7 +711,7 @@ describe('DayDetailPanel', () => {
     });
   });
 
-  it('FE-PLANNER-DAYDETAIL-037: climate type weather shows average indicator', async () => {
+  it('FE-PLANNER-DAYDETAIL-037: climate temperature starts with the number', async () => {
     server.use(
       http.get('/api/weather/detailed', () =>
         HttpResponse.json({
@@ -725,7 +725,8 @@ describe('DayDetailPanel', () => {
       ),
     );
     render(<DayDetailPanel {...defaultProps} lat={48.8566} lng={2.3522} />);
-    expect(await screen.findByText(/Ø/)).toBeInTheDocument();
+    expect(await screen.findByText('18°C')).toBeInTheDocument();
+    expect(screen.queryByText(/Ø/)).not.toBeInTheDocument();
   });
 
   it('FE-PLANNER-DAYDETAIL-038: hotel picker with category filter renders category buttons', async () => {

@@ -43,6 +43,35 @@ describe('appearanceModel', () => {
 });
 
 describe('useAppearanceEditor', () => {
+  it('saves text colors separately, keeps them while editing the scheme, and resets only colors', () => {
+    seed();
+    const { result } = renderHook(() => useAppearanceEditor());
+    const colors = { light: '#123456', dark: '#abcdef' };
+    act(() => result.current.faintText.update(colors));
+    act(() => result.current.update({ schemeId: 'teal' }));
+    expect(applyAppearance).toHaveBeenLastCalledWith(expect.objectContaining({ faintTextColors: colors }));
+    act(() => vi.advanceTimersByTime(350));
+    expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', colors);
+    updateSetting.mockClear();
+    act(() => result.current.faintText.update(null));
+    act(() => vi.advanceTimersByTime(350));
+    expect(updateSetting).toHaveBeenCalledTimes(1);
+    expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', null);
+    expect(result.current.cfg.schemeId).toBe('teal');
+  });
+
+  it('flushes text colors when leaving and reports a save failure', async () => {
+    seed();
+    const { result, unmount } = renderHook(() => useAppearanceEditor());
+    act(() => result.current.faintText.update({ light: '#123456', dark: '#abcdef' }));
+    unmount();
+    expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', expect.objectContaining({ light: '#123456' }));
+    const editor = renderHook(() => useAppearanceEditor());
+    updateSetting.mockRejectedValueOnce(new Error('Color save failed'));
+    act(() => editor.result.current.faintText.update(null));
+    await act(async () => { await vi.advanceTimersByTimeAsync(350); });
+    expect(toast.error).toHaveBeenCalledWith('Color save failed');
+  });
   it('FE-COMP-APPEARANCE-EDITOR-002: seeds from the stored appearance and derives the accent hint', () => {
     seed({ dark_mode: 'dark' });
     const { result } = renderHook(() => useAppearanceEditor());

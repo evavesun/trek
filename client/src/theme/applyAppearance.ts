@@ -1,4 +1,5 @@
 import { normalizeAppearance, type AppearanceConfig } from '@trek/shared'
+import { normalizeFaintTextColors, type FaintTextColors } from './faintTextColors'
 
 /**
  * The ONE place that writes appearance state to the DOM.
@@ -26,6 +27,7 @@ export interface ApplyAppearanceInput {
   darkMode: DarkModeSetting
   /** Raw appearance value from settings (may be partial/missing — normalized here). */
   appearance?: unknown
+  faintTextColors?: unknown
   /** Public /shared and /public pages force the neutral default look. */
   isSharedPage?: boolean
 }
@@ -41,6 +43,7 @@ interface AppearanceSnapshot {
   accentText: { light: string; dark: string } | null
   typeScale: AppearanceConfig['typeScale']
   fontScale: number
+  faintTextColors: FaintTextColors | null
 }
 
 function resolveDark(darkMode: DarkModeSetting, isSharedPage: boolean): boolean {
@@ -106,6 +109,19 @@ export function applyAppearance(input: ApplyAppearanceInput): AppearanceConfig {
   if (eff.schemeId === 'default') root.removeAttribute('data-scheme')
   else root.setAttribute('data-scheme', eff.schemeId)
 
+  // Keep the extension in a separate per-user key: older v1 appearance
+  // normalizers intentionally strip fields they do not yet recognize.
+  const faintTextColors = isShared ? null : normalizeFaintTextColors(input.faintTextColors)
+  if (faintTextColors) {
+    root.style.setProperty('--text-faint-custom-light', faintTextColors.light)
+    root.style.setProperty('--text-faint-custom-dark', faintTextColors.dark)
+    root.setAttribute('data-custom-faint', '')
+  } else {
+    root.removeAttribute('data-custom-faint')
+    root.style.removeProperty('--text-faint-custom-light')
+    root.style.removeProperty('--text-faint-custom-dark')
+  }
+
   // transparency-off marker
   if (eff.transparency) root.removeAttribute('data-no-transparency')
   else root.setAttribute('data-no-transparency', '')
@@ -162,6 +178,7 @@ export function applyAppearance(input: ApplyAppearanceInput): AppearanceConfig {
     accentText,
     typeScale: eff.typeScale,
     fontScale: eff.fontScale,
+    faintTextColors,
   })
 
   return cfg

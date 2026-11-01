@@ -20,6 +20,14 @@ vi.mock('../sync/tilePrefetcher', () => ({
 // original bug: unit defaults that mix measurement systems (°F alongside kilometres), and a
 // store default that silently disagrees with DisplaySettingsTab's fallback.
 describe('settings defaults', () => {
+  it('does not carry custom text colors into an account without that preference', async () => {
+    vi.mocked(settingsApi.get).mockResolvedValueOnce({ settings: { faint_text_colors: { light: '#123456', dark: '#abcdef' } } });
+    await useSettingsStore.getState().loadSettings();
+    expect(useSettingsStore.getState().settings.faint_text_colors?.light).toBe('#123456');
+    vi.mocked(settingsApi.get).mockResolvedValueOnce({ settings: {} });
+    await useSettingsStore.getState().loadSettings();
+    expect(useSettingsStore.getState().settings.faint_text_colors).toBeNull();
+  });
   it('SETTINGS-DEFAULTS-001: the shipped unit defaults belong to one consistent system', () => {
     expect(DEFAULT_SETTINGS.temperature_unit).toBe('celsius')
     expect(DEFAULT_SETTINGS.distance_unit).toBe('metric')

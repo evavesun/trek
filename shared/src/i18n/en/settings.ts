@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Text contrast: good',
+  'settings.appearance.faintTextContrastLow': 'Text contrast: low',
+  'settings.appearance.faintText': 'Supporting text color',
+  'settings.appearance.faintTextHint': 'Personalize dates, subtle labels and hints that share this text color.',
+  'settings.appearance.faintTextSaved': 'Saved automatically for your account.',
+  'settings.appearance.faintTextReset': 'Reset text colors',
+  'settings.appearance.faintText.light': 'Light mode text color',
+  'settings.appearance.faintText.dark': 'Dark mode text color',
+  'settings.appearance.faintTextInvalid': 'Use a valid #RGB or #RRGGBB color.',
+  'settings.appearance.faintTextPreview': 'Preview',
+  'settings.appearance.faintTextSample': 'Tue, May 25, 2027 · Scheduled',
   'settings.title': 'Settings',
   'settings.subtitle': 'Configure your personal settings',
   'settings.tabs.display': 'General',

@@ -1605,6 +1605,7 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
               <div
                 className="dp-day-header"
                 data-selected={isSelected}
+                data-expanded={isExpanded}
                 // Clicking the selected day again deselects it — same as the day panel's × (#2024).
                 // Selecting the day has no other trigger, so the row carries the
                 // button role itself. The badges inside it are buttons of their
@@ -1674,12 +1675,12 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                 </div>
 
                 <div className={hasDayPills ? 'min-w-0 pt-[5px]' : 'min-w-0'}>
-                  <div className="flex min-w-0 items-baseline gap-2">
-                    <span className="min-w-0 truncate font-bold text-content" style={fs(13.5, 'body')}>
+                  <div className="dp-day-heading flex min-w-0 items-baseline gap-2">
+                    <span className="dp-day-heading-primary min-w-0 truncate font-bold text-content" style={fs(13.5, 'body')}>
                       {heading.primary}
                     </span>
                     {heading.secondary && (
-                      <span className="flex-none whitespace-nowrap text-content-faint" style={fs(11)}>
+                      <span className="dp-day-heading-secondary flex-none whitespace-nowrap text-content-faint" style={fs(11)}>
                         {heading.secondary}
                       </span>
                     )}

@@ -7,6 +7,7 @@ import { SUPPORTED_LANGUAGE_CODES } from '../i18n/supportedLanguages'
 import { detectBrowserLanguage } from '../i18n/detectBrowserLanguage'
 import { normalizeTileUrl, stripTileApiKey } from '../utils/tileUrl'
 import { clearTileCache } from '../sync/tilePrefetcher'
+import { normalizeFaintTextColors } from '../theme/faintTextColors'
 import { rememberStartDestination, DEFAULT_START_PAGE, DEFAULT_START_TRIP_TAB } from '../utils/startDestination'
 
 interface SettingsState {
@@ -106,6 +107,7 @@ export const DEFAULT_SETTINGS: Settings = {
   start_page: DEFAULT_START_PAGE,
   start_trip_tab: DEFAULT_START_TRIP_TAB,
   appearance: DEFAULT_APPEARANCE,
+  faint_text_colors: null,
   // dashboard_timezones is intentionally left unset so the widget can tell "never
   // chosen" (fall back to home + defaults) from an explicitly emptied list.
 }
@@ -144,7 +146,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         // still resolves, and persists it on the next save.
         const incoming = withNormalizedTileUrl({ ...data.settings } as Partial<Settings>)
         set((state) => ({
-          settings: { ...state.settings, ...incoming },
+          // A missing preference means this account follows the scheme; never
+          // inherit another account's custom colors from the in-memory store.
+          settings: { ...state.settings, ...incoming, faint_text_colors: normalizeFaintTextColors(incoming.faint_text_colors) },
           isLoaded: true,
         }))
         // The startup redirect runs before this ever resolves, so keep a mirror

@@ -10,6 +10,7 @@ import { APPEARANCE_SCHEMES, CUSTOM_ACCENT_PRESETS } from '../../theme/schemes'
 import { APPEARANCE_SCALE_MIN, APPEARANCE_SCALE_MAX } from '@trek/shared'
 import { DESKTOP_GROUPS, MOBILE_GROUPS, isHex } from './appearanceModel'
 import { useAppearanceEditor } from './useAppearanceEditor'
+import FaintTextColorFields from './FaintTextColorFields'
 
 const WIDGET_LABELS: Record<string, string> = {
   sidebar: 'Right sidebar',
@@ -35,7 +36,7 @@ const DOT = 'h-4 w-4 flex-none rounded-full shadow-[inset_0_0_0_1px_var(--border
 export default function AppearanceSettingsTab(): React.ReactElement {
   const { t } = useTranslation()
   const tr = (key: string, fallback: string) => t(key) || fallback
-  const { cfg, darkMode, isDark, update, setMode, setWidget, resetAll, accentLight, accentDark, customRatio } =
+  const { cfg, darkMode, isDark, update, setMode, setWidget, resetAll, accentLight, accentDark, customRatio, faintText } =
     useAppearanceEditor()
 
   // The stored mode, read the way the old boolean values meant it.
@@ -123,6 +124,10 @@ export default function AppearanceSettingsTab(): React.ReactElement {
             </SettingRow>
           )}
         </SettingRows>
+      </Section>
+
+      <Section title={t('settings.appearance.faintText')} icon={Paintbrush}>
+        <FaintTextColorFields value={faintText.value} schemeId={cfg.schemeId} onChange={colors => faintText.update(colors, cfg)} />
       </Section>
 
       {/* ── Readability ─────────────────────────────────────────── */}

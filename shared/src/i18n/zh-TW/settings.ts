@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': '文字對比足夠',
+  'settings.appearance.faintTextContrastLow': '文字對比不足',
+  'settings.appearance.faintText': '輔助文字顏色',
+  'settings.appearance.faintTextHint': '自訂日期、淡色標籤與提示文字共用的顏色。',
+  'settings.appearance.faintTextSaved': '自動儲存，僅套用至你的帳號。',
+  'settings.appearance.faintTextReset': '還原文字顏色',
+  'settings.appearance.faintText.light': '淺色模式文字顏色',
+  'settings.appearance.faintText.dark': '深色模式文字顏色',
+  'settings.appearance.faintTextInvalid': '請輸入有效的 #RGB 或 #RRGGBB 色碼。',
+  'settings.appearance.faintTextPreview': '即時預覽',
+  'settings.appearance.faintTextSample': '2027年5月25日週二 · 已排定',
   'settings.title': '設定',
   'settings.subtitle': '配置你的個人設定',
   'settings.tabs.display': '顯示',

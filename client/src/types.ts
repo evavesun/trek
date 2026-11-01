@@ -115,6 +115,8 @@ export interface TripFile {
 export type DistanceUnit = 'metric' | 'imperial'
 
 export interface Settings {
+  /** Per-account semantic text color override; null follows the selected scheme. */
+  faint_text_colors?: { light: string; dark: string } | null
   map_tile_url: string
   /**
    * Base URL of a self-hosted routing engine (#1797). Empty falls back to the public

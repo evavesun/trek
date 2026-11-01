@@ -1,6 +1,6 @@
 // FE-SYNC-CONNECTIVITY: probeNow must tell a genuine offline (network error —
 // never tear down the SW) apart from an edge-proxy auth wall (#1346).
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { probeNow } from '../../../src/sync/connectivity'
 
 function setOnline(v: boolean): void {
@@ -10,6 +10,8 @@ function setOnline(v: boolean): void {
 function fetchReturns(res: Partial<Response>): void {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(res as Response))
 }
+
+beforeEach(() => vi.stubGlobal('location', new URL('https://trek.example')))
 
 afterEach(() => {
   vi.restoreAllMocks()

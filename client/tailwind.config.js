@@ -8,6 +8,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        gray: { 400: 'var(--text-faint)' },
         primary: {
           50: '#eef2ff',
           100: '#e0e7ff',

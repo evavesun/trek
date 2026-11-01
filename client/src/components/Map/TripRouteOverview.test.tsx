@@ -63,6 +63,7 @@ describe('TripRouteOverviewPanel', () => {
 
     fireEvent.click(screen.getByText('Coast road'))
     expect(onSelectDay).toHaveBeenCalledWith(2)
+    expect(screen.getByRole('button', { name: /Coast road/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('FE-MAP-TROU-006: read-only shells get rows, not buttons', () => {

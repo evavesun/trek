@@ -1,7 +1,7 @@
 name: trek-osaka
 services:
   app:
-    image: trek-osaka:5.1.0-osaka.1
+    image: trek-osaka:5.1.0-osaka.6
     build:
       context: ..
       dockerfile: local-osaka/Dockerfile.client

@@ -102,7 +102,7 @@ function ResetPasswordPage() {
                 {t('login.newPassword')}
               </label>
               <div style={{ position: 'relative' }}>
-                <Lock size={15} className="text-[#9ca3af]" style={{ position: 'absolute', insetInlineStart: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                <Lock size={15} className="text-content-faint" style={{ position: 'absolute', insetInlineStart: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type={showPw ? 'text' : 'password'} value={pw}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setPw(e.target.value)}
@@ -112,7 +112,7 @@ function ResetPasswordPage() {
                 />
                 <button type="button" onClick={() => setShowPw(v => !v)} style={{
                   position: 'absolute', insetInlineEnd: 12, top: '50%', transform: 'translateY(-50%)',
-                  background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: '#9ca3af',
+                  background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: 'var(--text-faint)',
                 }}>{showPw ? <EyeOff size={16} /> : <Eye size={16} />}</button>
               </div>
               <PasswordChecklist password={pw} className="mt-2" tone="light" />
@@ -122,7 +122,7 @@ function ResetPasswordPage() {
                 {t('login.confirmPassword')}
               </label>
               <div style={{ position: 'relative' }}>
-                <Lock size={15} className="text-[#9ca3af]" style={{ position: 'absolute', insetInlineStart: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                <Lock size={15} className="text-content-faint" style={{ position: 'absolute', insetInlineStart: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type={showPw ? 'text' : 'password'} value={pw2}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setPw2(e.target.value)}
@@ -140,7 +140,7 @@ function ResetPasswordPage() {
               {t('login.mfaCode')}
             </label>
             <div style={{ position: 'relative' }}>
-              <KeyRound size={15} className="text-[#9ca3af]" style={{ position: 'absolute', insetInlineStart: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+              <KeyRound size={15} className="text-content-faint" style={{ position: 'absolute', insetInlineStart: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
               <input
                 type="text" inputMode="numeric" value={mfaCode}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setMfaCode(e.target.value)}

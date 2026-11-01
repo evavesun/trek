@@ -19,6 +19,25 @@ beforeEach(() => {
 });
 
 describe('AppearanceSettingsTab', () => {
+  it('edits account text colors with hex validation and an independent reset', async () => {
+    const updateSetting = vi.fn().mockResolvedValue(undefined);
+    seedStore(useSettingsStore, { settings: buildSettings({ dark_mode: 'light', language: 'en' }), updateSetting });
+    render(<AppearanceSettingsTab />);
+    const light = screen.getByRole('textbox', { name: 'Light mode text color HEX' });
+    fireEvent.change(light, { target: { value: '#123456' } });
+    await waitFor(() => expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', { light: '#123456', dark: '#d7b69b' }));
+    updateSetting.mockClear();
+    fireEvent.change(light, { target: { value: 'invalid' } });
+    fireEvent.blur(light);
+    expect(screen.getByRole('alert')).toHaveTextContent('Use a valid');
+    expect(updateSetting).not.toHaveBeenCalled();
+    fireEvent.change(light, { target: { value: '#abc' } });
+    fireEvent.blur(light);
+    await waitFor(() => expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', expect.objectContaining({ light: '#aabbcc' })));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset text colors' }));
+    await waitFor(() => expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', null));
+    expect(light).toHaveValue('#6b4226');
+  });
   it('FE-COMP-APPEARANCE-001: renders without crashing', () => {
     render(<AppearanceSettingsTab />);
     expect(document.body).toBeInTheDocument();

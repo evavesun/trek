@@ -323,7 +323,7 @@ function DayWeather({ weather, loading, isFahrenheit, placeName }: { weather: We
         </span>
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="font-bold leading-none tabular-nums tracking-[-0.01em] text-content" style={fs(22, 'subtitle')}>
-            {weather.type === 'climate' ? 'Ø ' : ''}{toDisplayTemp(weather.temp, isFahrenheit)}{unit}
+            {toDisplayTemp(weather.temp, isFahrenheit)}{unit}
           </span>
           {weather.temp_max != null && (
             <span className="tabular-nums text-content-faint" style={fs(12, 'body')}>

@@ -1,4 +1,4 @@
-import type { Dispatch, ReactElement, SetStateAction } from 'react'
+import { useMemo, type Dispatch, type ReactElement, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { MapViewAuto as MapView } from '../../components/Map/MapViewAuto'
 import { MapCompassPill, type CompassMap } from '../../components/Map/MapCompassPill'
@@ -9,6 +9,8 @@ import ActivityCompareLegend from '../../components/Tours/activity/ActivityCompa
 import { useActivityCompareMap } from '../../components/Tours/activity/useActivityCompareMap'
 import type { Poi } from '../../components/Map/poiCategories'
 import type { Settings } from '../../types'
+import { plannedPlaceIdsForDay } from '../../utils/plannedPlaces'
+import { summariseTripRoute } from '../../components/Map/tripRouteGeometry'
 import { RoadtripAlternativesBar } from './plannerLazy'
 import { LazyPanel } from './LazyPanel'
 import type { useTripPlanner } from './useTripPlanner'
@@ -18,7 +20,7 @@ type Planner = ReturnType<typeof useTripPlanner>
 type PageState = ReturnType<typeof useTripPlannerPage>
 
 // Picked per concern so the key lists stay short and typed by the hook that owns them.
-type StageTrip = Pick<Planner, 'tripId' | 'trip' | 'can' | 'days' | 'places' | 'reservations' | 'isMobile' | 'selectedDayId' | 'selectedPlaceId' | 'selectedPlace' | 'showDayDetail' | 'handleSelectDay'>
+type StageTrip = Pick<Planner, 'tripId' | 'trip' | 'can' | 'days' | 'places' | 'assignments' | 'tripAccommodations' | 'reservations' | 'isMobile' | 'selectedDayId' | 'selectedPlaceId' | 'selectedPlace' | 'showDayDetail' | 'handleSelectDay'>
 type StageMap = Pick<Planner,
   | 'mapPlaces' | 'dayPlaces' | 'dayOrderMap' | 'mapTileUrl' | 'fitKey' | 'mapLocked' | 'toggleMapLocked' | 'mapFocusPoints'
   | 'route' | 'routeWalking' | 'routeSegments' | 'routeVias' | 'transitRoutesShown'
@@ -60,7 +62,7 @@ export interface PlanMapStageProps
  * exactly what they were when this lived in the page.
  */
 export function PlanMapStage({
-  tripId, trip, can, days, places, reservations, isMobile,
+  tripId, trip, can, days, places, assignments, tripAccommodations, reservations, isMobile,
   selectedDayId, selectedPlaceId, selectedPlace, showDayDetail, handleSelectDay,
   mapPlaces, dayPlaces, dayOrderMap, mapTileUrl, fitKey, mapLocked, toggleMapLocked, mapFocusPoints,
   route, routeWalking, routeSegments, routeVias, transitRoutesShown,
@@ -76,6 +78,29 @@ export function PlanMapStage({
   poi, tourMap, leftPanelPx, rightPanelPx, mapInsetLeft, mapInsetRight,
   glMap, setGlMap, poiPillEnabled, mapPois, distanceUnit, inspectorHeight,
 }: Readonly<PlanMapStageProps>): ReactElement {
+  // One selected day scopes the whole overview map, while the legend keeps all
+  // days available. Reuse its already-routed geometry instead of routing again.
+  const focusedDay = overviewActive && !roadtripActive
+    ? tripOverview.days.find(day => day.dayId === selectedDayId)
+    : undefined
+  const focusedOverview = useMemo(() => focusedDay ? summariseTripRoute([focusedDay]) : null, [focusedDay])
+  const focusedPlaces = useMemo(() => {
+    if (!focusedDay) return null
+    const ids = plannedPlaceIdsForDay(focusedDay.dayId, days, {
+      assignments, accommodations: tripAccommodations, reservations,
+    })
+    return places.filter(place => ids.has(place.id) && place.lat != null && place.lng != null
+      && Number.isFinite(place.lat) && Number.isFinite(place.lng))
+  }, [focusedDay, days, assignments, tripAccommodations, reservations, places])
+  const allOverviewFocusPoints = overviewActive ? tripOverview.focusPoints : undefined
+  const overviewFocusPoints = useMemo(() => focusedOverview
+    ? [...focusedOverview.focusPoints, ...(focusedPlaces ?? []).map(place => [place.lat!, place.lng!] as [number, number])]
+    : allOverviewFocusPoints, [focusedOverview, focusedPlaces, allOverviewFocusPoints])
+  const drawnOverview = focusedOverview ?? tripOverview
+  const selectOverviewDay = (dayId: number) => {
+    handleMarkerClick()
+    handleSelectDay(selectedDayId === dayId ? null : dayId)
+  }
   // ACT-02: a tour compared with its actual track lays the track into the day's lines, dotted.
   const compared = useActivityCompareMap({
     enabled: !roadtripActive && !overviewActive && !isMobile,
@@ -85,12 +110,12 @@ export function PlanMapStage({
     <>
       <MapView
         tripId={tripId}
-        dawarichTrack={dawarichTrail.track}
+        dawarichTrack={focusedDay ? null : dawarichTrail.track}
         dawarichHiddenDates={dawarichHiddenDates}
-        places={roadtripActive ? roadtripMapPlaces : compared.places}
-        dayPlaces={dayPlaces}
-        route={roadtripActive ? roadtripMapLines : overviewActive ? tripOverview.lines : compared.route}
-        routeColors={roadtripActive ? roadtripLineColors : overviewActive ? tripOverview.lineColors : compared.routeColors}
+        places={roadtripActive ? roadtripMapPlaces : focusedPlaces ?? compared.places}
+        dayPlaces={focusedPlaces ?? dayPlaces}
+        route={roadtripActive ? roadtripMapLines : overviewActive ? drawnOverview.lines : compared.route}
+        routeColors={roadtripActive ? roadtripLineColors : overviewActive ? drawnOverview.lineColors : compared.routeColors}
         routeWalking={roadtripActive || overviewActive ? undefined : compared.routeWalking}
         followSelection={!mapLocked || isMobile}
         onToggleFollow={isMobile ? undefined : toggleMapLocked}
@@ -102,7 +127,8 @@ export function PlanMapStage({
         // know which automated transports may ride it (#2019).
         days={days}
         selectedDayId={selectedDayId}
-        routeSegments={roadtripActive ? roadtripRoutes.segments : overviewActive ? tripOverview.segments : routeSegments}
+        scopeConnectionsToDay={!!focusedDay}
+        routeSegments={roadtripActive ? roadtripRoutes.segments : overviewActive ? drawnOverview.segments : routeSegments}
         selectedPlaceId={selectedPlaceId}
         selectedPlace={selectedPlace}
         onMarkerClick={handleMarkerClick}
@@ -135,7 +161,7 @@ export function PlanMapStage({
            the picture of that very list, and filtering the list while seventy pins stay
            on the map no longer answers "which of these") plus whatever the category
            pill found in view. Outside it, only the pill's hits. */
-        pois={mapPois}
+        pois={focusedDay ? [] : mapPois}
         onPoiClick={handlePoiClick}
         // Only while road trip mode is on: outside it there is no drive to drop onto.
         onPoiDropOnRoute={roadtripActive ? dropPoiOnRoute : undefined}
@@ -143,8 +169,8 @@ export function PlanMapStage({
         // the route is the thing being worked on.
         onRouteClick={roadtripActive && can('day_edit', trip) ? addRoadtripVia : undefined}
         roadtripVias={roadtripActive ? roadtripVias.byDay : undefined}
-        alternativeRoutes={alternativeOverlays}
-        focusPoints={overviewActive ? tripOverview.focusPoints : mapFocusPoints}
+        alternativeRoutes={focusedDay ? undefined : alternativeOverlays}
+        focusPoints={overviewActive ? overviewFocusPoints : mapFocusPoints}
         clusterLoosely={roadtripActive}
         activeAlternative={highlightedAlternative}
         onChooseAlternative={chooseRouteAlternative}
@@ -189,7 +215,7 @@ export function PlanMapStage({
               overview={tripOverview}
               unit={distanceUnit}
               selectedDayId={selectedDayId}
-              onSelectDay={handleSelectDay}
+              onSelectDay={selectOverviewDay}
             />
           )}
           {!roadtripActive && (
@@ -221,7 +247,7 @@ export function PlanMapStage({
           maxWidth: `calc(100% - ${mapInsetLeft}px - ${mapInsetRight}px - 24px)`,
           transform: 'translateX(-50%)', zIndex: 25, pointerEvents: 'none', alignItems: 'flex-start', gap: 8,
         }}>
-          {poiPillEnabled && (
+          {poiPillEnabled && !focusedDay && (
             <PoiCategoryPill categories={poi.categories} active={poi.active} onToggle={poi.toggle} loadingKeys={poi.loadingKeys} errorKeys={poi.errorKeys} moved={poi.moved} onSearchArea={poi.searchArea} />
           )}
           {glMap && <MapCompassPill map={glMap} />}
@@ -238,7 +264,7 @@ export function PlanMapStage({
 
       {/* Mobile POI search controls live in a portal like the Plan/Places
           buttons so map touch handlers cannot swallow the tap targets. */}
-      {poiPillEnabled && !mobileSidebarOpen && !showPlaceForm && !showMembersModal && !showReservationModal && createPortal(
+      {poiPillEnabled && !focusedDay && !mobileSidebarOpen && !showPlaceForm && !showMembersModal && !showReservationModal && createPortal(
         <div data-testid="mobile-poi-category-pill" className="flex md:hidden" style={{ position: 'fixed', insetInline: 12, bottom: 'calc(var(--bottom-nav-h, 0px) + 12px)', justifyContent: 'center', zIndex: 100, pointerEvents: 'none' }}>
           <PoiCategoryPill categories={poi.categories} active={poi.active} onToggle={poi.toggle} loadingKeys={poi.loadingKeys} errorKeys={poi.errorKeys} moved={poi.moved} onSearchArea={poi.searchArea} />
         </div>,

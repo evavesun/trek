@@ -39,7 +39,7 @@ function isDisplayablePhoto(url: string | null | undefined): url is string {
 
 const CARD_OPEN = '<div style="font-family:var(--font-system);max-width:220px;">'
 const NAME_STYLE = 'font-weight:600;font-size:12.5px;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
-const ADDR_STYLE = 'font-size:11px;color:#9ca3af;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
+const ADDR_STYLE = 'font-size:11px;color:var(--text-faint);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
 // A plugin POI's detail rows: label and value side by side, the value free to wrap so a
 // long one grows the card downwards instead of pushing it off the side of the map. The
 // label column stops at 45% and wraps too, so a long label cannot squeeze its value

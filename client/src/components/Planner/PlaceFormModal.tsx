@@ -45,6 +45,7 @@ import { TimeSection } from './PlaceFormTimeSection'
 import { HeaderPills } from './PlaceFormHeaderPills'
 import { PlaceRefreshPill } from './PlaceRefreshPill'
 import { usePlaceRefresh } from './usePlaceRefresh'
+import './placeFormLayout.css'
 
 // The submit payload mirrors the form, but lat/lng are parsed to numbers and
 // category_id is normalised, plus any files chosen before the place existed.
@@ -474,7 +475,7 @@ function usePlaceFormModal(props: PlaceFormModalProps) {
  * rather than as it: a row that scrolled itself would stretch the side columns
  * to the visible height only, and they would end halfway down the form.
  */
-const ROW = 'flex items-stretch gap-5'
+const ROW = 'place-form-columns flex flex-wrap items-stretch gap-5'
 const STACK = 'flex flex-col gap-5'
 const FORM_COLUMN = 'flex min-w-0 flex-1 flex-col gap-4'
 /** A row of the typed-ahead list or of the search results. */
@@ -509,8 +510,8 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
   // sideways mid-typing.
   const showDetails = placesEnrichEnabled
   const inRow = !isMobile && (showDetails || twoColumn)
-  // The form keeps about the same width whichever columns flank it: 552 px
-  // alone, 572 px beside one 320 px column, 552 px between two.
+  // The dialog can grow for its side panels; its wrapping layout keeps the form
+  // readable when the viewport is narrower than that maximum.
   const width = inRow && showDetails && twoColumn ? 'xwide' : inRow ? 'wide' : 'detail'
 
   // A stop on a drive is not an activity, and the title is the first thing that says

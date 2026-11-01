@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': '文字对比足够',
+  'settings.appearance.faintTextContrastLow': '文字对比不足',
+  'settings.appearance.faintText': '辅助文字颜色',
+  'settings.appearance.faintTextHint': '自定义日期、浅色标签与提示文字共用的颜色。',
+  'settings.appearance.faintTextSaved': '自动保存，仅应用于你的账号。',
+  'settings.appearance.faintTextReset': '还原文字颜色',
+  'settings.appearance.faintText.light': '浅色模式文字颜色',
+  'settings.appearance.faintText.dark': '深色模式文字颜色',
+  'settings.appearance.faintTextInvalid': '请输入有效的 #RGB 或 #RRGGBB 色码。',
+  'settings.appearance.faintTextPreview': '实时预览',
+  'settings.appearance.faintTextSample': '2027年5月25日周二 · 已安排',
   'settings.title': '设置',
   'settings.subtitle': '配置你的个人设置',
   'settings.tabs.display': '显示',

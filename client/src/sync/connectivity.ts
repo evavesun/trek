@@ -1,3 +1,5 @@
+import { isLoopbackServer } from './loopback'
+
 const PROBE_INTERVAL_MS = 30_000
 const PROBE_TIMEOUT_MS = 1_500
 
@@ -7,7 +9,7 @@ const PROBE_TIMEOUT_MS = 1_500
 // is needed so the proxy can run its auth flow).
 export type ProbeState = 'online' | 'offline' | 'proxy-wall'
 
-let reachable = true
+let reachable = !isLoopbackServer()
 const listeners = new Set<(v: boolean) => void>()
 
 function setReachable(v: boolean): void {
@@ -17,7 +19,7 @@ function setReachable(v: boolean): void {
 }
 
 async function probe(): Promise<ProbeState> {
-  if (!navigator.onLine) { setReachable(false); return 'offline' }
+  if (!navigator.onLine && !isLoopbackServer()) { setReachable(false); return 'offline' }
   try {
     const ctrl = new AbortController()
     const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS)
@@ -50,7 +52,10 @@ export function startConnectivityProbe(): void {
   void probe()
   setInterval(() => { void probe() }, PROBE_INTERVAL_MS)
   window.addEventListener('online', () => { void probe() })
-  window.addEventListener('offline', () => setReachable(false))
+  window.addEventListener('offline', () => {
+    if (isLoopbackServer()) void probe()
+    else setReachable(false)
+  })
 }
 
 export function isReachable(): boolean { return reachable }

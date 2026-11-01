@@ -375,6 +375,7 @@ export default function App() {
       applyAppearance({
         darkMode: settings.dark_mode,
         appearance: settings.appearance,
+        faintTextColors: settings.faint_text_colors,
         isSharedPage,
       })
     run()
@@ -385,7 +386,7 @@ export default function App() {
       mq.addEventListener('change', handler)
       return () => mq.removeEventListener('change', handler)
     }
-  }, [settings.dark_mode, settings.appearance, isSharedPage])
+  }, [settings.dark_mode, settings.appearance, settings.faint_text_colors, isSharedPage])
 
   const isPhone = useIsPhone()
   const keepingTour = useSaveToCollectionStore(s => s.tour !== null)

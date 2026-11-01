@@ -18,6 +18,9 @@
  * switch. See tripSyncManager.prepareForOffline().
  */
 
+import { isReachable, onChange as onReachabilityChange } from './connectivity'
+import { isLoopbackServer } from './loopback'
+
 const STORAGE_KEY = 'trek_forced_offline'
 
 let _forced = readPersisted()
@@ -65,7 +68,7 @@ export function setForcedOffline(v: boolean): void {
  * offline read/write paths must gate on.
  */
 export function isEffectivelyOffline(): boolean {
-  return _forced || !navigator.onLine
+  return _forced || (!navigator.onLine && !(isLoopbackServer() && isReachable()))
 }
 
 /** Convenience inverse of {@link isEffectivelyOffline}. */
@@ -90,6 +93,7 @@ function ensureBrowserListeners(): void {
   _browserListenersBound = true
   window.addEventListener('online', notify)
   window.addEventListener('offline', notify)
+  onReachabilityChange(() => { if (isLoopbackServer()) notify() })
 }
 
 /** Reset state — test helper only. */

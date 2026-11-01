@@ -53,6 +53,13 @@ function lastAppearance(mock: UpdateSettingMock): AppearanceConfig {
 }
 
 describe('MSettingsAppearance', () => {
+  it('offers the same per-account light and dark text color controls on phone', async () => {
+    const updateSetting = seedAppearance(undefined);
+    renderAppearance();
+    fireEvent.change(screen.getByLabelText('Dark mode text color'), { target: { value: '#fedcba' } });
+    await waitFor(() => expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', { light: '#6b4226', dark: '#fedcba' }));
+    expect(screen.getByRole('textbox', { name: 'Light mode text color HEX' })).toHaveValue('#6b4226');
+  });
   beforeEach(() => {
     resetAllStores();
     usePluginStore.setState({ plugins: [], loaded: true });
