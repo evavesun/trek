@@ -1,4 +1,4 @@
-import { Check, MapPinned, Search, X } from 'lucide-react';
+import { Check, MapPinned, Plus, Search, X } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from '../../../i18n';
 import { useSettingsStore } from '../../../store/settingsStore';
@@ -16,22 +16,24 @@ function distanceLabel(metres: number, unit: 'metric' | 'imperial'): string {
 function CandidateRow({
   candidate,
   onPick,
+  onOpenPlace,
   unit,
 }: {
   candidate: TripPlaceCandidate;
   onPick: () => void;
+  onOpenPlace?: () => void;
   unit: 'metric' | 'imperial';
 }) {
   const { t } = useTranslation();
   const { place, category, distanceM, used } = candidate;
   return (
-    <li>
+    <li className="flex items-center gap-1">
       <button
         type="button"
-        onClick={onPick}
-        disabled={used}
+        onClick={onOpenPlace ?? onPick}
+        disabled={used && !onOpenPlace}
         data-testid="trip-place-candidate"
-        className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-start transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent enabled:hover:bg-surface-hover disabled:cursor-default"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-start transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent enabled:hover:bg-surface-hover disabled:cursor-default"
       >
         <PlaceAvatar place={place} category={category} size={28} />
         <span className="flex min-w-0 flex-1 flex-col">
@@ -55,6 +57,17 @@ function CandidateRow({
           distanceM != null && <SoftPill className="tabular-nums">{distanceLabel(distanceM, unit)}</SoftPill>
         )}
       </button>
+      {onOpenPlace && !used && (
+        <button
+          type="button"
+          onClick={onPick}
+          aria-label={`${t('assistant.place.addToTour')}: ${place.name}`}
+          title={`${t('assistant.place.addToTour')}: ${place.name}`}
+          className="grid h-8 w-8 flex-none place-items-center rounded-full bg-surface-card text-content shadow-sm ring-1 ring-inset ring-edge-faint hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <Plus size={15} strokeWidth={2} />
+        </button>
+      )}
     </li>
   );
 }
@@ -64,11 +77,13 @@ function CandidateGroup({
   candidates,
   picker,
   unit,
+  onOpenPlace,
 }: {
   title: string;
   candidates: TripPlaceCandidate[];
   picker: TripPlaceWaypoints;
   unit: 'metric' | 'imperial';
+  onOpenPlace?: (placeId: number | null) => void;
 }) {
   if (candidates.length === 0) return null;
   return (
@@ -86,6 +101,7 @@ function CandidateGroup({
             candidate={candidate}
             unit={unit}
             onPick={() => picker.add(candidate.place)}
+            onOpenPlace={onOpenPlace ? () => onOpenPlace(candidate.place.id) : undefined}
           />
         ))}
       </ul>
@@ -97,10 +113,10 @@ function CandidateGroup({
  * PR1-10: the trip's places to make stops of the tour, unfolded under the
  * waypoints. Searchable, nearest to the tour first and in two groups (near the
  * tour, the rest of the trip); a place a point already stands for says so and
- * is not offered twice. A pick adds the stop and leaves the list open, so a
- * day's huts and lakes go in one after the other.
+ * is not offered twice. In the editor the name previews the place, including
+ * places already used; a separate add button appends a stop and keeps the list open.
  */
-export function TripPlacePicker({ picker, onClose }: { picker: TripPlaceWaypoints; onClose: () => void }) {
+export function TripPlacePicker({ picker, onClose, onOpenPlace }: { picker: TripPlaceWaypoints; onClose: () => void; onOpenPlace?: (placeId: number | null) => void }) {
   const { t } = useTranslation();
   const unit = useSettingsStore((state) => state.settings.distance_unit) ?? 'metric';
   const [query, setQuery] = useState('');
@@ -161,12 +177,13 @@ export function TripPlacePicker({ picker, onClose }: { picker: TripPlaceWaypoint
           </p>
         ) : (
           <>
-            <CandidateGroup title={t('tours.placePicker.near')} candidates={near} picker={picker} unit={unit} />
+            <CandidateGroup title={t('tours.placePicker.near')} candidates={near} picker={picker} unit={unit} onOpenPlace={onOpenPlace} />
             <CandidateGroup
               title={near.length > 0 ? t('tours.placePicker.further') : t('tours.placePicker.all')}
               candidates={further}
               picker={picker}
               unit={unit}
+              onOpenPlace={onOpenPlace}
             />
           </>
         )}

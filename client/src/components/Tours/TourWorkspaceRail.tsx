@@ -32,10 +32,12 @@ export default function TourWorkspaceRail({
   workspace,
   canEdit,
   canAssign,
+  onOpenPlace,
 }: {
   workspace: TourWorkspaceRailParts;
   canEdit: boolean;
   canAssign: boolean;
+  onOpenPlace?: (placeId: number | null) => void;
 }) {
   const {
     tourPlanner,
@@ -60,6 +62,7 @@ export default function TourWorkspaceRail({
       paddleChecklist={paddleChecklist}
       skiClassification={skiClassification}
       tourPlaceIds={tourPlaceIds}
+      onOpenPlace={onOpenPlace}
       onOpenWanderer={wanderer.enabled ? wanderer.openBrowser : undefined}
     />
   );

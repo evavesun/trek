@@ -72,6 +72,7 @@ export interface TourPlannerMapStageProps
     Pick<Planner, 'tripId' | 'mapTileUrl' | 'leftHidden' | 'rightHidden' | 't'>,
     Pick<PageState, 'tourPlanner' | 'tourMap' | 'locationSearch'> {
   canPlaceEdit: boolean;
+  onOpenPlace?: (placeId: number | null) => void;
   leftPanelPx: number;
   rightPanelPx: number;
   /** Told the visible area too, besides the via ferrata layer (the wanderer area search). */
@@ -109,6 +110,7 @@ export function TourPlannerMapStage({
   tourMap,
   locationSearch,
   canPlaceEdit,
+  onOpenPlace,
   leftPanelPx,
   rightPanelPx,
   onViewportChange,
@@ -197,6 +199,7 @@ export function TourPlannerMapStage({
     cardOpen: !!ferrataSelected || paddleOpen,
     guard: closingPress.guard,
     previewPoints: tourMap.previewPoints,
+    onOpenPlace,
   });
   // PAD-03 on a recorded paddle track: with a marking tool on, a click on the line marks the spot on it.
   const { pickOnLine, onAddOrMark } = useTrackLinePick(tourPlanner, canPlaceEdit, closingPress.guard, waypoints.onAdd);
@@ -299,7 +302,7 @@ export function TourPlannerMapStage({
             focusKey={tourMap.focusKey}
             plannerWaypoints={waypoints.points}
             selectedPlannerWaypointId={waypoints.selectedId}
-            onPlannerWaypointClick={tourPlanner.setSelectedWaypointId}
+            onPlannerWaypointClick={waypoints.onSelect}
             onPlannerWaypointMove={waypoints.onMove}
             onRouteClick={shapeAt}
             routeProfileFocus={tourPlanner.routeProfileFocus}

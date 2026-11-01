@@ -1,8 +1,26 @@
 # GCP 旅遊站部署與還原
 
-狀態：2026-11-01 最新前端已發布至 `5.1.0+osaka.11`。先前依使用者指示跳過演練，以兩個獨立階段完成 `5.1.0+osaka.7` 的程式／資料庫升級與內容整理；此次僅更新前端。以下舊版紀錄保留為歷史。
+狀態：2026-11-01 最新前端已發布至 `5.1.0+osaka.13`。先前依使用者指示跳過演練，以兩個獨立階段完成 `5.1.0+osaka.7` 的程式／資料庫升級與內容整理；此次僅更新前端。以下舊版紀錄保留為歷史。
 
 正式網址：[開啟旅遊站](https://trek-osaka.evavesun.workers.dev)
+
+## 編輯遊程時預覽景點 `5.1.0+osaka.13`（已發布）
+
+編輯遊程的站點名稱、2D／3D 圖釘及「行程地點」候選清單，統一開啟既有 PlaceInspector。預覽選取與遊程草稿、計畫頁選取分開；關閉預覽後保留編輯器、路線及站點順序。僅傳入檢視資料，不提供改名、刪除、編輯地點或重新指派日期的寫入處理。沒有有效連結的路線點維持選取功能，不猜配景點。切換旅行、分頁或編輯遊程時清除預覽。
+
+候選清單名稱可查看已在遊程中的地點；未加入的地點用獨立「＋」新增，避免查看時誤加站點。編輯器彈窗底部留 76px 給地圖工具列，PlaceInspector 其他使用位置仍預設 20px。
+
+已知：依使用者要求略過完整自動測試與型別檢查，只執行發布必要的 Vite 打包。本機內建瀏覽器另開預覽頁，直接點選編輯站點標題、編輯地圖圖釘，以及已在遊程中的候選清單，均顯示對應景點；四個既有草稿站點與儲存入口持續保留。未點擊儲存、刪除或新增，原本的編輯頁保持開啟。這些是入口觀察，沒有當作完整回歸驗收。
+
+已知：前一份功能套件 osaka.12 已在 `/opt/trek-osaka/releases/osaka-5.1.0-12-20261101T093247Z/` 發布成功，回復設定位於 `/opt/trek-osaka/upgrade-backups/frontend-osaka12-20261101T093247Z/`；此次 osaka.13 補上底部工具列避讓。兩者均僅更新靜態前端及 VERSION，不執行資料庫遷移。產物分別在 `/private/tmp/trek-manual-release/editor-place-popup/` 與 `/private/tmp/trek-manual-release/editor-place-popup-final/`。
+
+已知：osaka.13 的 Vite 正式打包通過，入口為 `index-CG_xqUn0.js`；差異套件 `private/frontend-osaka13.tar.gz` 為 205 份檔案、2,712,611 bytes，SHA-256 為 `9c044373ecc827b67256bd767fa46279c4e0a06ac7bf66992edbc045acd6c2a1`。既有大型區塊提示保留。建置容器退出 0，資源限制維持 3 GiB／4 GiB（含交換空間）。
+
+已知：透過 ChatGPT 內建瀏覽器 Cloud Shell 完成 osaka.13 發布，回報 `FRONTEND_RELEASE_SUCCESS 5.1.0+osaka.13`；發布必要的健康、版本與內外 HTML 比對通過。回復設定在 `/opt/trek-osaka/upgrade-backups/frontend-osaka13-20261101T094105Z/`，新前端在 `/opt/trek-osaka/releases/osaka-5.1.0-13-20261101T094105Z/`，紀錄在 `/opt/trek-osaka/frontend-osaka13-deploy.log`。本機完成版再次顯示編輯站點詳情，底部 Google Maps 與收藏按鈕完整露出，截圖為 `/private/tmp/trek-osaka13-editor-place-preview.jpg`。原編輯頁保留，另開的完成版預覽供使用者檢視。舊 PWA 可開啟[新版入口](https://trek-osaka.evavesun.workers.dev/api-release-osaka13.html)。
+
+待驗證：完整 TypeScript 與自動測試、正式站實際操作、3D 圖釘、拖曳與新增回歸、其他尺寸及瀏覽器。沒有將 osaka.11 的測試結果算入本版本。
+
+可重用原則：相同名稱可能存在於編輯與檢視模式；先把模式、實際入口、預期詳情及必須保留的草稿狀態寫成 Given／When／Then 條件，再選擇修改位置。只有需求明確要求跨模式時，才把其他畫面視為同一入口。
 
 ## 漫步站點景點詳情 `5.1.0+osaka.11`（已發布）
 
@@ -122,7 +140,7 @@ IAB 已確認本機載入 `index-CNJv_rjK.js`，離線誤判提示消失；重�
 
 ## 目前部署限制與本機預覽
 
-先前依使用者要求將修改累積於本機；2026-11-01 已獲明確指示分階段發布，後續旅行頁、遊程地圖、全站外部連結及站點詳情更新已完成，雲端與本機預覽前端均為 `5.1.0+osaka.11`。先前 `5.0.1+osaka.manual.3` 的客製功能均已帶入，最新雲端發布與備份狀態見上方紀錄。Dockerfile 的預設建置版本仍為 osaka.7；osaka.8／osaka.9／osaka.10／osaka.11 使用靜態前端產物發布，未建立同名 Docker 映像。
+先前依使用者要求將修改累積於本機；2026-11-01 已獲明確指示分階段發布，後續旅行頁、遊程地圖、全站外部連結及站點詳情更新已完成，雲端與本機預覽前端均為 `5.1.0+osaka.13`。先前 `5.0.1+osaka.manual.3` 的客製功能均已帶入，最新雲端發布與備份狀態見上方紀錄。Dockerfile 的預設建置版本仍為 osaka.7；osaka.8 至 osaka.13 使用靜態前端產物發布，未建立同名 Docker 映像。
 
 本機預覽已啟動於 `http://localhost:4181`，另提供 `http://localhost:4183` 的乾淨前端入口；兩個埠連到同一個容器與同一份資料庫，避免舊 PWA 快取造成版本誤認。Compose 與獨立資料位於 `private/local-preview/`，不覆寫舊 `local-osaka/state/`。資料源為雲端原生備份 `backup-2026-10-31T13-58-40.zip`，解包後 SQLite 完整性與 94 / 94 筆座標已核對，搭配原金鑰副本。本機測試不回寫雲端；之後只部署程式，不把本機測試資料庫反向覆蓋到正式站。備份後的雲端資料更動不會自動同步至本機。
 

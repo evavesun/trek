@@ -688,12 +688,14 @@ export default function TourWaypointList({
   canEdit,
   isSaving,
   tourPlaceIds = NO_TOUR_PLACES,
+  onOpenPlace,
 }: {
   planner: TourPlannerController;
   canEdit: boolean;
   isSaving: boolean;
   /** The trip's tours, which are never offered as a stop (PR1-10). */
   tourPlaceIds?: ReadonlySet<number>;
+  onOpenPlace?: (placeId: number | null) => void;
 }) {
   const { t } = useTranslation();
   const tripPlaces = useTripPlaceWaypoints(planner, tourPlaceIds);
@@ -704,7 +706,7 @@ export default function TourWaypointList({
   const addRows = canEdit && (
     <>
       <AddPointRow disabled={isSaving} placesOpen={placesOpen} onTogglePlaces={() => setPlacesOpen((open) => !open)} />
-      {placesOpen && !isSaving && <TripPlacePicker picker={tripPlaces} onClose={() => setPlacesOpen(false)} />}
+      {placesOpen && !isSaving && <TripPlacePicker picker={tripPlaces} onClose={() => setPlacesOpen(false)} onOpenPlace={onOpenPlace} />}
     </>
   );
   const [draggedWaypointId, setDraggedWaypointId] = useState<string | null>(null);
@@ -860,7 +862,10 @@ export default function TourWaypointList({
                   />
                   <button
                     type="button"
-                    onClick={() => planner.setSelectedWaypointId(point.id)}
+                    onClick={() => {
+                      planner.setSelectedWaypointId(point.id);
+                      onOpenPlace?.(linkedPlace?.id ?? null);
+                    }}
                     className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-[color:var(--text-primary)]"
                     aria-current={selected ? 'true' : undefined}
                   >

@@ -310,6 +310,7 @@ function PaddleEditorCards({ planner, locked, checklist }: {
 
 export function TourPlannerRail({ planner,
   onOpenWanderer,
+  onOpenPlace,
   conversion,
   paddleChecklist,
   recordedTrack, trackPaddlePlan, skiClassification, tourPlaceIds, canEdit: editPermission, canAssign: assignPermission }: { planner: TourPlannerController
@@ -325,6 +326,8 @@ export function TourPlannerRail({ planner,
   skiClassification?: SkiClassification
   /** Browse the user's wanderer trails instead; offered while nothing is being edited. */
   onOpenWanderer?: () => void
+  /** Inspect a linked place while keeping this tour's draft open. */
+  onOpenPlace?: (placeId: number | null) => void
   /** The trip's tours, never offered as a stop of another tour (PR1-10). */
   tourPlaceIds?: ReadonlySet<number>
 } & TourPermissionProps) {
@@ -404,7 +407,7 @@ export function TourPlannerRail({ planner,
           <TourStageLossNotice planner={planner} />
           <TourStageDayNotice planner={planner} />
 
-          <TourWaypointList planner={planner} canEdit={canEdit} isSaving={isSaving} tourPlaceIds={tourPlaceIds} />
+        <TourWaypointList planner={planner} canEdit={canEdit} isSaving={isSaving} tourPlaceIds={tourPlaceIds} onOpenPlace={onOpenPlace} />
 
           <BikeWaysCard planner={planner} />
 

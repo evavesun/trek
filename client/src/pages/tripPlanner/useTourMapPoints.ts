@@ -1,9 +1,10 @@
 import { isClosedLoop } from '@trek/shared';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { useOutsidePressGuard } from '../../components/Ferratas/useOutsidePressGuard';
 import { paddleRolesById } from '../../components/Tours/planner/paddlePlanOf';
 import type { TourPlannerController } from '../../components/Tours/planner/useTourPlanner';
 import { useWaypointPlaceNames } from '../../components/Tours/planner/useWaypointPlaceNames';
+import { useLinkedPlaceOf } from '../../components/Tours/walk/useWalkSchedule';
 import { useTranslation } from '../../i18n';
 import { usePlacedPointHint } from './usePlacedPointHint';
 import { useTourMapPlacing, type TourMapMode } from './useTourMapPlacing';
@@ -39,6 +40,7 @@ interface Options {
   guard: ReturnType<typeof useOutsidePressGuard>['guard'];
   /** Control points of an editable version previewed over an import: shown, never moved. */
   previewPoints?: readonly { lat: number; lng: number }[] | null;
+  onOpenPlace?: (placeId: number | null) => void;
 }
 
 /**
@@ -47,7 +49,7 @@ interface Options {
  * after a point went in. A click places a point only while the tool is on,
  * only when it was a click and not a drag, and never when it closed a card.
  */
-export function useTourMapPoints({ tourPlanner, canPlaceEdit, mode, cardOpen, guard, previewPoints }: Options) {
+export function useTourMapPoints({ tourPlanner, canPlaceEdit, mode, cardOpen, guard, previewPoints, onOpenPlace }: Options) {
   const { t } = useTranslation();
   const editing = tourPlanner.mode.type === 'new-draft' || tourPlanner.mode.type === 'edit-saved';
   // The same lookup as the waypoint list, so a pin is named on hover as its row is.
@@ -70,6 +72,13 @@ export function useTourMapPoints({ tourPlanner, canPlaceEdit, mode, cardOpen, gu
   const onAdd = guard(gate(placeOn ? addPoint : undefined));
   // Kept by identity while nothing about the points changed, so the map does not redraw its pins on every render.
   const { waypoints, isPaddle } = tourPlanner;
+  const linkedPlaceOf = useLinkedPlaceOf();
+  const { setSelectedWaypointId } = tourPlanner;
+  const onSelect = useCallback((id: string | null) => {
+    setSelectedWaypointId(id);
+    const point = editing ? waypoints.find(point => point.id === id) : null;
+    onOpenPlace?.(point ? linkedPlaceOf(point)?.id ?? null : null);
+  }, [editing, waypoints, setSelectedWaypointId, linkedPlaceOf, onOpenPlace]);
   const points = useMemo(() => {
     if (editing) {
       // The way back of a loop lies on the start; one pin stands for both, and moving it moves both.
@@ -121,7 +130,7 @@ export function useTourMapPoints({ tourPlanner, canPlaceEdit, mode, cardOpen, gu
     waypoints: {
       points,
       selectedId: editing ? tourPlanner.selectedWaypointId : null,
-      onSelect: tourPlanner.setSelectedWaypointId,
+      onSelect,
       onMove: canEditRoute ? tourPlanner.setWaypointPosition : undefined,
       onAdd,
     },

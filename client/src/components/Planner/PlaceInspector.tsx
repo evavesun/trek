@@ -193,6 +193,8 @@ interface PlaceInspectorProps {
   leftWidth?: number
   rightWidth?: number
   clearMapPill?: boolean // over the desktop map, beside the base-layer pill
+  /** Clearance above a workspace's bottom tool dock. */
+  bottomOffset?: number
   // ── Collection-mode props ──
   collectionStatus?: CollectionStatus
   onCopyToTrip?: () => void
@@ -214,7 +216,7 @@ export default function PlaceInspector({
   assignments = {}, reservations = [], onEditTransport, onEditReservation, onOpenBooking,
   onClose, onEdit: editPlace, onDelete: deletePlace, onAssignToDay, onRemoveAssignment,
   files = [], onFileUpload, tripMembers = [], onSetParticipants, onUpdatePlace: updatePlace, onRate,
-  leftWidth = 0, rightWidth = 0, clearMapPill = false, mapCardRef,
+  leftWidth = 0, rightWidth = 0, clearMapPill = false, bottomOffset = 20, mapCardRef,
   collectionStatus, onCopyToTrip, onSetStatus, onRemoveFromList, roadtripEndDay, roadtripStay, roadtripActive,
 }: PlaceInspectorProps) {
   // Editing the place is a place right. The planner hands the handlers over regardless, and a member
@@ -376,7 +378,7 @@ export default function PlaceInspector({
       data-map-place-inspector
       style={{
         position: 'absolute',
-        bottom: 20,
+        bottom: bottomOffset,
         left: mapCard.centre,
         transform: 'translateX(-50%)',
         width: mapCard.width,

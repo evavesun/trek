@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from 'react'
+import React, { useEffect, useState, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { useSettingsStore } from '../store/settingsStore'
 import type { CompassMap } from '../components/Map/MapCompassPill'
@@ -165,6 +165,12 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
 
   const { ref: inspectorRef, height: inspectorHeight } = useElementSize<HTMLDivElement>()
   const [glMap, setGlMap] = useState<CompassMap | null>(null)
+  // Preview selection belongs to the editor, separate from its draft and the plan selection.
+  const [tourPlacePreviewId, setTourPlacePreviewId] = useState<number | null>(null)
+  useEffect(() => {
+    setTourPlacePreviewId(null)
+  }, [activeTab, tripId, tourPlanner.mode.type, tourPlanner.editingPlaceId])
+  const tourPlacePreview = places.find(place => place.id === tourPlacePreviewId) ?? null
   // The corridor search draws into the same map channel and answers the same question for
   // a drive, so the explore pill stands down while road trip mode is on.
   // Also in road trip mode: searching the view is a different question from searching the
@@ -630,6 +636,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
               tourPlanner={tourPlanner} tourMap={tourMap} locationSearch={locationSearch} canPlaceEdit={canPlaceEdit}
               leftPanelPx={leftPanelPx} rightPanelPx={rightPanelPx} assistantRoutes={assistantMap}
               onViewportChange={wandererBrowser.onViewportChange} paddleChecklist={pageState.paddleChecklist}
+              onOpenPlace={setTourPlacePreviewId}
             />
             <div className="hidden md:block" style={{ position: 'absolute', left: 10, top: 10, bottom: 10, zIndex: 20 }}>
               <PanelTab hidden={leftHidden} label={leftHidden ? t('trip.mobilePlan') : t('common.collapse')} onToggle={toggleLeft} />
@@ -641,7 +648,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
                 transition: 'width 0.25s ease', opacity: leftHidden ? 0 : 1,
               }}>
                 {!leftHidden && <PanelResizeHandle side="left" width={leftWidth} min={resizeMin} max={resizeMax} onStart={startResizeLeft} onNudge={nudgeLeft} />}
-                <LazyPanel id="tour-planner-rail"><TourWorkspaceRail workspace={pageState} canEdit={canPlaceEdit} canAssign={canDayEdit} /></LazyPanel>
+                <LazyPanel id="tour-planner-rail"><TourWorkspaceRail workspace={pageState} canEdit={canPlaceEdit} canAssign={canDayEdit} onOpenPlace={setTourPlacePreviewId} /></LazyPanel>
               </div>
             </div>
             <div className="absolute bottom-[10px] right-[10px] top-[10px] z-20 hidden md:block">
@@ -687,6 +694,23 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
                 )}
               </div>
             </div>
+            {tourPlacePreview && (
+              <PlaceInspector
+                key={tourPlacePreview.id}
+                place={tourPlacePreview}
+                categories={categories}
+                days={days}
+                assignments={assignments}
+                reservations={reservations}
+                files={files}
+                tripMembers={tripMembers}
+                onClose={() => setTourPlacePreviewId(null)}
+                bottomOffset={76}
+                leftWidth={leftPanelPx}
+                rightWidth={rightPanelPx}
+                clearMapPill
+              />
+            )}
           </TourGpxDropZone>
         )}
 
