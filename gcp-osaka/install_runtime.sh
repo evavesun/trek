@@ -36,7 +36,7 @@ assert 'ADMIN_PASSWORD=' not in (root / '.env.runtime').read_text()
 print(f"Snapshot verified: {len(manifest['table_counts'])} tables, {len(manifest['sha256'])} files")
 PY
 docker load -i "$image"
-test "$(docker image inspect trek-osaka:5.0.1-gcp --format '{{.Architecture}}')" = amd64
+test "$(docker image inspect trek-osaka:5.1.0-gcp --format '{{.Architecture}}')" = amd64
 install -m 0600 "$staging/gcp-osaka/compose.yaml" "$staging/gcp-osaka/compose.edge.yaml" "$staging/gcp-osaka/Caddyfile" "$destination/"
 install -m 0600 "$staging/snapshot/.env.runtime" "$staging/snapshot/manifest.json" "$destination/"
 cp -a "$staging/snapshot/state" "$destination/state"

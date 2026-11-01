@@ -62,7 +62,7 @@ def export_image(image: str, output: Path) -> dict:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--image', default='trek-osaka:5.0.1-gcp')
+    parser.add_argument('--image', default='trek-osaka:5.1.0-gcp')
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parent / 'private/trek-osaka-amd64.tar.gz')
     args = parser.parse_args()
     manifest = export_image(args.image, args.output)

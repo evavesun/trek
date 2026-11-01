@@ -1,7 +1,7 @@
 name: trek-osaka-gcp
 services:
   app:
-    image: trek-osaka:5.0.1-gcp
+    image: trek-osaka:5.1.0-gcp
     platform: linux/amd64
     pull_policy: never
     init: true
