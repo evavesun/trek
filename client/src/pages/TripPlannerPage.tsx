@@ -226,7 +226,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
     onUpdatePlace: placeActions.updatePlace,
     onRate: placeActions.ratePlace,
   }
-  const tourDetailProps = { ...selectedPlaceProps, ...tourDetailActions }
+  const tourDetailProps = { ...selectedPlaceProps, ...tourDetailActions, onOpenPlace: setSelectedPlaceId }
 
   const helpId = tripHelpScreen({
     activeTab, roadtripActive, tourCardOpen: !!selectedTour, placeOpen: !!selectedPlace, dayDetailOpen: !!showDayDetail,

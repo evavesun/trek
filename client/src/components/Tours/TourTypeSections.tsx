@@ -21,6 +21,7 @@ interface TourTypeSectionsProps {
   route: [number, number][] | null;
   /** Whether the line has been measured; the bike ways are only asked for then. */
   measured: boolean;
+  onOpenPlace?: (placeId: number) => void;
 }
 
 /**
@@ -37,6 +38,7 @@ export function TourTypeSections({
   assignments,
   route,
   measured,
+  onOpenPlace,
 }: TourTypeSectionsProps) {
   if (tour.tour_type === 'walk') {
     return (
@@ -48,6 +50,7 @@ export function TourTypeSections({
         days={days}
         assignments={assignments}
         route={route}
+        onOpenPlace={onOpenPlace}
       />
     );
   }

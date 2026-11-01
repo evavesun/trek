@@ -74,6 +74,21 @@ afterEach(() => {
 })
 
 describe('TourDetailDialog', () => {
+  it('opens a walk station through the same place-selection callback in read-only detail', async () => {
+    const walk: TourListItem = { ...tour, tour_type: 'walk', station_count: 1 };
+    seedStore(useTripStore, { places: [place, buildPlace({ id: 77, name: 'Museum' })] });
+    vi.spyOn(tourRepo, 'detail').mockResolvedValue({ tour: walk, waypoints: [
+      { lat: 48, lng: 11, role: 'start', sequence: 0, key: 'museum', linked_place_id: 77 },
+    ] });
+    const onOpenPlace = vi.fn();
+    render(<TourDetailDialog {...defaultProps} tour={walk} readOnly canEdit={false} canAssign={false} onOpenPlace={onOpenPlace} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Museum', exact: true }));
+    expect(onOpenPlace).toHaveBeenCalledExactlyOnceWith(77);
+    expect(defaultProps.onUpdatePlace).not.toHaveBeenCalled();
+    expect(defaultProps.onAssignToDay).not.toHaveBeenCalled();
+  });
+
   it('keeps desktop detail non-modal and returns focus to its Tour row on Escape', async () => {
     const opener = document.createElement('button')
     opener.textContent = 'Open Tour'

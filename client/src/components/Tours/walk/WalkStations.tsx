@@ -90,6 +90,7 @@ function StationRow({
   placeName,
   schedule,
   onMark,
+  onOpenPlace,
 }: {
   station: TourPlannerWaypoint;
   index: number;
@@ -97,6 +98,7 @@ function StationRow({
   placeName: string | undefined;
   schedule: StationSchedule | undefined;
   onMark: ((status: TourVisitStatus | 'planned') => void) | null;
+  onOpenPlace?: () => void;
 }) {
   const { t } = useTranslation();
   const name = station.name ?? placeName ?? t('tours.walk.stationNumbered', { number: index + 1 });
@@ -121,12 +123,23 @@ function StationRow({
         {station.protected && <StationShield />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span
-          className={`truncate font-semibold text-content ${status === 'skipped' ? 'line-through' : ''}`}
-          style={fs(12.5, 'body')}
-        >
-          {name}
-        </span>
+        {onOpenPlace ? (
+          <button
+            type="button"
+            className={`min-h-8 truncate rounded text-start font-semibold text-content hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${status === 'skipped' ? 'line-through' : ''}`}
+            style={fs(12.5, 'body')}
+            onClick={onOpenPlace}
+          >
+            {name}
+          </button>
+        ) : (
+          <span
+            className={`truncate font-semibold text-content ${status === 'skipped' ? 'line-through' : ''}`}
+            style={fs(12.5, 'body')}
+          >
+            {name}
+          </span>
+        )}
         <StationPills point={station} />
         <StationScheduleLine schedule={schedule} name={name} />
         {status && (
@@ -189,6 +202,7 @@ export function WalkStationsCard({
   days = NO_DAYS,
   assignments = NO_ASSIGNMENTS,
   route = null,
+  onOpenPlace,
 }: {
   tour: TourListItem;
   tripId: number | string;
@@ -199,6 +213,8 @@ export function WalkStationsCard({
   assignments?: AssignmentsMap;
   /** The walk's line, along which its walking time is shared out. */
   route?: ReadonlyArray<readonly [number, number]> | null;
+  /** Open the linked trip place through the same inspector as the plan. */
+  onOpenPlace?: (placeId: number) => void;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -246,17 +262,21 @@ export function WalkStationsCard({
           notSynced={marking === 'notSynced'}
         />
         <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
-          {listed.map((station, index) => (
-            <StationRow
-              key={station.id}
-              station={station}
-              index={index}
-              status={station.key ? visits?.[station.key] : undefined}
-              placeName={placeOf(station)?.name}
-              schedule={schedule.byStation.get(station.id)}
-              onMark={marking === 'ready' && station.key ? (next) => onMark(station.key ?? '', next) : null}
-            />
-          ))}
+          {listed.map((station, index) => {
+            const linkedPlace = placeOf(station);
+            return (
+              <StationRow
+                key={station.id}
+                station={station}
+                index={index}
+                status={station.key ? visits?.[station.key] : undefined}
+                placeName={linkedPlace?.name}
+                onOpenPlace={linkedPlace && onOpenPlace ? () => onOpenPlace(linkedPlace.id) : undefined}
+                schedule={schedule.byStation.get(station.id)}
+                onMark={marking === 'ready' && station.key ? (next) => onMark(station.key ?? '', next) : null}
+              />
+            );
+          })}
         </ol>
       </div>
     </DialogSection>

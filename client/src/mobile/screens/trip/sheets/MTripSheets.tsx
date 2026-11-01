@@ -90,6 +90,7 @@ export function MSelectedTourDetail({ planner }: Pick<MTripSheetsProps, 'planner
           canEdit={false}
           canAssign={planner.can('day_edit', planner.trip)}
           onClose={close}
+          onOpenPlace={planner.setSelectedPlaceId}
           onAssignToDay={planner.handleAssignToDay}
           onRemoveAssignment={planner.handleRemoveAssignment}
         />

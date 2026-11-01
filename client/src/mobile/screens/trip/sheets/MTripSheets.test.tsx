@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from '../../../../../tests/helpers/render'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TourListItem } from '@trek/shared'
 import { buildPlace } from '../../../../../tests/helpers/factories'
 import { resetAllStores, seedStore } from '../../../../../tests/helpers/store'
 import { useSettingsStore } from '../../../../store/settingsStore'
+import { useTripStore } from '../../../../store/tripStore'
+import { tourRepo } from '../../../../repo/tourRepo'
 import type { TripPlanner } from '../MTripShell'
 import { MSelectedTourDetail } from './MTripSheets'
 
@@ -64,7 +66,26 @@ beforeEach(() => {
   seedStore(useSettingsStore, { settings: { distance_unit: 'metric' } })
 })
 
+afterEach(() => vi.restoreAllMocks())
+
 describe('MSelectedTourDetail', () => {
+  it('hands a station title to the normal place sheet and releases the tour modal', async () => {
+    const walk: TourListItem = { ...tour, tour_type: 'walk', station_count: 1 };
+    const linked = buildPlace({ id: 77, name: 'Museum' });
+    seedStore(useTripStore, { places: [place, linked] });
+    vi.spyOn(tourRepo, 'detail').mockResolvedValue({ tour: walk, waypoints: [
+      { lat: 48, lng: 11, role: 'start', sequence: 0, key: 'museum', linked_place_id: linked.id },
+    ] });
+    const setSelectedPlaceId = vi.fn();
+    const view = render(<MSelectedTourDetail planner={planner({ selectedTour: walk, setSelectedPlaceId })} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Museum', exact: true }));
+    expect(setSelectedPlaceId).toHaveBeenCalledExactlyOnceWith(linked.id);
+    view.rerender(<MSelectedTourDetail planner={planner({ selectedTour: null, selectedPlace: linked, setSelectedPlaceId })} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe('hidden');
+  });
+
   it('keeps the map visible until the focused tour details are requested', () => {
     render(<MSelectedTourDetail planner={planner({ tourMapDetailsOpen: false })} />)
     expect(screen.queryByRole('dialog')).toBeNull()

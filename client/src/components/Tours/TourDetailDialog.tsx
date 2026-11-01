@@ -88,6 +88,7 @@ interface TourDetailDialogProps extends TourPermissionProps {
   assignments?: AssignmentsMap;
   files?: TripFile[];
   onClose: () => void;
+  onOpenPlace?: (placeId: number) => void;
   onUpdatePlace?: (placeId: number, data: Partial<Place>) => Promise<void> | void;
   onFileUpload?: (formData: FormData) => Promise<unknown>;
   /** A wanderer snapshot's source check brought the changed trail in as a new tour (MF-03). */
@@ -504,6 +505,7 @@ export default function TourDetailDialog({
   assignments = {},
   files = [],
   onClose,
+  onOpenPlace,
   onUpdatePlace,
   onFileUpload,
   onSourceReimported,
@@ -756,6 +758,7 @@ export default function TourDetailDialog({
         assignments={assignments}
         route={analysis?.routeCoordinates ?? null}
         measured={!!analysis}
+        onOpenPlace={onOpenPlace}
       />
       {/* A tour written here offline has no server copy to assign a recording to until it syncs. */}
       {place.id > 0 && (
