@@ -42,6 +42,15 @@ function makeShell(overrides: Record<string, unknown> = {}) {
 }
 
 describe('MTransportSheet', () => {
+  it('read-only payload preserves booking details and hides edit/delete for an editor', () => {
+    const planner = makePlanner({ can: vi.fn(() => true) })
+    render(<MTransportSheet planner={planner} shell={makeShell({ sheet: { id: 'transport', payload: { reservationId: 7, readOnly: true } } })} />)
+    expect(screen.getByText('Window seat requested')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+    expect(planner.setShowTransportModal).not.toHaveBeenCalled()
+    expect(planner.handleDeleteReservation).not.toHaveBeenCalled()
+  })
   it('shows a new-tab Google Maps route button for a saved manual train', () => {
     const res = { ...FLIGHT, type: 'train', metadata: { manual_transit: { version: 1, duration_minutes: 22 } } } as unknown as Reservation
     render(<MTransportSheet planner={makePlanner({ reservations: [res] })} shell={makeShell()} />)

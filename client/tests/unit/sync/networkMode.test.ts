@@ -1,17 +1,22 @@
 /**
  * networkMode unit tests — the force-offline override + effective offline state.
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { probeNow } from '../../../src/sync/connectivity'
 import {
   isEffectivelyOffline, isEffectivelyOnline, isForcedOffline,
   setForcedOffline, onNetworkModeChange, _resetNetworkMode,
 } from '../../../src/sync/networkMode'
 
-beforeEach(() => {
+beforeEach(async () => {
   _resetNetworkMode()
   try { localStorage.removeItem('trek_forced_offline') } catch { /* ignore */ }
   Object.defineProperty(navigator, 'onLine', { value: true, writable: true, configurable: true })
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('No server response')))
+  await probeNow()
 })
+
+afterEach(() => vi.unstubAllGlobals())
 
 describe('networkMode', () => {
   it('is online by default', () => {

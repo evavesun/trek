@@ -308,7 +308,7 @@ describe('MPlanTimeline', () => {
 
       fireEvent.click(screen.getByText('LH 714 to Tokyo'))
 
-      expect(shell.openSheet).toHaveBeenCalledWith('transport', { reservationId: 21 })
+      expect(shell.openSheet).toHaveBeenCalledWith('transport', { reservationId: 21, legIndex: undefined, readOnly: true })
     })
 
     it('FE-MOB-PLTL-013: a transport row opens the editor in edit mode', () => {
@@ -462,16 +462,35 @@ describe('MPlanTimeline', () => {
       expect(screen.queryByText('transit.title')).not.toBeInTheDocument()
     })
 
-    it('FE-MOB-PLTL-020: read-only members get no tappable connectors', () => {
-      renderTimeline({}, { can: vi.fn(() => false) }, { mode: 'edit' })
-
-      expect(screen.getByText('7 min').closest('button')).toBeNull()
+    it('FE-MOB-PLTL-020: members without edit permission can inspect a connector', () => {
+      const { shell } = renderTimeline({}, { can: vi.fn(() => false) }, { mode: 'edit' })
+      fireEvent.click(screen.getByText('7 min'))
+      expect(shell.openSheet).toHaveBeenCalledWith('routeLeg', { segment: SEG })
+      expect(mocks.tl.setLegMode).not.toHaveBeenCalled()
     })
 
-    it('FE-MOB-PLTL-020b: go mode keeps the connectors read-only even with edit rights', () => {
-      renderTimeline()
+    it('FE-MOB-PLTL-020b: go mode opens route details without offering mode changes', () => {
+      const { shell } = renderTimeline()
+      fireEvent.click(screen.getByText('7 min'))
+      expect(shell.openSheet).toHaveBeenCalledWith('routeLeg', { segment: SEG })
+      expect(screen.queryByText('Driving')).not.toBeInTheDocument()
+    })
 
-      expect(screen.getByText('7 min').closest('button')).toBeNull()
+    it('opens both hotel bookend connectors in the same inspection sheet', () => {
+      const top = { ...SEG, drivingText: '41 min', hotelBookend: 'morning' as const }
+      const bottom = { ...SEG, drivingText: '47 min', hotelBookend: 'evening' as const }
+      const { shell } = renderTimeline({ hotelLegs: { top: { seg: top, name: 'Hotel' }, bottom: { seg: bottom, name: 'Hotel' } } })
+      fireEvent.click(screen.getByRole('button', { name: /41 min/ }))
+      expect(shell.openSheet).toHaveBeenLastCalledWith('routeLeg', { segment: top })
+      fireEvent.click(screen.getByRole('button', { name: /47 min/ }))
+      expect(shell.openSheet).toHaveBeenLastCalledWith('routeLeg', { segment: bottom })
+    })
+
+    it('go mode opens a saved manual connector as a read-only booking', () => {
+      const { shell } = renderTimeline({ rows: [{ key: 'manual', kind: 'conn', seg: { ...SEG, durationText: '22 min', manualTransitReservationId: FLIGHT.id } }] }, { reservations: [FLIGHT] })
+      fireEvent.click(screen.getByText('22 min'))
+      expect(shell.openSheet).toHaveBeenCalledWith('transport', { reservationId: FLIGHT.id, readOnly: true })
+      expect(mocks.tl.editTransport).not.toHaveBeenCalled()
     })
   })
 

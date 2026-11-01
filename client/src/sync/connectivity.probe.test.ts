@@ -40,6 +40,7 @@ describe('connectivity — reachability subscriptions', () => {
     const off = onChange(v => seen.push(v))
 
     setOnline(false)
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('No connection')))
     await probeNow()
     await probeNow()
 
@@ -64,6 +65,7 @@ describe('connectivity — reachability subscriptions', () => {
     off()
 
     setOnline(false)
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('No connection')))
     await probeNow()
 
     expect(fn).not.toHaveBeenCalled()
@@ -112,7 +114,7 @@ describe('connectivity — startConnectivityProbe', () => {
     expect(probeFetch.mock.calls.length).toBeGreaterThan(afterStart)
   })
 
-  it('FE-SYNC-PROBE-006: the browser offline event marks us unreachable without a request', async () => {
+  it('FE-SYNC-PROBE-006: an offline event rechecks the origin and keeps a healthy server online', async () => {
     vi.useFakeTimers()
     const probeFetch = vi.fn().mockResolvedValue(okHealth as Response)
     vi.stubGlobal('fetch', probeFetch)
@@ -123,9 +125,10 @@ describe('connectivity — startConnectivityProbe', () => {
     probeFetch.mockClear()
 
     window.dispatchEvent(new Event('offline'))
+    await vi.advanceTimersByTimeAsync(0)
 
-    expect(isReachable()).toBe(false)
-    expect(probeFetch).not.toHaveBeenCalled()
+    expect(isReachable()).toBe(true)
+    expect(probeFetch).toHaveBeenCalled()
   })
 
   it('FE-SYNC-PROBE-007: the browser online event triggers a fresh probe', async () => {
@@ -135,9 +138,12 @@ describe('connectivity — startConnectivityProbe', () => {
 
     startConnectivityProbe()
     await vi.advanceTimersByTimeAsync(0)
+    probeFetch.mockRejectedValue(new TypeError('No connection'))
     window.dispatchEvent(new Event('offline'))
+    await vi.advanceTimersByTimeAsync(0)
     expect(isReachable()).toBe(false)
 
+    probeFetch.mockResolvedValue(okHealth as Response)
     window.dispatchEvent(new Event('online'))
     await vi.advanceTimersByTimeAsync(0)
 
@@ -149,5 +155,25 @@ describe('connectivity — startConnectivityProbe', () => {
 
     expect(await probeNow()).toBe('offline')
     expect(isReachable()).toBe(false)
+  })
+
+  it('allows a slow but healthy VM more than 1.5 seconds to respond', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise(resolve => {
+      setTimeout(() => resolve(okHealth as Response), 2_000)
+    })))
+    const result = probeNow()
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(await result).toBe('online')
+  })
+
+  it('aborts an unresponsive origin after the bounded probe timeout', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((_url, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    })))
+    const result = probeNow()
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(await result).toBe('offline')
   })
 })

@@ -281,7 +281,9 @@ export function postMultipart<T = any>(url: string, formData: FormData, opts?: U
 export const authApi = {
   register: (data: RegisterRequest) => apiClient.post('/auth/register', data).then(r => r.data),
   validateInvite: (token: string) => apiClient.get(`/auth/invite/${token}`).then(r => r.data),
-  login: (data: LoginRequest) => apiClient.post('/auth/login', data).then(r => r.data),
+  // Password verification on a small VM can outlive the general 8s API limit.
+  // Keep it bounded and do not retry a credential submission automatically.
+  login: (data: LoginRequest) => apiClient.post('/auth/login', data, { timeout: 30_000 }).then(r => r.data),
   verifyMfaLogin: (data: MfaVerifyLoginRequest) => apiClient.post('/auth/mfa/verify-login', data).then(r => r.data),
   mfaSetup: () => apiClient.post('/auth/mfa/setup', {}).then(r => r.data),
   mfaEnable: (data: MfaEnableRequest) => apiClient.post('/auth/mfa/enable', data).then(r => r.data as { success: boolean; mfa_enabled: boolean; backup_codes?: string[] }),

@@ -1,7 +1,5 @@
-import { isLoopbackServer } from './loopback'
-
 const PROBE_INTERVAL_MS = 30_000
-const PROBE_TIMEOUT_MS = 1_500
+const PROBE_TIMEOUT_MS = 5_000
 
 // Three distinct outcomes so callers can tell a genuine offline (the request
 // never reached a server — never tear down offline infrastructure) apart from an
@@ -9,7 +7,9 @@ const PROBE_TIMEOUT_MS = 1_500
 // is needed so the proxy can run its auth flow).
 export type ProbeState = 'online' | 'offline' | 'proxy-wall'
 
-let reachable = !isLoopbackServer()
+// A browser's interface status can be false in an embedded browser even while
+// this origin is reachable. Only an actual health response establishes that.
+let reachable = false
 const listeners = new Set<(v: boolean) => void>()
 
 function setReachable(v: boolean): void {
@@ -19,10 +19,9 @@ function setReachable(v: boolean): void {
 }
 
 async function probe(): Promise<ProbeState> {
-  if (!navigator.onLine && !isLoopbackServer()) { setReachable(false); return 'offline' }
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS)
   try {
-    const ctrl = new AbortController()
-    const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS)
     const res = await fetch('/api/health', {
       method: 'GET',
       credentials: 'include',
@@ -32,7 +31,6 @@ async function probe(): Promise<ProbeState> {
       redirect: 'manual',
       signal: ctrl.signal,
     })
-    clearTimeout(t)
     if (res.type === 'opaqueredirect') { setReachable(false); return 'proxy-wall' }
     const ct = res.headers.get('content-type') || ''
     if (res.ok && ct.includes('application/json')) { setReachable(true); return 'online' }
@@ -45,6 +43,8 @@ async function probe(): Promise<ProbeState> {
     // is down). Must NOT be treated as a proxy wall — that would unregister the SW.
     setReachable(false)
     return 'offline'
+  } finally {
+    clearTimeout(t)
   }
 }
 
@@ -52,10 +52,7 @@ export function startConnectivityProbe(): void {
   void probe()
   setInterval(() => { void probe() }, PROBE_INTERVAL_MS)
   window.addEventListener('online', () => { void probe() })
-  window.addEventListener('offline', () => {
-    if (isLoopbackServer()) void probe()
-    else setReachable(false)
-  })
+  window.addEventListener('offline', () => { void probe() })
 }
 
 export function isReachable(): boolean { return reachable }

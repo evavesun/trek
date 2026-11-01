@@ -18,11 +18,15 @@ import { useSearchParams } from 'react-router'
 import { isTransportReservationType } from '@trek/shared'
 import { useBookingLink } from '../../../../hooks/useBookingLink'
 import { Eyebrow, INNER_CLS, StatBox, TileHeader, displayTime } from './MTripSheetUi'
+import { readManualTransit } from '../../../../utils/manualTransit'
+import { formatDistance } from '../../../../utils/units'
+import { fmtTransitDuration } from '../../../../components/Planner/transitDisplay'
 
 interface TransportSheetPayload {
   reservationId?: number
   /** The leg of a multi-leg train or flight the day plan row stood for (#2701). */
   legIndex?: number
+  readOnly?: boolean
 }
 
 interface TransitLeg {
@@ -100,9 +104,10 @@ export default function MTransportSheet({ planner, shell }: MTripSheetsProps) {
     },
   })
 
-  const canEditDays = planner.can('day_edit', planner.trip)
+  const canEditDays = open && !!liveRes && !payload.readOnly && planner.can('day_edit', planner.trip)
   const timeFormat = useSettingsStore(s => s.settings.time_format) || '24h'
   const blurCodes = useSettingsStore(s => s.settings.blur_booking_codes)
+  const distanceUnit = useSettingsStore(s => s.settings.distance_unit)
   const [codeRevealed, setCodeRevealed] = useState(false)
   useEffect(() => { if (!open) setCodeRevealed(false) }, [open])
 
@@ -116,6 +121,7 @@ export default function MTransportSheet({ planner, shell }: MTripSheetsProps) {
   }
 
   const meta = parseMetadata(res)
+  const manual = readManualTransit(res)
   const ResIcon = RES_ICONS[res.type as keyof typeof RES_ICONS] || RES_ICONS.other
 
   const from = (res.endpoints || []).find(e => e.role === 'from')
@@ -200,6 +206,12 @@ export default function MTransportSheet({ planner, shell }: MTripSheetsProps) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[18px] pb-[18px]">
+        {manual && (
+          <div className="mt-3 flex gap-2">
+            {manual.duration_minutes != null && <StatBox value={fmtTransitDuration(manual.duration_minutes * 60, t)} label={t('transit.durationLabel')} />}
+            {manual.distance_meters != null && <StatBox value={formatDistance(manual.distance_meters / 1000, distanceUnit === 'imperial' ? 'imperial' : 'metric')} label={t('roadtrip.summary.distance')} />}
+          </div>
+        )}
         {/* ── Times / seat stats ── */}
         {(depTime || arrTime || seat || platform) && (
           <div className="mt-[14px] flex gap-[6px]">

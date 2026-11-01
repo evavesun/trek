@@ -491,11 +491,11 @@ function TravelLine({ seg }: { seg: RouteSegment }) {
 }
 
 export function ConnRow({ seg, onTap }: { seg: RouteSegment; onTap?: (e: MouseEvent) => void }) {
-  // Tap to change the leg's mode (#1281).
+  // The owning view chooses between inspection and the plan's mode menu.
   const inner = <TravelLine seg={seg} />
   const cls = 'mt-[5px] flex w-full items-center gap-2 py-px text-[color:var(--m-conn)]'
   return onTap
-    ? <button type="button" onClick={onTap} className={cls}>{inner}</button>
+    ? <button type="button" onClick={onTap} className={`${cls} min-h-11 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>{inner}</button>
     : <div className={cls}>{inner}</div>
 }
 
@@ -525,17 +525,16 @@ export function PlanScheduleRow({ item }: { item: PluginDayScheduleItem }) {
 
 // ── b4b) Accommodation bookend leg (hotel → first stop / last stop → hotel) ──
 
-export function HotelConnRow({ seg, name, placement }: {
+export function HotelConnRow({ seg, name, placement, onTap }: {
   seg: RouteSegment
   name: string
   placement: 'top' | 'bottom'
+  onTap?: (e: MouseEvent) => void
 }) {
   // Same line as the connectors between two stops, so a bookend leg routed with a
   // plugin profile or set to walking reads the same as the rest of the day (#1281).
   const travel = (
-    <div className="flex items-center gap-2 py-px text-[color:var(--m-conn)]">
-      <TravelLine seg={seg} />
-    </div>
+    <ConnRow seg={seg} onTap={onTap} />
   )
   const hotel = (
     <div className="flex items-center justify-center gap-[5px] whitespace-nowrap font-geist text-[0.59375rem] font-semibold text-m-muted">

@@ -18,6 +18,7 @@ import MReservationSheet from './MReservationSheet'
 import MTransportFormSheet from './MTransportFormSheet'
 import MCostSheet from './MCostSheet'
 import MTransportSheet from './MTransportSheet'
+import MRouteLegSheet from './MRouteLegSheet'
 import MBrowseActionsSheet from './MBrowseActionsSheet'
 import MTourDayChoiceSheet from './MTourDayChoiceSheet'
 import MNoteSheet, { type MNoteSheetPayload } from './MNoteSheet'
@@ -122,6 +123,7 @@ export default function MTripSheets({ planner, shell }: MTripSheetsProps) {
       <MDaysSheet planner={planner} shell={shell} />
       <MAccommodationSheet planner={planner} shell={shell} />
       <MTransportSheet planner={planner} shell={shell} />
+      <MRouteLegSheet planner={planner} shell={shell} />
       <MBrowseActionsSheet planner={planner} shell={shell} />
       <MMehrSheet planner={planner} shell={shell} />
       {/* The assistant's full-screen chat, mounted with the trip so it keeps going while the map is up. */}

@@ -17,8 +17,8 @@ describe('local server without Internet', () => {
     expect(isLoopbackServer()).toBe(false)
   })
 
-  it('reads the local server when healthy, respects forced offline, and notifies on recovery', async () => {
-    vi.stubGlobal('location', new URL('http://localhost:4183'))
+  it.each(['http://localhost:4183', 'https://trek.example'])('uses actual reachability on %s, respects forced offline, and notifies on recovery', async url => {
+    vi.stubGlobal('location', new URL(url))
     Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
     const fetchMock = vi.fn().mockRejectedValue(new TypeError('Server stopped'))
     vi.stubGlobal('fetch', fetchMock)

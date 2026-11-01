@@ -41,6 +41,11 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
   const { t, trip, can } = planner
   const canEdit = can('day_edit', trip)
   const editing = shell.mode === 'edit' && canEdit
+  const inspectLeg = (seg: RouteSegment) => {
+    const saved = planner.reservations.find(r => r.id === seg.manualTransitReservationId)
+    if (saved) shell.openSheet('transport', { reservationId: saved.id, readOnly: true })
+    else shell.openSheet('routeLeg', { segment: seg })
+  }
   const canEditPlaces = can('place_edit', trip)
   // Per-segment travel mode (#1281): tap a connector → pick the leg's mode.
   const legMenu = useContextMenu()
@@ -190,7 +195,8 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
         )}
 
         {tl.hotelLegs.top && (
-          <HotelConnRow seg={tl.hotelLegs.top.seg} name={tl.hotelLegs.top.name} placement="top" />
+          <HotelConnRow seg={tl.hotelLegs.top.seg} name={tl.hotelLegs.top.name} placement="top"
+            onTap={() => inspectLeg(tl.hotelLegs.top!.seg)} />
         )}
         {dayId != null && daySchedule.byPosition[dayId]?.start.map(si => <PlanScheduleRow key={`${si.pluginId}:${si.id}`} item={si} />)}
 
@@ -226,7 +232,7 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
                     drag={dragFor(row)}
                     onOpen={() => {
                       if (editing) tl.editTransport(row.res)
-                      else shell.openSheet('transport', { reservationId: row.res.id, legIndex: row.res.__leg?.index })
+                      else shell.openSheet('transport', { reservationId: row.res.id, legIndex: row.res.__leg?.index, readOnly: true })
                     }}
                   />
                   {dayScheduleFor('reservation', row.res.id)}
@@ -262,13 +268,16 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
                 />
               )
             case 'conn':
-              return <ConnRow key={row.key} seg={row.seg} onTap={editing && row.assignmentId != null ? e => openLegMenu(e, row.assignmentId!, row.seg) : undefined} />
+              return <ConnRow key={row.key} seg={row.seg} onTap={editing
+                ? row.assignmentId != null ? e => openLegMenu(e, row.assignmentId!, row.seg) : undefined
+                : () => inspectLeg(row.seg)} />
           }
         })}
 
         {dayId != null && daySchedule.byPosition[dayId]?.end.map(si => <PlanScheduleRow key={`${si.pluginId}:${si.id}`} item={si} />)}
         {tl.hotelLegs.bottom && (
-          <HotelConnRow seg={tl.hotelLegs.bottom.seg} name={tl.hotelLegs.bottom.name} placement="bottom" />
+          <HotelConnRow seg={tl.hotelLegs.bottom.seg} name={tl.hotelLegs.bottom.name} placement="bottom"
+            onTap={() => inspectLeg(tl.hotelLegs.bottom!.seg)} />
         )}
 
         {tl.rows.length === 0 && !editing && (

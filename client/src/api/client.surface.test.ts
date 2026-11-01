@@ -813,6 +813,13 @@ describe('client > multipart uploads', () => {
       .mockResolvedValue({ data: { ok: true } } as unknown as AxiosResponse)
   }
 
+  it('allows bounded password verification time without extending every API call', async () => {
+    const post = spyPost()
+    await authApi.login({ email: 'test@example.com', password: 'test-only' })
+    expect(post).toHaveBeenCalledWith('/auth/login', expect.any(Object), { timeout: 30_000 })
+    expect(apiClient.defaults.timeout).toBe(8_000)
+  })
+
   it('FE-APISURF-046: every upload opts out of the 8s global timeout', async () => {
     const post = spyPost()
     const fd = new FormData()

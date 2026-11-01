@@ -20,9 +20,16 @@ afterEach(() => {
 })
 
 describe('FE-SYNC-CONNECTIVITY: probeNow offline vs proxy-wall (#1346)', () => {
-  it('FE-SYNC-CONNECTIVITY-001: navigator.onLine false → "offline"', async () => {
+  it('FE-SYNC-CONNECTIVITY-001: a failed probe remains offline when the browser reports offline', async () => {
     setOnline(false)
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     expect(await probeNow()).toBe('offline')
+  })
+
+  it('a healthy public origin overrides a false browser offline hint', async () => {
+    setOnline(false)
+    fetchReturns({ type: 'basic', ok: true, headers: new Headers({ 'content-type': 'application/json' }) })
+    expect(await probeNow()).toBe('online')
   })
 
   it('FE-SYNC-CONNECTIVITY-002: fetch throws (network error) → "offline" (must NOT unregister the SW)', async () => {

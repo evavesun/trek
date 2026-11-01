@@ -3,7 +3,7 @@
  * as if it were offline right now.
  *
  * Two inputs combine here:
- *   - the real browser state (`navigator.onLine`)
+ *   - the browser's interface hint, overridden by a successful origin probe
  *   - a user-controlled "force offline" override (the Settings → Offline toggle)
  *
  * The repo layer, the mutation queue and the sync triggers all gate on
@@ -19,7 +19,6 @@
  */
 
 import { isReachable, onChange as onReachabilityChange } from './connectivity'
-import { isLoopbackServer } from './loopback'
 
 const STORAGE_KEY = 'trek_forced_offline'
 
@@ -68,7 +67,7 @@ export function setForcedOffline(v: boolean): void {
  * offline read/write paths must gate on.
  */
 export function isEffectivelyOffline(): boolean {
-  return _forced || (!navigator.onLine && !(isLoopbackServer() && isReachable()))
+  return _forced || (!navigator.onLine && !isReachable())
 }
 
 /** Convenience inverse of {@link isEffectivelyOffline}. */
@@ -93,7 +92,7 @@ function ensureBrowserListeners(): void {
   _browserListenersBound = true
   window.addEventListener('online', notify)
   window.addEventListener('offline', notify)
-  onReachabilityChange(() => { if (isLoopbackServer()) notify() })
+  onReachabilityChange(notify)
 }
 
 /** Reset state — test helper only. */
