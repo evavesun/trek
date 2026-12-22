@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import tarfile
+import json
+from types import SimpleNamespace
 
 import receiver as r
 
@@ -73,6 +75,69 @@ class DeliveryTests(unittest.TestCase):
         self.assertIn('1000:1000', args)
         self.assertFalse(any('/state/' in arg or '.env' in arg or 'docker.sock' in arg for arg in args))
         self.assertTrue(all(arg.endswith(':ro') for arg in args if arg.startswith('/build/')))
+
+    def sandbox(self, root, head):
+        candidate = root / ('12-2-' + self.sha)
+        candidate.mkdir()
+        (root / 'upgrade-backups').mkdir()
+        (root / 'image').write_text('runtime')
+        (root / 'compose.frontend.yaml').write_text('original')
+        for name in ['data', 'uploads']:
+            (root / 'state' / name).mkdir(parents=True)
+        (root / 'state/data/travel.db').write_text('original data')
+        self.enterContext(patch.object(r, 'ROOT', root))
+        self.enterContext(patch.object(r, 'BASE', root))
+        self.enterContext(patch.object(r.shutil, 'disk_usage', return_value=SimpleNamespace(free=10**10)))
+        self.enterContext(patch.object(r.urllib.request, 'urlopen', return_value=io.BytesIO(
+            json.dumps({'object': {'sha': head}}).encode())))
+        def local_command(*args, **kwargs):
+            if args[0] == 'cp':
+                r.shutil.copytree(args[-2], args[-1])
+            return '0'
+        self.enterContext(patch.object(r, 'run', side_effect=local_command))
+        self.compose = self.enterContext(patch.object(r, 'compose'))
+        return candidate
+
+    def test_unstaged_main_never_touches_production(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, self.sha)
+        with self.assertRaisesRegex(ValueError, 'staging receipt'):
+            r.promote(candidate)
+        self.compose.assert_not_called()
+
+    def test_stale_approval_refused(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, 'b' * 40)
+        (candidate / 'main-passed').touch()
+        with self.assertRaisesRegex(ValueError, 'stale main'):
+            r.promote(candidate)
+        self.compose.assert_not_called()
+
+    def test_failed_readiness_restores_data_uploads_and_compose(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, self.sha)
+        (candidate / 'main-passed').touch()
+        def failure(*_):
+            (root / 'state/data/travel.db').write_text('migrated')
+            (root / 'state/uploads/file').touch()
+            raise RuntimeError('unhealthy')
+        with patch.object(r, 'ready', side_effect=failure), self.assertRaises(RuntimeError):
+            r.promote(candidate)
+        self.assertEqual((root / 'state/data/travel.db').read_text(), 'original data')
+        self.assertFalse((root / 'state/uploads/file').exists())
+        self.assertEqual((root / 'compose.frontend.yaml').read_text(), 'original')
+        self.assertFalse((candidate / 'promoted').exists())
+        self.compose.assert_called_with('up', '-d', '--no-deps', 'app')
+
+    def test_healthy_release_uses_staged_paths(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, self.sha)
+        (candidate / 'main-passed').touch()
+        with patch.object(r, 'ready') as health:
+            r.promote(candidate)
+        health.assert_called_once_with(r.APP, candidate)
+        self.assertTrue((candidate / 'promoted').exists())
+        self.assertEqual(json.loads((root/'compose.frontend.yaml').read_text())['services']['app']['volumes'], r.mounts(candidate))
 
 
 if __name__ == '__main__':

@@ -103,7 +103,8 @@ const trip: TranslationStrings = {
   'transit.manual.duration': '交通时间（分钟）',
   'transit.manual.distance': '距离（公里）',
   'transit.manual.optional': '选填',
-  'transit.manual.hint': '保存后会替换这段的驾车估算。时间可直接填分钟，或由出发与抵达时间计算；距离留空就不显示。取消勾选可恢复原本估算，记录仍保留在交通页。',
+  'transit.manual.hint':
+    '保存后会替换这段的驾车估算。时间可直接填分钟，或由出发与抵达时间计算；距离留空就不显示。取消勾选可恢复原本估算，记录仍保留在交通页。',
   'transit.manual.invalid': '请填写大于 0 的交通分钟数，或完整的出发与抵达时间；距离须为 0 以上。',
   'transit.searchHint': '选择起终点查询路线，再记录交通安排。',
   'trip.confirm.deletePlaceNight': '在“{name}”预订的住宿也会一并删除。',

@@ -97,11 +97,13 @@ const trip: TranslationStrings = {
   'transit.transfersLabel': 'Transfers',
   'transit.walkLabel': 'Walking',
   'transit.external.title': 'Look up a route and record it',
-  'transit.external.hint': 'Open Google Maps with both locations. Choose the travel date and departure or arrival time there.',
+  'transit.external.hint':
+    'Open Google Maps with both locations. Choose the travel date and departure or arrival time there.',
   'transit.external.open': 'Open route in Google Maps',
   'transit.external.pick': 'Choose an origin and a destination first.',
   'transit.external.record': 'Record this journey manually',
-  'transit.external.saveHint': 'Return here to enter the route and times. Saved records stay available without another search; edit them when needed.',
+  'transit.external.saveHint':
+    'Return here to enter the route and times. Saved records stay available without another search; edit them when needed.',
   'transit.external.reference': 'Route reference:',
   'transit.external.savedPlace': 'Search saved places…',
   'transit.manual.title': 'Transit between itinerary stops',
@@ -109,8 +111,10 @@ const trip: TranslationStrings = {
   'transit.manual.duration': 'Travel time (minutes)',
   'transit.manual.distance': 'Distance (km)',
   'transit.manual.optional': 'Optional',
-  'transit.manual.hint': 'Saved figures replace the driving estimate for this leg. Enter minutes, or both departure and arrival times. Leave distance empty to hide it. Uncheck to restore the original estimate; the record stays in Transport.',
-  'transit.manual.invalid': 'Enter a positive travel time or both departure and arrival times, and a distance of zero or more.',
+  'transit.manual.hint':
+    'Saved figures replace the driving estimate for this leg. Enter minutes, or both departure and arrival times. Leave distance empty to hide it. Uncheck to restore the original estimate; the record stays in Transport.',
+  'transit.manual.invalid':
+    'Enter a positive travel time or both departure and arrival times, and a distance of zero or more.',
   'transit.searchHint': 'Choose the endpoints to look up a route, then record the journey.',
   'trip.confirm.deletePlaceNight': 'This also deletes the stay booked at “{name}”.',
   'trip.confirm.deletePlaceBooked':

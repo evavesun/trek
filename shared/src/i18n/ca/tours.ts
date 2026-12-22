@@ -9,7 +9,8 @@ const tours: TranslationStrings = {
   'tours.mapFocus.back': 'Torna al mapa del viatge',
   'tours.mapFocus.details': 'Detalls',
   'tours.mapFocus.onlyTour': 'Només la ruta i les parades d’aquest recorregut',
-  'tours.mapFocus.stopsUnavailable': 'No s’han pogut carregar les parades. Torna a obrir el recorregut per provar-ho de nou.',
+  'tours.mapFocus.stopsUnavailable':
+    'No s’han pogut carregar les parades. Torna a obrir el recorregut per provar-ho de nou.',
   'tours.mapFocus.noRoute': 'No hi ha cap ruta desada. Es mostren les parades disponibles.',
   'tours.empty.title': 'Encara no hi ha excursions',
   'tours.empty.body': 'Planifica una excursió o importa un fitxer GPX o KML per començar.',

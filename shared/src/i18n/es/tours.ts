@@ -9,7 +9,8 @@ const tours: TranslationStrings = {
   'tours.mapFocus.back': 'Volver al mapa del viaje',
   'tours.mapFocus.details': 'Detalles',
   'tours.mapFocus.onlyTour': 'Solo la ruta y las paradas de este recorrido',
-  'tours.mapFocus.stopsUnavailable': 'No se pudieron cargar las paradas. Vuelve a abrir el recorrido para intentarlo de nuevo.',
+  'tours.mapFocus.stopsUnavailable':
+    'No se pudieron cargar las paradas. Vuelve a abrir el recorrido para intentarlo de nuevo.',
   'tours.mapFocus.noRoute': 'No hay ninguna ruta guardada. Se muestran las paradas disponibles.',
   'tours.empty.title': 'Aún no hay excursiones',
   'tours.empty.body': 'Planifica una excursión o importa un archivo GPX o KML para empezar.',
