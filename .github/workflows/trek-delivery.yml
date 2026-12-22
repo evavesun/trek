@@ -1,0 +1,108 @@
+name: TREK delivery
+run-name: TREK · ${{ github.ref_name }} · ${{ github.sha }}
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trek-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: TREK build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=5600
+      APP_VERSION: 5.1.0+git.${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build --workspace=shared
+      - run: npm test --workspace=shared
+      - run: npm test --workspace=server -- tests/unit/app-config/image-version.test.ts tests/unit/app-config/running-version.test.ts
+      - run: npm test --workspace=client -- src/utils/manualTransit.test.ts src/utils/externalLinkDefaults.test.ts src/components/Tours/planner/tripPlaces.test.tsx
+      - run: npx --workspace=client tsc --noEmit -p tsconfig.production.json
+      - run: npx --workspace=server tsc -p tsconfig.build.json
+      - run: npm run build --workspace=client
+      - name: Package runtime files
+        run: |
+          set -euo pipefail
+          test -s client/dist/index.html
+          test -s server/dist/index.js
+          test -s shared/dist/index.cjs
+          tar -czf trek.tar.gz client/dist server/dist shared/dist package-lock.json
+          sha256sum trek.tar.gz >> "$GITHUB_STEP_SUMMARY"
+      - if: github.event_name != 'pull_request' && github.repository == 'evavesun/trek'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: trek-${{ github.run_id }}-${{ github.run_attempt }}
+          path: trek.tar.gz
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
+
+  staging:
+    name: Deploy staging
+    if: github.repository == 'evavesun/trek' && github.event_name != 'pull_request' && github.ref_type == 'branch' && vars.TREK_STAGE_URL != ''
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      id-token: write
+    concurrency: trek-staging
+    environment:
+      name: staging
+      url: ${{ vars.TREK_STAGE_URL }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: trek-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy and check staging
+        env:
+          STAGE: ${{ vars.TREK_STAGE_URL }}
+        run: |
+          set -euo pipefail
+          token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=trek-staging" | jq -er .value)
+          echo "::add-mask::$token"
+          curl --max-time 540 --fail-with-body -sS -H "Authorization: Bearer $token" -H 'Content-Type: application/gzip' --data-binary @trek.tar.gz "$STAGE/_delivery/staging"
+          echo "[$GITHUB_SHA]($STAGE) · staging" >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    name: Owner approval and production
+    if: github.repository == 'evavesun/trek' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    concurrency: trek-production
+    environment:
+      name: production
+      url: ${{ vars.TREK_PRODUCTION_URL }}
+    steps:
+      - name: Promote the tested build after owner approval
+        env:
+          STAGE: ${{ vars.TREK_STAGE_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=trek-production" | jq -er .value)
+          echo "::add-mask::$token"
+          curl --max-time 540 --fail-with-body -sS -H "Authorization: Bearer $token" -X POST -d '' "$STAGE/_delivery/production"
