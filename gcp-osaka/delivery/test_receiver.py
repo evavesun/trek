@@ -1,0 +1,144 @@
+import io
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import tarfile
+import json
+from types import SimpleNamespace
+
+import receiver as r
+
+
+class DeliveryTests(unittest.TestCase):
+    def setUp(self):
+        self.sha = 'a' * 40
+        self.claims = dict(repository=r.REPO, repository_id='1441008186',
+                           repository_owner_id='13845919', event_name='push',
+                           sha=self.sha, workflow_sha=self.sha, environment='production',
+                           run_id='12', run_attempt='2')
+        self.branch('main')
+
+    def branch(self, name):
+        self.claims['ref'] = 'refs/heads/' + name
+        self.claims['workflow_ref'] = r.REPO + '/.github/workflows/trek-delivery.yml@' + self.claims['ref']
+
+    def test_promotion_matches_staged_identity(self):
+        self.assertEqual(r.authorize(self.claims, 'production'),
+                         r.authorize(dict(self.claims, environment='staging'), 'staging'))
+
+    def test_feature_can_only_stage(self):
+        self.branch('feature/ui')
+        with self.assertRaises(ValueError):
+            r.authorize(self.claims, 'production')
+        self.assertTrue(r.authorize(dict(self.claims, environment='staging'), 'staging'))
+
+    def test_wrong_identity_or_event(self):
+        for change in [dict(repository_id='1'), dict(repository_owner_id='22'), dict(event_name='pull_request'),
+                       dict(workflow_ref='something else'), dict(workflow_sha='b'*40), dict(run_id='../x'),
+                       dict(environment='staging'), dict(event_name='workflow_dispatch')]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                r.authorize(dict(self.claims, **change), 'production')
+
+    def bundle(self, extra=None):
+        data = io.BytesIO()
+        with tarfile.open(fileobj=data, mode='w:gz') as a:
+            for name in ['client/dist/index.html', 'server/dist/index.js', 'shared/dist/index.cjs', 'package-lock.json']:
+                content = (Path(__file__).resolve().parents[2] / name).read_bytes() if name == 'package-lock.json' else b'ok'
+                member = tarfile.TarInfo(name)
+                member.size = len(content)
+                a.addfile(member, io.BytesIO(content))
+            if extra:
+                a.addfile(extra)
+        data.seek(0)
+        return data
+
+    def test_bundle_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r.unpack(self.bundle(), Path(tmp), self.sha)
+            self.assertEqual((Path(tmp) / 'VERSION').read_text().strip(), '5.1.0+git.' + self.sha)
+
+    def test_invalid_paths_and_links(self):
+        link = tarfile.TarInfo('server/dist/link')
+        link.type = tarfile.SYMTYPE
+        link.linkname = '/etc'
+        for bad in [tarfile.TarInfo('server/dist/../../outside'), tarfile.TarInfo('/tmp/other'),
+                    tarfile.TarInfo('client/.env'), tarfile.TarInfo('main-passed'), link]:
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
+                r.unpack(self.bundle(bad), Path(tmp), self.sha)
+
+    def test_preview_has_no_production_mounts(self):
+        with patch.object(r, 'docker', return_value='') as d, patch.object(r, 'ready'), patch.object(Path, 'read_text', return_value='image'):
+            r.preview(Path('/build'))
+        args = d.call_args.args
+        self.assertIn('trek-preview-net', args)
+        self.assertIn('1000:1000', args)
+        self.assertFalse(any('/state/' in arg or '.env' in arg or 'docker.sock' in arg for arg in args))
+        self.assertTrue(all(arg.endswith(':ro') for arg in args if arg.startswith('/build/')))
+
+    def sandbox(self, root, head):
+        candidate = root / ('12-2-' + self.sha)
+        candidate.mkdir()
+        (root / 'upgrade-backups').mkdir()
+        (root / 'image').write_text('runtime')
+        (root / 'compose.frontend.yaml').write_text('original')
+        for name in ['data', 'uploads']:
+            (root / 'state' / name).mkdir(parents=True)
+        (root / 'state/data/travel.db').write_text('original data')
+        self.enterContext(patch.object(r, 'ROOT', root))
+        self.enterContext(patch.object(r, 'BASE', root))
+        self.enterContext(patch.object(r.shutil, 'disk_usage', return_value=SimpleNamespace(free=10**10)))
+        self.enterContext(patch.object(r.urllib.request, 'urlopen', return_value=io.BytesIO(
+            json.dumps({'object': {'sha': head}}).encode())))
+        def local_command(*args, **kwargs):
+            if args[0] == 'cp':
+                r.shutil.copytree(args[-2], args[-1])
+            return '0'
+        self.enterContext(patch.object(r, 'run', side_effect=local_command))
+        self.compose = self.enterContext(patch.object(r, 'compose'))
+        return candidate
+
+    def test_unstaged_main_never_touches_production(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, self.sha)
+        with self.assertRaisesRegex(ValueError, 'staging receipt'):
+            r.promote(candidate)
+        self.compose.assert_not_called()
+
+    def test_stale_approval_refused(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, 'b' * 40)
+        (candidate / 'main-passed').touch()
+        with self.assertRaisesRegex(ValueError, 'stale main'):
+            r.promote(candidate)
+        self.compose.assert_not_called()
+
+    def test_failed_readiness_restores_data_uploads_and_compose(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, self.sha)
+        (candidate / 'main-passed').touch()
+        def failure(*_):
+            (root / 'state/data/travel.db').write_text('migrated')
+            (root / 'state/uploads/file').touch()
+            raise RuntimeError('unhealthy')
+        with patch.object(r, 'ready', side_effect=failure), self.assertRaises(RuntimeError):
+            r.promote(candidate)
+        self.assertEqual((root / 'state/data/travel.db').read_text(), 'original data')
+        self.assertFalse((root / 'state/uploads/file').exists())
+        self.assertEqual((root / 'compose.frontend.yaml').read_text(), 'original')
+        self.assertFalse((candidate / 'promoted').exists())
+        self.compose.assert_called_with('up', '-d', '--no-deps', 'app')
+
+    def test_healthy_release_uses_staged_paths(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        candidate = self.sandbox(root, self.sha)
+        (candidate / 'main-passed').touch()
+        with patch.object(r, 'ready') as health:
+            r.promote(candidate)
+        health.assert_called_once_with(r.APP, candidate)
+        self.assertTrue((candidate / 'promoted').exists())
+        self.assertEqual(json.loads((root/'compose.frontend.yaml').read_text())['services']['app']['volumes'], r.mounts(candidate))
+
+
+if __name__ == '__main__':
+    unittest.main()
