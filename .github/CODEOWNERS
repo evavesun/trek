@@ -1,0 +1,7 @@
+# Changes to deployment and development automation need the site owner.
+/.github/ @evavesun
+/gcp-osaka/ @evavesun
+/.devcontainer/ @evavesun
+/AGENTS.md @evavesun
+/scripts/delivery/ @evavesun
+/package-lock.json @evavesun

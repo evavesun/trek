@@ -1,0 +1,11 @@
+{
+  "name": "TREK team",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "TREK", "onAutoForward": "notify" },
+    "3001": { "onAutoForward": "ignore" }
+  },
+  "postCreateCommand": "npm ci --ignore-scripts --no-audit --no-fund && npm run build --workspace=shared",
+  "postAttachCommand": "echo 'Start the local demo with npm run dev:team'"
+}

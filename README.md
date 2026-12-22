@@ -1,3 +1,7 @@
+## 協作開發與發布
+
+從 [Codex 協作指南](docs/team-development.md) 開始。推送功能分支後由 [TREK delivery](https://github.com/evavesun/trek/actions/workflows/trek-delivery.yml) 自動建置，通過後更新共用測試站。合併 main 後仍須由站主核准 production 才發布。
+
 ## 大阪行程客製版
 
 此倉庫以 [liketrek/TREK](https://github.com/liketrek/TREK) 5.1.0 為基礎，目前程式碼的客製版本為 `5.1.0+osaka.13`。原始 AGPL-3.0 授權與來源說明保留。
@@ -19,7 +23,7 @@
 
 `5.1.0+osaka.9` 已發布遊程地圖檢視：在計畫或旅行頁點選遊程後，只顯示該遊程的路徑與編號景點，自動調整視角，並可開啟詳情或返回原本的行程地圖。正式站已更新至 `5.1.0+osaka.13`。
 
-本倉庫僅包含程式碼、測試及建置／部署腳本；登入資訊、API 金鑰、資料庫、照片與執行期備份均不納入版本控制。部署背景與驗證紀錄見 [gcp-osaka/README.md](gcp-osaka/README.md)。Git 推送不會更新 GCP 或 Cloudflare，也不會自動搬移資料。
+登入資訊、API 金鑰、資料庫、私人照片與執行期備份均不得納入版本控制。自動發布只更新程式，保留正式站資料及 Cloudflare 設定。舊版部署紀錄見 [gcp-osaka/README.md](gcp-osaka/README.md)。
 
 ---
 
