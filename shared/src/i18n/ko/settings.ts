@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': '텍스트 대비 양호',
+  'settings.appearance.faintTextContrastLow': '텍스트 대비 낮음',
+  'settings.appearance.faintText': '보조 텍스트 색상',
+  'settings.appearance.faintTextHint': '이 색상을 쓰는 날짜, 라벨, 도움말을 맞춤 설정합니다.',
+  'settings.appearance.faintTextSaved': '계정에 자동으로 저장됩니다.',
+  'settings.appearance.faintTextReset': '텍스트 색상 초기화',
+  'settings.appearance.faintText.light': '라이트 모드 글자색',
+  'settings.appearance.faintText.dark': '다크 모드 글자색',
+  'settings.appearance.faintTextInvalid': '올바른 #RGB 또는 #RRGGBB 색상을 입력하세요.',
+  'settings.appearance.faintTextPreview': '미리 보기',
+  'settings.appearance.faintTextSample': '2027년 5월 25일 화요일 · 예정',
   'settings.title': '설정',
   'settings.subtitle': '개인 설정을 구성하세요',
   'settings.tabs.display': '화면',

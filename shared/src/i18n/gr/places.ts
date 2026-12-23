@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Χωρίς θέση στον χάρτη',
+  'places.mapMissingLocationHint': 'Επιλέξτε αποτέλεσμα ή ορίστε συντεταγμένες στην επεξεργασία.',
+  'places.mapSetLocation': 'Ορισμός θέσης',
   'places.addPlace': 'Προσθήκη Μέρους/Δραστηριότητας',
   'places.addToSelectedDay': 'Προσθήκη στην ανοιχτή ημέρα',
   'places.addPlaceShort': 'Νέο σημείο',

@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'تباين النص جيد',
+  'settings.appearance.faintTextContrastLow': 'تباين النص منخفض',
+  'settings.appearance.faintText': 'لون النص المساعد',
+  'settings.appearance.faintTextHint': 'خصّص التواريخ والتسميات والتلميحات بهذا اللون.',
+  'settings.appearance.faintTextSaved': 'يُحفظ تلقائيًا في حسابك.',
+  'settings.appearance.faintTextReset': 'إعادة ضبط ألوان النص',
+  'settings.appearance.faintText.light': 'لون النص في الوضع الفاتح',
+  'settings.appearance.faintText.dark': 'لون النص في الوضع الداكن',
+  'settings.appearance.faintTextInvalid': 'أدخل لونًا صالحًا بتنسيق #RGB أو #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'معاينة',
+  'settings.appearance.faintTextSample': 'الثلاثاء 25 مايو 2027 · مجدول',
   'settings.title': 'الإعدادات',
   'settings.subtitle': 'ضبط إعداداتك الشخصية',
   'settings.tabs.display': 'العرض',

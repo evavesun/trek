@@ -49,16 +49,8 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
   const stationRoute = usesStationRoute(form.type);
   // Manual vs Automated (public transit search) creation mode (#1065).
   const [automated, setAutomated] = useState(false);
-  const [fromPick, setFromPick] = useState<EndpointPick>({});
-  const [toPick, setToPick] = useState<EndpointPick>({});
-  const [waypoints, setWaypoints] = useState<WaypointForm[]>([emptyWaypoint(), emptyWaypoint()]);
-  const [trainWaypoints, setTrainWaypoints] = useState<StationWaypointForm[]>([
-    emptyStationWaypoint(),
-    emptyStationWaypoint(),
-  ]);
-  // A car keeps its pick-up and return as the frame of the rental and gains the stops
-  // in between (#1797): one booking, one continuous drive, several places along it.
-  const [carStops, setCarStops] = useState<CarStopForm[]>([]);
+  const { applyRoute, ...route } = useTransportRoute();
+  const { fromPick, toPick, waypoints, trainWaypoints, carStops, setFromPick, setToPick, setTrainWaypoints } = route;
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   // Travelers assigned to this booking (#1517), seeded on open and persisted after the save.
   const [travelerIds, setTravelerIds] = useState<Set<number>>(new Set());
@@ -70,26 +62,7 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
 
   const set = (field: keyof F, value: string | number) => setForm((prev) => ({ ...prev, [field]: value }));
 
-  /** Swaps a stop with its neighbour. Purely local: `sequence` is derived on save. */
-  const moveCarStop = (index: number, delta: number): void => {
-    setCarStops((prev) => {
-      const to = index + delta;
-      if (to < 0 || to >= prev.length) return prev;
-      const next = [...prev];
-      [next[index], next[to]] = [next[to], next[index]];
-      return next;
-    });
-  };
-
   const toggleTraveler = (id: number) => setTravelerIds((prev) => toggledTraveler(prev, id));
-
-  const applyRoute = (route: TransportRoute) => {
-    if (route.waypoints) setWaypoints(route.waypoints);
-    if (route.trainWaypoints) setTrainWaypoints(route.trainWaypoints);
-    if (route.fromPick) setFromPick(route.fromPick);
-    if (route.toPick) setToPick(route.toPick);
-    if (route.carStops) setCarStops(route.carStops);
-  };
 
   /**
    * Fills the form from a saved booking or an import prefill, or empties it for a
@@ -113,52 +86,20 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
     }
   };
 
-  /** The request body for what the form holds now. */
-  const manualMinutes = manualDuration.trim()
-    ? Number(manualDuration)
-    : manualTimeMinutes(form.departure_time, form.arrival_time);
-  const pickedStations = trainWaypoints.filter((w) => w.location);
-  const manualRouteUrl = externalTransitUrl(
-    stationRoute ? (pickedStations[0]?.location ?? null) : (fromPick.location ?? null),
-    stationRoute ? (pickedStations[pickedStations.length - 1]?.location ?? null) : (toPick.location ?? null)
-  );
-  const manualHasEnds = stationRoute
-    ? trainWaypoints.filter((w) => w.location).length >= 2
-    : !!(fromPick.location && toPick.location);
-  const manualValid =
-    !manualTransit ||
-    !manualLinked ||
-    (manualHasEnds &&
-      !!form.start_day_id &&
-      manualMinutes != null &&
-      Number.isFinite(manualMinutes) &&
-      manualMinutes > 0 &&
-      (!manualDistance.trim() || (Number.isFinite(Number(manualDistance)) && Number(manualDistance) >= 0)));
+  const { manualRouteUrl, manualValid, applyManual } = manualFields({
+    form,
+    manualDuration,
+    manualDistance,
+    manualLinked,
+    manualTransit,
+    stationRoute,
+    trainWaypoints,
+    fromPick,
+    toPick,
+  });
   const payload = (days: Day[], opts: TransportPayloadOptions) => {
     const data = buildTransportPayload({ form, waypoints, trainWaypoints, fromPick, toPick, carStops }, days, opts);
-    if (manualTransit && form.type !== 'flight') {
-      const endpoints = data.endpoints as Reservation['endpoints'];
-      const from = endpoints?.find((e) => e.role === 'from');
-      const to = endpoints?.find((e) => e.role === 'to');
-      const anchors =
-        from?.lat != null && from.lng != null && to?.lat != null && to.lng != null
-          ? manualTransitAnchors(
-              useTripStore.getState().assignments[String(form.start_day_id)] || [],
-              { lat: from.lat, lng: from.lng },
-              { lat: to.lat, lng: to.lng }
-            )
-          : {};
-      data.metadata = {
-        ...(data.metadata as Record<string, unknown>),
-        manual_transit: {
-          version: 1,
-          active: manualLinked,
-          duration_minutes: manualMinutes,
-          distance_meters: manualDistance.trim() ? Number(manualDistance) * 1000 : null,
-          ...anchors,
-        },
-      };
-    }
+    applyManual(data);
     return data;
   };
 
@@ -200,17 +141,7 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
     stationRoute,
     automated,
     setAutomated,
-    fromPick,
-    setFromPick,
-    toPick,
-    setToPick,
-    waypoints,
-    setWaypoints,
-    trainWaypoints,
-    setTrainWaypoints,
-    carStops,
-    setCarStops,
-    moveCarStop,
+    ...route,
     pendingFiles,
     setPendingFiles,
     travelerIds,
@@ -233,4 +164,125 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
     manualValid,
     manualRouteUrl,
   };
+}
+
+interface ManualFields {
+  form: TransportFields;
+  manualDuration: string;
+  manualDistance: string;
+  manualLinked: boolean;
+  manualTransit: boolean;
+  stationRoute: boolean;
+  trainWaypoints: StationWaypointForm[];
+  fromPick: EndpointPick;
+  toPick: EndpointPick;
+}
+
+function manualFields({
+  form,
+  manualDuration,
+  manualDistance,
+  manualLinked,
+  manualTransit,
+  stationRoute,
+  trainWaypoints,
+  fromPick,
+  toPick,
+}: ManualFields) {
+  const manualMinutes = manualDuration.trim()
+    ? Number(manualDuration)
+    : manualTimeMinutes(form.departure_time, form.arrival_time);
+  const pickedStations = trainWaypoints.filter((w) => w.location);
+  const manualRouteUrl = externalTransitUrl(
+    stationRoute ? (pickedStations[0]?.location ?? null) : (fromPick.location ?? null),
+    stationRoute ? (pickedStations[pickedStations.length - 1]?.location ?? null) : (toPick.location ?? null)
+  );
+  const manualHasEnds = stationRoute ? pickedStations.length >= 2 : !!(fromPick.location && toPick.location);
+  const manualValid =
+    !manualTransit ||
+    !manualLinked ||
+    (manualHasEnds &&
+      !!form.start_day_id &&
+      manualMinutes != null &&
+      Number.isFinite(manualMinutes) &&
+      manualMinutes > 0 &&
+      validDistance(manualDistance));
+  function applyManual(data: ReturnType<typeof buildTransportPayload>) {
+    if (manualTransit && form.type !== 'flight') {
+      const endpoints = data.endpoints as Reservation['endpoints'];
+      const from = endpoints?.find((e) => e.role === 'from');
+      const to = endpoints?.find((e) => e.role === 'to');
+      const anchors =
+        from?.lat != null && from.lng != null && to?.lat != null && to.lng != null
+          ? manualTransitAnchors(
+              useTripStore.getState().assignments[String(form.start_day_id)] || [],
+              { lat: from.lat, lng: from.lng },
+              { lat: to.lat, lng: to.lng }
+            )
+          : {};
+      data.metadata = {
+        ...(data.metadata as Record<string, unknown>),
+        manual_transit: {
+          version: 1,
+          active: manualLinked,
+          duration_minutes: manualMinutes,
+          distance_meters: manualDistance.trim() ? Number(manualDistance) * 1000 : null,
+          ...anchors,
+        },
+      };
+    }
+  }
+  return { manualRouteUrl, manualValid, applyManual };
+}
+
+function useTransportRoute() {
+  const [fromPick, setFromPick] = useState<EndpointPick>({});
+  const [toPick, setToPick] = useState<EndpointPick>({});
+  const [waypoints, setWaypoints] = useState<WaypointForm[]>([emptyWaypoint(), emptyWaypoint()]);
+  const [trainWaypoints, setTrainWaypoints] = useState<StationWaypointForm[]>([
+    emptyStationWaypoint(),
+    emptyStationWaypoint(),
+  ]);
+  // A car keeps its pick-up and return as the frame of the rental and gains the stops
+  // in between (#1797): one booking, one continuous drive, several places along it.
+  const [carStops, setCarStops] = useState<CarStopForm[]>([]);
+  /** Swaps a stop with its neighbour. Purely local: `sequence` is derived on save. */
+  const moveCarStop = (index: number, delta: number): void => {
+    setCarStops((prev) => {
+      const to = index + delta;
+      if (to < 0 || to >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[to]] = [next[to], next[index]];
+      return next;
+    });
+  };
+
+  const applyRoute = (route: TransportRoute) => {
+    if (route.waypoints) setWaypoints(route.waypoints);
+    if (route.trainWaypoints) setTrainWaypoints(route.trainWaypoints);
+    if (route.fromPick) setFromPick(route.fromPick);
+    if (route.toPick) setToPick(route.toPick);
+    if (route.carStops) setCarStops(route.carStops);
+  };
+
+  return {
+    applyRoute,
+    fromPick,
+    setFromPick,
+    toPick,
+    setToPick,
+    waypoints,
+    setWaypoints,
+    trainWaypoints,
+    setTrainWaypoints,
+    carStops,
+    setCarStops,
+    moveCarStop,
+  };
+}
+
+function validDistance(input: string) {
+  if (!input.trim()) return true;
+  const distance = Number(input);
+  return Number.isFinite(distance) && distance >= 0;
 }

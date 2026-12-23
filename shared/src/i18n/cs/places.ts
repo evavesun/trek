@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Chybí poloha na mapě',
+  'places.mapMissingLocationHint': 'Vyberte výsledek hledání nebo při úpravě zadejte souřadnice.',
+  'places.mapSetLocation': 'Nastavit polohu',
   'places.addPlace': 'Přidat místo/aktivitu',
   'places.addToSelectedDay': 'Přidat k otevřenému dni',
   'places.addPlaceShort': 'Nové místo',

@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'ไม่มีตำแหน่งบนแผนที่',
+  'places.mapMissingLocationHint': 'เลือกผลการค้นหาหรือใส่พิกัดในหน้าแก้ไขเพื่อแสดงสถานที่',
+  'places.mapSetLocation': 'กำหนดตำแหน่งบนแผนที่',
   'places.addPlace': 'เพิ่มสถานที่/กิจกรรม',
   'places.importFile': 'นำเข้าไฟล์',
   'places.trackIndicator': 'เส้นทางที่บันทึกไว้',

@@ -1,6 +1,24 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Αναζήτηση και καταγραφή διαδρομής',
+  'transit.external.hint':
+    'Ανοίξτε τα δύο μέρη στους Χάρτες Google και επιλέξτε ημερομηνία και ώρα αναχώρησης ή άφιξης.',
+  'transit.external.open': 'Άνοιγμα στους Χάρτες Google',
+  'transit.external.pick': 'Επιλέξτε πρώτα αφετηρία και προορισμό.',
+  'transit.external.record': 'Χειροκίνητη καταγραφή',
+  'transit.external.saveHint':
+    'Επιστρέψτε για να εισαγάγετε διαδρομή και ώρες. Αλλάξτε την καταγραφή χωρίς νέα αναζήτηση.',
+  'transit.external.reference': 'Πηγή διαδρομής',
+  'transit.external.savedPlace': 'Αναζήτηση αποθηκευμένων μερών…',
+  'transit.manual.title': 'Μετακίνηση μεταξύ στάσεων',
+  'transit.manual.linked': 'Εμφάνιση μεταξύ των δύο μερών',
+  'transit.manual.duration': 'Διάρκεια (λεπτά)',
+  'transit.manual.distance': 'Απόσταση (χλμ.)',
+  'transit.manual.optional': 'Προαιρετικό',
+  'transit.manual.hint':
+    'Δώστε λεπτά ή ώρες αναχώρησης και άφιξης αντί της εκτίμησης. Αφήστε κενή την απόσταση για απόκρυψη. Αποεπιλέξτε για επαναφορά της εκτίμησης. Η εγγραφή παραμένει στις Μεταφορές.',
+  'transit.manual.invalid': 'Δώστε θετική διάρκεια ή και τις δύο ώρες και μη αρνητική απόσταση.',
   'trip.tabs.plan': 'Πλάνο',
   'trip.tabs.transports': 'Μεταφορές',
   'trip.tabs.reservations': 'Κρατήσεις',

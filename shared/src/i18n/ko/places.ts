@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': '지도 위치 없음',
+  'places.mapMissingLocationHint': '검색 결과를 선택하거나 편집 화면에서 좌표를 입력하면 장소가 표시됩니다.',
+  'places.mapSetLocation': '지도 위치 설정',
   'places.addPlace': '장소/활동 추가',
   'places.addToSelectedDay': '열린 날짜에 추가',
   'places.addPlaceShort': '새 장소',

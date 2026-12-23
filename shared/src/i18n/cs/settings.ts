@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Dobrý kontrast textu',
+  'settings.appearance.faintTextContrastLow': 'Nízký kontrast textu',
+  'settings.appearance.faintText': 'Barva doplňkového textu',
+  'settings.appearance.faintTextHint': 'Přizpůsobte data, popisky a tipy v této barvě.',
+  'settings.appearance.faintTextSaved': 'Ukládá se automaticky na váš účet.',
+  'settings.appearance.faintTextReset': 'Obnovit barvy textu',
+  'settings.appearance.faintText.light': 'Text ve světlém režimu',
+  'settings.appearance.faintText.dark': 'Text v tmavém režimu',
+  'settings.appearance.faintTextInvalid': 'Zadejte platnou barvu #RGB nebo #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'Náhled',
+  'settings.appearance.faintTextSample': 'Út 25. května 2027 · Naplánováno',
   'settings.title': 'Nastavení',
   'settings.subtitle': 'Upravte své osobní nastavení',
   'settings.tabs.display': 'Zobrazení',

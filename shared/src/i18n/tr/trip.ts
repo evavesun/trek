@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Rota ara ve kaydet',
+  'transit.external.hint': 'İki yeri Google Haritalar’da açıp tarih ve hareket veya varış saatini seçin.',
+  'transit.external.open': 'Rotayı Google Haritalar’da aç',
+  'transit.external.pick': 'Önce başlangıç ve varış noktalarını seçin.',
+  'transit.external.record': 'Yolculuğu elle kaydet',
+  'transit.external.saveHint': 'Buraya dönüp rotayı ve saatleri girin. Kaydı tekrar aramadan düzenleyebilirsiniz.',
+  'transit.external.reference': 'Rota kaynağı',
+  'transit.external.savedPlace': 'Kayıtlı yerleri ara…',
+  'transit.manual.title': 'Duraklar arası yolculuk',
+  'transit.manual.linked': 'İki yer arasında göster',
+  'transit.manual.duration': 'Yolculuk süresi (dakika)',
+  'transit.manual.distance': 'Mesafe (km)',
+  'transit.manual.optional': 'İsteğe bağlı',
+  'transit.manual.hint':
+    'Tahmin yerine dakika veya kalkış ve varış saatlerini girin. Mesafeyi gizlemek için boş bırakın. İşareti kaldırınca tahmin geri gelir ve kayıt Ulaşım’da kalır.',
+  'transit.manual.invalid': 'Pozitif bir süre veya her iki saati ve sıfır ya da daha büyük bir mesafe girin.',
   'trip.tabs.plan': 'Plan', // same-as-en
   'trip.tabs.transports': 'Ulaşım',
   'trip.tabs.reservations': 'Rezervasyonlar',

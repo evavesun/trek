@@ -67,29 +67,7 @@ export function useTourMapFocus(options: Options) {
   const currentAnswer = answer?.placeId === placeId && answer?.revision === revision ? answer : null;
   const mapData = useMemo(() => {
     if (!tour || !place || !context) return null;
-    const line = (parseRenderableRouteGeometry(place.route_geometry) ?? []).map(
-      ([lat, lng]) => [lat, lng] as [number, number]
-    );
-    const points = walkStationsOf(
-      (currentAnswer?.points ?? [])
-        .filter(
-          (point) =>
-            Number.isFinite(point.lat) &&
-            Number.isFinite(point.lng) &&
-            Math.abs(point.lat) <= 90 &&
-            Math.abs(point.lng) <= 180
-        )
-        .sort((a, b) => a.sequence - b.sequence)
-    );
-    const byId = new Map(places.map((item) => [item.id, item]));
-    const stops = points.map((point, index) => ({
-      id: point.key || `tour-stop-${point.sequence ?? index}`,
-      lat: point.lat,
-      lng: point.lng,
-      name: point.name || byId.get(point.linked_place_id ?? 0)?.name || `${index + 1}`,
-      label: String(index + 1),
-      linkedPlaceId: point.linked_place_id,
-    }));
+    const { line, stops } = tourGeometry(place, places, currentAnswer?.points ?? []);
     const color = resolveTrackColor(place);
     return {
       placeId: place.id,
@@ -199,4 +177,31 @@ export function tourFocusMapProps(focus: TourMapFocus) {
     assistantCamera: null,
     assistantPulsePlaceId: null,
   } satisfies Partial<MapViewProps>;
+}
+
+function tourGeometry(place: Place, places: Place[], waypoints: TourWaypoint[]) {
+  const line = (parseRenderableRouteGeometry(place.route_geometry) ?? []).map(
+    ([lat, lng]) => [lat, lng] as [number, number]
+  );
+  const points = walkStationsOf(
+    waypoints
+      .filter(
+        (point) =>
+          Number.isFinite(point.lat) &&
+          Number.isFinite(point.lng) &&
+          Math.abs(point.lat) <= 90 &&
+          Math.abs(point.lng) <= 180
+      )
+      .sort((a, b) => a.sequence - b.sequence)
+  );
+  const byId = new Map(places.map((item) => [item.id, item]));
+  const stops = points.map((point, index) => ({
+    id: point.key || `tour-stop-${point.sequence ?? index}`,
+    lat: point.lat,
+    lng: point.lng,
+    name: point.name || byId.get(point.linked_place_id ?? 0)?.name || `${index + 1}`,
+    label: String(index + 1),
+    linkedPlaceId: point.linked_place_id,
+  }));
+  return { line, stops };
 }

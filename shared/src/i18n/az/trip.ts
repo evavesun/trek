@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Marşrutu tap və qeyd et',
+  'transit.external.hint': 'Hər iki yeri Google Xəritədə açıb tarixi və gediş və ya çatma vaxtını seçin.',
+  'transit.external.open': 'Marşrutu Google Xəritədə aç',
+  'transit.external.pick': 'Əvvəlcə başlanğıc və son nöqtəni seçin.',
+  'transit.external.record': 'Səfəri əl ilə qeyd et',
+  'transit.external.saveHint': 'Burada marşrutu və vaxtları daxil edin. Qeydi yenidən axtarmadan dəyişə bilərsiniz.',
+  'transit.external.reference': 'Marşrut mənbəyi',
+  'transit.external.savedPlace': 'Saxlanmış yerləri axtar…',
+  'transit.manual.title': 'Dayanacaqlar arasında səfər',
+  'transit.manual.linked': 'İki yer arasında göstər',
+  'transit.manual.duration': 'Yol müddəti (dəqiqə)',
+  'transit.manual.distance': 'Məsafə (km)',
+  'transit.manual.optional': 'İstəyə bağlı',
+  'transit.manual.hint':
+    'Təxmin əvəzinə dəqiqələri və ya gediş və çatma vaxtlarını yazın. Məsafəni gizlətmək üçün boş saxlayın. İşarəni silsəniz təxmin bərpa olunur, qeyd Nəqliyyatda qalır.',
+  'transit.manual.invalid': 'Müsbət müddət və ya hər iki vaxtı və mənfi olmayan məsafəni daxil edin.',
   'trip.tabs.plan': 'Plan', // same-as-en
   'trip.tabs.transports': 'Nəqliyyat',
   'trip.tabs.reservations': 'Rezervasiyalar',

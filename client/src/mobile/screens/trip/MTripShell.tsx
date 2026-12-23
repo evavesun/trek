@@ -213,19 +213,22 @@ export default function MTripShell({
   const dayTints = usePluginDayTints(tripId)
   const distanceUnit = useSettingsStore(s => s.settings.distance_unit)
 
-  const [view, setView] = useState<MTripView>('plan')
-  const tourFocusKey = planner.tourMapFocus?.key
-  useEffect(() => {
-    if (!tourFocusKey) return
-    setView('map')
-    setMode('go')
-  }, [tourFocusKey])
+  const [view, setView] = useState<MTripView>(planner.tourMapFocus ? 'map' : 'plan')
   // Its own state rather than a share of `view`: the two tabs carry different
   // things on the same map, and forcing one into the other's half is the kind of
   // coupling nobody can predict from the outside.
   const [rtView, setRtView] = useState<MRtView>('list')
   const [rtReach, setRtReach] = useState<CorridorReach>('ahead')
   const [mode, setMode] = useState<MTripMode>('go')
+  const tourFocusKey = planner.tourMapFocus?.key
+  const [previousFocus, setPreviousFocus] = useState(tourFocusKey)
+  if (tourFocusKey !== previousFocus) {
+    setPreviousFocus(tourFocusKey)
+    if (tourFocusKey) {
+      setView('map')
+      setMode('go')
+    }
+  }
   const [browseFromEdit, setBrowseFromEdit] = useState(false)
   const [sheet, setSheet] = useState<MTripSheetState | null>(null)
   const [listsTab, setListsTab] = useListsSubTab(tripId, { onlyKnownTabs: true })

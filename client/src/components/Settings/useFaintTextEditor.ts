@@ -15,16 +15,14 @@ export function useFaintTextEditor(darkMode: DarkModeSetting) {
   const [draft, setDraft] = useState<{ base: typeof saved; value: FaintTextColors | null } | null>(null);
   const value = draft && draft.base === saved ? draft.value : normalizeFaintTextColors(saved);
   if (draft && draft.base !== saved) setDraft(null);
+  const saveError = (error: unknown) => toast.error(error instanceof Error ? error.message : t('common.error'));
   const timer = useRef<number | undefined>(undefined);
-  const pending = useRef<{ value: FaintTextColors | null } | null>(null);
+  const pending = useRef<{ value: FaintTextColors | null; onError: typeof saveError } | null>(null);
 
   useEffect(
     () => () => {
       if (timer.current) window.clearTimeout(timer.current);
-      if (pending.current)
-        updateSetting('faint_text_colors', pending.current.value).catch((error: unknown) =>
-          console.error('Saving text colors failed', error)
-        );
+      if (pending.current) updateSetting('faint_text_colors', pending.current.value).catch(pending.current.onError);
     },
     [updateSetting]
   );
@@ -34,12 +32,10 @@ export function useFaintTextEditor(darkMode: DarkModeSetting) {
     setDraft({ base: saved, value: next });
     applyAppearance({ darkMode, appearance, faintTextColors: next });
     if (timer.current) window.clearTimeout(timer.current);
-    pending.current = { value: next };
+    pending.current = { value: next, onError: saveError };
     timer.current = window.setTimeout(() => {
       pending.current = null;
-      updateSetting('faint_text_colors', next).catch((error: unknown) =>
-        toast.error(error instanceof Error ? error.message : t('common.error'))
-      );
+      updateSetting('faint_text_colors', next).catch(saveError);
     }, 350);
   }
 

@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Mətn kontrastı yaxşıdır',
+  'settings.appearance.faintTextContrastLow': 'Mətn kontrastı aşağıdır',
+  'settings.appearance.faintText': 'Köməkçi mətnin rəngi',
+  'settings.appearance.faintTextHint': 'Bu rəngdəki tarixləri, etiketləri və məsləhətləri fərdiləşdirin.',
+  'settings.appearance.faintTextSaved': 'Hesabınızda avtomatik saxlanılır.',
+  'settings.appearance.faintTextReset': 'Mətn rənglərini sıfırla',
+  'settings.appearance.faintText.light': 'İşıqlı rejimdə mətn rəngi',
+  'settings.appearance.faintText.dark': 'Qaranlıq rejimdə mətn rəngi',
+  'settings.appearance.faintTextInvalid': 'Düzgün #RGB və ya #RRGGBB rəngi daxil edin.',
+  'settings.appearance.faintTextPreview': 'Önbaxış',
+  'settings.appearance.faintTextSample': '25 may 2027, çərşənbə axşamı · Planlaşdırılıb',
   'settings.title': 'Tənzimləmələr',
   'settings.subtitle': 'Şəxsi tənzimləmələrinizi konfiqurasiya edin',
   'settings.tabs.display': 'Ümumi',

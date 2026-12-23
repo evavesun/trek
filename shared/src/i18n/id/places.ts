@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Posisi belum tersedia',
+  'places.mapMissingLocationHint':
+    'Pilih hasil pencarian atau masukkan koordinat saat mengedit untuk menampilkan tempat ini.',
+  'places.mapSetLocation': 'Atur posisi di peta',
   'places.addPlace': 'Tambah Tempat/Aktivitas',
   'places.addToSelectedDay': 'Tambahkan ke hari yang dibuka',
   'places.addPlaceShort': 'Tempat baru',

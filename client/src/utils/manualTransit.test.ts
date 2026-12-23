@@ -49,11 +49,11 @@ describe('manual transit connectors', () => {
 
   it('matches the day, direction and assignment instances, including a reload from JSON', () => {
     const r = JSON.parse(JSON.stringify(record()));
-    expect(manualTransitForLeg([r], 2, from, to, 10, 20)?.id).toBe(90);
-    expect(manualTransitForLeg([r], 3, from, to, 10, 20)).toBeUndefined();
-    expect(manualTransitForLeg([r], 2, to, from, 20, 10)).toBeUndefined();
-    expect(manualTransitForLeg([r], 2, from, to, 30, 20)).toBeUndefined();
-    expect(manualTransitForLeg([r], 2, from, to, 10, 40)).toBeUndefined();
+    expect(manualTransitForLeg([r], 2, from, to, { originId: 10, targetId: 20 })?.id).toBe(90);
+    expect(manualTransitForLeg([r], 3, from, to, { originId: 10, targetId: 20 })).toBeUndefined();
+    expect(manualTransitForLeg([r], 2, to, from, { originId: 20, targetId: 10 })).toBeUndefined();
+    expect(manualTransitForLeg([r], 2, from, to, { originId: 30, targetId: 20 })).toBeUndefined();
+    expect(manualTransitForLeg([r], 2, from, to, { originId: 10, targetId: 40 })).toBeUndefined();
   });
 
   it('keeps the record out of the itinerary and route waypoints; disabling restores normal routing', () => {
@@ -69,7 +69,7 @@ describe('manual transit connectors', () => {
     ).toEqual([]);
     expect(getTransportForDay({ reservations: [r], dayId: 2, dayAssignmentIds: [], days: [{ id: 2 }] })).toEqual([r]);
     const inactive = { ...r, metadata: JSON.stringify({ manual_transit: { ...readManualTransit(r), active: false } }) };
-    expect(manualTransitForLeg([inactive], 2, from, to, 10, 20)).toBeUndefined();
+    expect(manualTransitForLeg([inactive], 2, from, to, { originId: 10, targetId: 20 })).toBeUndefined();
     expect(
       getTransportForDay({
         reservations: [inactive],

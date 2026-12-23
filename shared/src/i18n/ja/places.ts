@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': '地図上の位置が未設定です',
+  'places.mapMissingLocationHint': '検索結果を選ぶか、編集画面で座標を入力すると地図に表示されます。',
+  'places.mapSetLocation': '地図上の位置を設定',
   'places.addPlace': '場所／アクティビティを追加',
   'places.addToSelectedDay': '開いている日に追加',
   'places.addPlaceShort': '新しい場所',

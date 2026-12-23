@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Asukoht puudub',
+  'places.mapMissingLocationHint': 'Vali otsingutulemus või sisesta muutmisel koordinaadid.',
+  'places.mapSetLocation': 'Määra asukoht',
   'places.addPlace': 'Lisa koht või tegevus',
   'places.addToSelectedDay': 'Lisa avatud päevale',
   'places.addPlaceShort': 'Uus koht',

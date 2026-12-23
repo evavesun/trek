@@ -37,7 +37,7 @@ const mockDayNotesState = vi.hoisted(() => ({
 // ── Module mocks ────────────────────────────────────────────────────────────
 
 vi.mock('../../api/client', async (importOriginal) => {
-  const actual = await importOriginal() as any
+  const actual = await importOriginal<typeof import('../../api/client')>()
   return {
     ...actual,
     assignmentsApi: {
@@ -108,7 +108,7 @@ vi.mock('../shared/Toast', () => ({
 const mockPermissions = vi.hoisted(() => ({ canEdit: true, denied: new Set<string>() }))
 
 vi.mock('../../store/permissionsStore', async (importOriginal) => {
-  const actual = await importOriginal() as any
+  const actual = await importOriginal<typeof import('../../store/permissionsStore')>()
   return {
     ...actual,
     useCanDo: () => (action: string) => mockPermissions.canEdit && !mockPermissions.denied.has(action),
@@ -537,7 +537,8 @@ describe('DayPlanSidebar', () => {
     expect(screen.getByText(/Platform 2/)).toBeInTheDocument()
     // The day's own chevron carries the same accessible name, so pick the one
     // that is not in the day's action block.
-    const rowCollapse = screen.getAllByLabelText('Collapse').find(el => !el.closest('.dp-day-tools'))!
+    const rowCollapse = screen.getAllByLabelText('Collapse').find(el => !el.closest('.dp-day-tools'))
+    if (!rowCollapse) throw new Error('Missing collapse control')
     await user.click(rowCollapse)
     expect(screen.queryByText('Alexanderplatz')).not.toBeInTheDocument()
   })
@@ -3054,7 +3055,8 @@ describe('DayPlanSidebar', () => {
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('server said no'))
     // The optimistic slot goes with it — otherwise the day keeps an order the
     // server never accepted.
-    const stored = useTripStore.getState().reservations.find(r => r.id === 430)!
+    const stored = useTripStore.getState().reservations.find(r => r.id === 430)
+    if (!stored) throw new Error('Missing booking 430')
     expect(stored.day_plan_position).toBe(1.5)
     expect(stored.day_positions).toBeUndefined()
   })
@@ -3080,7 +3082,8 @@ describe('DayPlanSidebar', () => {
 
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('note write failed'))
     // The slot write went through before the note failed, so the day must keep it.
-    const stored = useTripStore.getState().reservations.find(r => r.id === 430)!
+    const stored = useTripStore.getState().reservations.find(r => r.id === 430)
+    if (!stored) throw new Error('Missing booking 430')
     expect(stored.day_positions).toEqual({ 10: expect.any(Number) })
     expect(stored.day_plan_position).not.toBe(1.5)
   })

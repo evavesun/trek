@@ -1,13 +1,9 @@
 import { wrapper, renderPlanner, setSettings, seedPlannerTrip } from '../../../tests/helpers/tripPlannerFixture'
-function seedTrip(extra: Partial<TripStoreState> = {}) {
-  return seedPlannerTrip(actions, extra)
-}
 // FE-TP-HOOK-001 to FE-TP-HOOK-177
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { useTranslation } from '../../i18n'
 import { useTripStore, type TripStoreState } from '../../store/tripStore'
 import { useAuthStore } from '../../store/authStore'
-import { useSettingsStore } from '../../store/settingsStore'
 import { usePermissionsStore } from '../../store/permissionsStore'
 import { usePluginStore } from '../../store/pluginStore'
 import { useBackgroundTasksStore } from '../../store/backgroundTasksStore'
@@ -94,6 +90,10 @@ vi.mock('../../services/photoService', () => ({
 let actions: PlannerActions
 
 const toasts: Array<{ message: string; type: string }> = []
+
+function seedTrip(extra: Partial<TripStoreState> = {}) {
+  return seedPlannerTrip(actions, extra)
+}
 
 beforeEach(() => {
   vi.clearAllMocks()

@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Найти и записать маршрут',
+  'transit.external.hint': 'Откройте оба места в Google Картах и выберите дату и время отправления или прибытия.',
+  'transit.external.open': 'Открыть маршрут в Google Картах',
+  'transit.external.pick': 'Сначала выберите начало и конец пути.',
+  'transit.external.record': 'Ввести поездку вручную',
+  'transit.external.saveHint': 'Вернитесь и укажите маршрут и время. Запись можно менять без повторного поиска.',
+  'transit.external.reference': 'Источник маршрута',
+  'transit.external.savedPlace': 'Поиск сохранённых мест…',
+  'transit.manual.title': 'Путь между остановками',
+  'transit.manual.linked': 'Показать между местами',
+  'transit.manual.duration': 'Время в пути (минуты)',
+  'transit.manual.distance': 'Расстояние (км)',
+  'transit.manual.optional': 'Необязательно',
+  'transit.manual.hint':
+    'Укажите минуты или время отправления и прибытия вместо расчёта. Оставьте расстояние пустым, чтобы скрыть его. Снимите флажок для возврата расчёта. Запись останется в разделе «Транспорт».',
+  'transit.manual.invalid': 'Укажите положительную длительность или оба времени и расстояние не меньше нуля.',
   'trip.tabs.plan': 'План',
   'trip.tabs.transports': 'Транспорт',
   'trip.tabs.reservations': 'Бронирования',

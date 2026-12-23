@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Καλή αντίθεση κειμένου',
+  'settings.appearance.faintTextContrastLow': 'Χαμηλή αντίθεση κειμένου',
+  'settings.appearance.faintText': 'Χρώμα βοηθητικού κειμένου',
+  'settings.appearance.faintTextHint': 'Προσαρμόστε ημερομηνίες, ετικέτες και υποδείξεις με αυτό το χρώμα.',
+  'settings.appearance.faintTextSaved': 'Αυτόματη αποθήκευση στον λογαριασμό σας.',
+  'settings.appearance.faintTextReset': 'Επαναφορά χρωμάτων κειμένου',
+  'settings.appearance.faintText.light': 'Κείμενο σε φωτεινή λειτουργία',
+  'settings.appearance.faintText.dark': 'Κείμενο σε σκοτεινή λειτουργία',
+  'settings.appearance.faintTextInvalid': 'Δώστε έγκυρο χρώμα #RGB ή #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'Προεπισκόπηση',
+  'settings.appearance.faintTextSample': 'Τρί 25 Μαΐου 2027 · Προγραμματισμένο',
   'settings.title': 'Ρυθμίσεις',
   'settings.subtitle': 'Διαμορφώστε τις προσωπικές σας ρυθμίσεις',
   'settings.tabs.display': 'Εμφάνιση',

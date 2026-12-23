@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Haritada konum yok',
+  'places.mapMissingLocationHint': 'Bir sonuç seçin veya düzenlerken koordinatları girin.',
+  'places.mapSetLocation': 'Harita konumunu ayarla',
   'places.addPlace': 'Yer/etkinlik Ekle',
   'places.addToSelectedDay': 'Açık güne ekle',
   'places.addPlaceShort': 'Yeni yer',

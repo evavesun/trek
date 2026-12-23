@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Sök och spara en rutt',
+  'transit.external.hint': 'Öppna båda platserna i Google Maps och välj datum och avgångs- eller ankomsttid där.',
+  'transit.external.open': 'Öppna rutt i Google Maps',
+  'transit.external.pick': 'Välj först start och mål.',
+  'transit.external.record': 'Lägg in resan manuellt',
+  'transit.external.saveHint': 'Ange rutten och tiderna här. Du kan ändra sparade resor utan att söka igen.',
+  'transit.external.reference': 'Ruttkälla',
+  'transit.external.savedPlace': 'Sök bland sparade platser…',
+  'transit.manual.title': 'Resa mellan stopp',
+  'transit.manual.linked': 'Visa mellan platserna',
+  'transit.manual.duration': 'Restid (minuter)',
+  'transit.manual.distance': 'Avstånd (km)',
+  'transit.manual.optional': 'Valfritt',
+  'transit.manual.hint':
+    'Ange minuter eller avgångs- och ankomsttid för att ersätta uppskattningen. Lämna avståndet tomt för att dölja det. Avmarkera för att återställa uppskattningen. Resan finns kvar under Transport.',
+  'transit.manual.invalid': 'Ange positiv restid eller båda tiderna och ett avstånd på minst noll.',
   'trip.tabs.plan': 'Plan', // same-as-en
   'trip.tabs.transports': 'Transporter',
   'trip.tabs.reservations': 'Bokningar',

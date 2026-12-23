@@ -50,7 +50,6 @@ export default function LoginPage(): React.ReactElement {
     showTakeoff,
     mfaStep,
     setMfaStep,
-    mfaToken,
     setMfaToken,
     mfaCode,
     setMfaCode,

@@ -68,7 +68,7 @@ describe('tour map focus', () => {
     const { result } = renderHook(() => useTourMapFocus(props));
     act(() => result.current.openTourMap(42));
     await waitFor(() => expect(result.current.tourMapFocus?.stops).toHaveLength(2));
-    const key = result.current.tourMapFocus!.key;
+    const key = result.current.tourMapFocus?.key;
     act(() => result.current.selectTourMapStop('a'));
     expect(props.setSelectedPlaceId).toHaveBeenLastCalledWith(7);
     expect(result.current.tourMapFocus?.key).toBe(key);
@@ -146,8 +146,8 @@ describe('tour map focus', () => {
     const { result } = renderHook(() => useTourMapFocus(props));
     act(() => result.current.openTourMap(42));
     await waitFor(() => expect(result.current.tourMapFocus?.stops).toHaveLength(2));
-    const route = result.current.tourMapFocus!.route;
-    const frame = result.current.tourMapFocus!.focusPoints;
+    const route = result.current.tourMapFocus?.route;
+    const frame = result.current.tourMapFocus?.focusPoints;
     act(() => result.current.selectTourMapStop('b'));
     expect(result.current.tourMapFocus?.route).toBe(route);
     expect(result.current.tourMapFocus?.focusPoints).toBe(frame);

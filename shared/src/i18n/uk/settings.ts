@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Добрий контраст тексту',
+  'settings.appearance.faintTextContrastLow': 'Низький контраст тексту',
+  'settings.appearance.faintText': 'Колір допоміжного тексту',
+  'settings.appearance.faintTextHint': 'Налаштуйте дати, підписи й підказки цього кольору.',
+  'settings.appearance.faintTextSaved': 'Автоматично зберігається у вашому профілі.',
+  'settings.appearance.faintTextReset': 'Скинути кольори тексту',
+  'settings.appearance.faintText.light': 'Текст у світлій темі',
+  'settings.appearance.faintText.dark': 'Текст у темній темі',
+  'settings.appearance.faintTextInvalid': 'Вкажіть колір у форматі #RGB або #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'Попередній перегляд',
+  'settings.appearance.faintTextSample': 'Вт, 25 травня 2027 р. · Заплановано',
   'settings.title': 'Налаштування',
   'settings.subtitle': 'Налаштуйте свої персональні параметри',
   'settings.tabs.display': 'Відображення',

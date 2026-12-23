@@ -96,23 +96,23 @@ const creditCache = new Map()
  * credit visible afterwards, whatever else the avatar shows.
  */
 function PhotoCredit({ imageUrl }: { imageUrl?: string | null }) {
-  const [credit, setCredit] = useState(null)
+  const [loaded, setLoaded] = useState<{ key: string; credit: string | null } | null>(null)
   const key = useMemo(() => {
     const match = /^\/api\/maps\/place-photo\/(.+)\/bytes$/.exec(imageUrl || '')
     return match ? decodeURIComponent(match[1]) : null
   }, [imageUrl])
 
   useEffect(() => {
-    if (!key) { setCredit(null); return }
-    if (creditCache.has(key)) { setCredit(creditCache.get(key)); return }
+    if (!key || creditCache.has(key)) return
     let alive = true
     mapsApi.placePhotoCredit(key).then(data => {
       creditCache.set(key, data.credit)
-      if (alive) setCredit(data.credit)
+      if (alive) setLoaded({ key, credit: data.credit })
     }).catch(() => {})
     return () => { alive = false }
   }, [key])
 
+  const credit = key && (loaded?.key === key ? loaded.credit : creditCache.get(key))
   if (!credit) return null
   return (
     <Tooltip label={credit}>
@@ -400,13 +400,7 @@ export default function PlaceInspector({
         {/* The body scrolls inside the capped card; each block keeps its natural height (#1195). */}
         <div data-testid="inspector-scroll" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overscroll-contain px-4 py-3.5 empty:hidden">
           <SavedPlaceDetails place={place} />
-          {(place.lat == null || place.lng == null) && (
-            <div className="rounded-xl border border-edge-faint bg-surface-card p-3 text-body" role="status">
-              <p className="m-0 font-semibold">{t('places.mapMissingLocation')}</p>
-              <p className="mb-2 mt-1 text-content-muted">{t('places.mapMissingLocationHint')}</p>
-              {onEdit && <button type="button" onClick={onEdit} className="rounded-full bg-accent px-3 py-1.5 font-semibold text-accent-text">{t('places.mapSetLocation')}</button>}
-            </div>
-          )}
+          {(place.lat == null || place.lng == null) && <MissingLocation onEdit={onEdit} />}
 
           {/* Collaborative rating (#1435): every member's own vote, shown as the
               average, and the first review worth quoting. */}
@@ -1153,5 +1147,16 @@ function PlaceExtras({ openingHours, weekdayIndex, hoursExpanded, setHoursExpand
         </DialogSection>
       )}
     </div>
+  )
+}
+
+function MissingLocation({ onEdit }: { onEdit?: () => void }) {
+  const { t } = useTranslation()
+  return (
+            <div className="rounded-xl border border-edge-faint bg-surface-card p-3 text-body" role="status">
+              <p className="m-0 font-semibold">{t('places.mapMissingLocation')}</p>
+              <p className="mb-2 mt-1 text-content-muted">{t('places.mapMissingLocationHint')}</p>
+              {onEdit && <button type="button" onClick={onEdit} className="rounded-full bg-accent px-3 py-1.5 font-semibold text-accent-text">{t('places.mapSetLocation')}</button>}
+            </div>
   )
 }

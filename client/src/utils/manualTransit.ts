@@ -99,8 +99,7 @@ export function manualTransitForLeg(
   dayId: number,
   from: { lat: number; lng: number },
   to: { lat: number; lng: number },
-  originId?: number,
-  targetId?: number
+  { originId, targetId }: { originId?: number; targetId?: number } = {}
 ): Reservation | undefined {
   return reservations
     .filter((r) => {

@@ -177,7 +177,6 @@
     "client/src/push/webPush.ts": 1,
     "client/src/store/backgroundTasksStore.ts": 1,
     "client/src/store/helpStore.ts": 2,
-    "client/src/theme/applyAppearance.ts": 1,
     "client/src/types.ts": 6,
     "client/src/utils/connectionsVisibility.ts": 1,
     "client/src/utils/dayDeleteImpact.ts": 3,

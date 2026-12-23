@@ -1,6 +1,23 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': '경로 검색 및 기록',
+  'transit.external.hint': 'Google 지도에서 두 장소를 열고 날짜와 출발 또는 도착 시간을 선택하세요.',
+  'transit.external.open': 'Google 지도에서 경로 열기',
+  'transit.external.pick': '먼저 출발지와 목적지를 선택하세요.',
+  'transit.external.record': '직접 이동 기록하기',
+  'transit.external.saveHint':
+    '여기로 돌아와 경로와 시간을 입력하세요. 저장한 기록은 다시 검색하지 않고 수정할 수 있습니다.',
+  'transit.external.reference': '경로 출처',
+  'transit.external.savedPlace': '저장한 장소 검색…',
+  'transit.manual.title': '일정 지점 간 이동',
+  'transit.manual.linked': '두 장소 사이에 표시',
+  'transit.manual.duration': '이동 시간(분)',
+  'transit.manual.distance': '거리(km)',
+  'transit.manual.optional': '선택 사항',
+  'transit.manual.hint':
+    '소요 시간(분) 또는 출발 및 도착 시간을 입력하면 예상 운전 시간을 대체합니다. 거리를 비우면 표시되지 않습니다. 선택을 해제하면 예상값이 복원되고 기록은 교통편에 남습니다.',
+  'transit.manual.invalid': '0보다 큰 소요 시간 또는 출발 및 도착 시간을 모두 입력하고 거리는 0 이상으로 입력하세요.',
   'trip.tabs.plan': '계획',
   'trip.tabs.transports': '교통',
   'trip.tabs.reservations': '예약',

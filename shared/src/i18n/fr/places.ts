@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Position inconnue',
+  'places.mapMissingLocationHint': 'Choisissez un résultat ou modifiez les coordonnées pour afficher ce lieu.',
+  'places.mapSetLocation': 'Définir la position',
   'places.addPlace': 'Ajouter un lieu/activité',
   'places.addToSelectedDay': 'Ajouter au jour ouvert',
   'places.addPlaceShort': 'Nouveau lieu',

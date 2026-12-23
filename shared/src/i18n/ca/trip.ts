@@ -1,6 +1,23 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Cerca i registra una ruta',
+  'transit.external.hint': 'Obre els dos llocs a Google Maps i tria la data i l’hora de sortida o arribada.',
+  'transit.external.open': 'Obre la ruta a Google Maps',
+  'transit.external.pick': 'Primer tria origen i destinació.',
+  'transit.external.record': 'Registra el trajecte a mà',
+  'transit.external.saveHint':
+    'Torna per introduir la ruta i els horaris. Pots editar el registre sense tornar a cercar.',
+  'transit.external.reference': 'Referència de la ruta',
+  'transit.external.savedPlace': 'Cerca llocs desats…',
+  'transit.manual.title': 'Trajecte entre parades',
+  'transit.manual.linked': 'Mostra entre els dos llocs',
+  'transit.manual.duration': 'Durada (minuts)',
+  'transit.manual.distance': 'Distància (km)',
+  'transit.manual.optional': 'Opcional',
+  'transit.manual.hint':
+    'Indica els minuts o les hores de sortida i arribada per substituir l’estimació. Deixa la distància en blanc per amagar-la. Desmarca per recuperar l’estimació i conservar el registre a Transports.',
+  'transit.manual.invalid': 'Indica una durada positiva o tots dos horaris i una distància no negativa.',
   'trip.tabs.plan': 'Planificació',
   'trip.tabs.transports': 'Transports', // same-as-en
   'trip.tabs.reservations': 'Reserves',

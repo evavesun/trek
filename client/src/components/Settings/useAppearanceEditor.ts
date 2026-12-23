@@ -30,10 +30,12 @@ export function useAppearanceEditor() {
   // debounce window still saves instead of silently dropping the change.
   const pendingWrite = useRef<AppearanceConfig | null>(null);
 
-  // Re-sync when settings change elsewhere (e.g. server reconcile / another tab).
-  useEffect(() => {
+  // Reconcile an external change before painting the previous account's colors.
+  const [previous, setPrevious] = useState(settings.appearance);
+  if (previous !== settings.appearance) {
+    setPrevious(settings.appearance);
     setCfg(normalizeAppearance(settings.appearance));
-  }, [settings.appearance]);
+  }
 
   // Flush any pending persist on unmount.
   useEffect(

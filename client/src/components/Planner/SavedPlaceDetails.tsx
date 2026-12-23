@@ -21,7 +21,7 @@ export default function SavedPlaceDetails({ place }: { place: Place | null }) {
     const lng = Number(place.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
     return { placeId: providerId, lat, lng, name: place.name };
-  }, [place?.google_place_id, place?.amap_poi_id, place?.osm_id, place?.lat, place?.lng, place?.name]);
+  }, [place]);
 
   if (!enabled || !selection) return null;
   return (

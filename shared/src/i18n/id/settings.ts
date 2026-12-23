@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Kontras teks baik',
+  'settings.appearance.faintTextContrastLow': 'Kontras teks rendah',
+  'settings.appearance.faintText': 'Warna teks pendukung',
+  'settings.appearance.faintTextHint': 'Sesuaikan tanggal, label, dan petunjuk dengan warna ini.',
+  'settings.appearance.faintTextSaved': 'Disimpan otomatis ke akun Anda.',
+  'settings.appearance.faintTextReset': 'Atur ulang warna teks',
+  'settings.appearance.faintText.light': 'Warna teks mode terang',
+  'settings.appearance.faintText.dark': 'Warna teks mode gelap',
+  'settings.appearance.faintTextInvalid': 'Masukkan warna #RGB atau #RRGGBB yang valid.',
+  'settings.appearance.faintTextPreview': 'Pratinjau',
+  'settings.appearance.faintTextSample': 'Sel, 25 Mei 2027 · Terjadwal',
   'settings.title': 'Pengaturan',
   'settings.subtitle': 'Atur pengaturan pribadimu',
   'settings.tabs.display': 'Tampilan',

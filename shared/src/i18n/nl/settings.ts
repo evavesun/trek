@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Goed tekstcontrast',
+  'settings.appearance.faintTextContrastLow': 'Laag tekstcontrast',
+  'settings.appearance.faintText': 'Kleur van aanvullende tekst',
+  'settings.appearance.faintTextHint': 'Pas datums, labels en tips met deze kleur aan.',
+  'settings.appearance.faintTextSaved': 'Automatisch opgeslagen in je account.',
+  'settings.appearance.faintTextReset': 'Tekstkleuren herstellen',
+  'settings.appearance.faintText.light': 'Tekst in lichte modus',
+  'settings.appearance.faintText.dark': 'Tekst in donkere modus',
+  'settings.appearance.faintTextInvalid': 'Gebruik een geldige kleur in #RGB of #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'Voorbeeld',
+  'settings.appearance.faintTextSample': 'Di 25 mei 2027 · Gepland',
   'settings.title': 'Instellingen',
   'settings.subtitle': 'Configureer je persoonlijke instellingen',
   'settings.tabs.display': 'Weergave',

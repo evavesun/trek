@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Geen kaartpositie',
+  'places.mapMissingLocationHint': 'Kies een zoekresultaat of bewerk de coördinaten om deze plek te tonen.',
+  'places.mapSetLocation': 'Positie instellen',
   'places.addPlace': 'Plaats/activiteit toevoegen',
   'places.addToSelectedDay': 'Aan de geopende dag toevoegen',
   'places.addPlaceShort': 'Nieuwe plek',

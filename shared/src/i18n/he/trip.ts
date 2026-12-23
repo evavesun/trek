@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'חיפוש מסלול ותיעודו',
+  'transit.external.hint': 'יש לפתוח את שני המקומות במפות Google ולבחור תאריך ושעת יציאה או הגעה.',
+  'transit.external.open': 'פתיחת המסלול במפות Google',
+  'transit.external.pick': 'תחילה יש לבחור מוצא ויעד.',
+  'transit.external.record': 'הזנה ידנית של הנסיעה',
+  'transit.external.saveHint': 'כאן אפשר להזין מסלול ושעות ולערוך אותם ללא חיפוש נוסף.',
+  'transit.external.reference': 'מקור המסלול',
+  'transit.external.savedPlace': 'חיפוש במקומות שמורים…',
+  'transit.manual.title': 'נסיעה בין תחנות',
+  'transit.manual.linked': 'הצגה בין שני המקומות',
+  'transit.manual.duration': 'משך הנסיעה בדקות',
+  'transit.manual.distance': 'מרחק בק״מ',
+  'transit.manual.optional': 'לא חובה',
+  'transit.manual.hint':
+    'יש להזין דקות או שעות יציאה והגעה במקום ההערכה. מרחק ריק יוסתר. ביטול הסימון יחזיר את ההערכה וישמור את הנסיעה בתחבורה.',
+  'transit.manual.invalid': 'יש להזין משך חיובי או את שתי השעות ומרחק שאינו שלילי.',
   'trip.tabs.plan': 'תוכנית',
   'trip.tabs.transports': 'תחבורה',
   'trip.tabs.reservations': 'הזמנות',

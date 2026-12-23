@@ -741,7 +741,7 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
 
       const viaLookup = dayViaLookup(assignments, roadtripViasByDay)
       const legBetween = (a: LegEnd, b: LegEnd, dayId: number, mode: string) => {
-        const manual = manualTransitForLeg(reservations, dayId, a, b, 'id' in a ? Number(a.id) : undefined, 'id' in b ? Number(b.id) : undefined)
+        const manual = manualTransitForLeg(reservations, dayId, a, b, {originId: 'id' in a ? Number(a.id) : undefined, targetId: 'id' in b ? Number(b.id) : undefined})
         return manual ? Promise.resolve(manualTransitSegment(manual, a, b, distanceUnit))
           : routeLeg(a, b, viaLookup, { signal: controller.signal, profile: mode, tripId, dayId }, distanceUnit)
       }
