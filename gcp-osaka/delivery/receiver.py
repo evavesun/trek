@@ -26,7 +26,8 @@ HOST = 'stage.35.212.151.32.sslip.io'
 ISSUER = 'https://token.actions.githubusercontent.com'
 REPO = 'evavesun/trek'
 MAX = 180 * 1024 * 1024
-LOCK = '7d706cd18469479ee69844025cb29a8de6a046c36fdbf22be0a33ff1e7bde263'
+LOCK = '82a0ad22ce30f49cb3d488f441db225f6ac66f0c229a4550357cb8366dfa092e'
+LEGACY_LOCK = '7d706cd18469479ee69844025cb29a8de6a046c36fdbf22be0a33ff1e7bde263'
 
 
 def require(ok, reason):
@@ -117,13 +118,25 @@ def ready(name, path):
 
 
 def mounts(path):
-    return [str(path / source) + ':/app/' + destination + ':ro' for source, destination in
+    digest = hashlib.sha256((path / 'package-lock.json').read_bytes()).hexdigest()
+    # Only pre-upgrade releases can roll back to the dependencies in the base image.
+    require(digest in (LOCK, LEGACY_LOCK), 'unrecognised release')
+    deps = BASE / 'deps' / digest
+    extra = []
+    if digest == LOCK:
+        for prefix in ('', 'server/', 'shared/'):
+            for entry in ('node_modules', 'package.json'):
+                source = deps / (prefix + entry)
+                require(source.is_dir() if entry == 'node_modules' else source.is_file(), 'missing runtime')
+                extra.append(str(source) + ':/app/' + prefix + entry + ':ro')
+    return extra + [str(path / source) + ':/app/' + destination + ':ro' for source, destination in
             [('server/dist', 'server/dist'), ('shared/dist', 'shared/dist'),
              ('client/dist', 'server/public'), ('VERSION', 'server/VERSION')]]
 
 
 def preview(path):
     # No host data, cloud credentials, external network, root or Docker socket.
+    volumes = mounts(path)
     if docker('ps', '-aq', '--filter', 'name=^/' + STAGE + '$'):
         docker('rm', '-f', STAGE)
     args = ['run', '-d', '--name', STAGE, '--restart', 'unless-stopped',
@@ -139,7 +152,7 @@ def preview(path):
                   'DEMO_MODE=true', 'DEMO_ADMIN_PASS=' + secrets.token_urlsafe(32),
                   'APP_URL=https://' + HOST, 'ALLOWED_ORIGINS=https://' + HOST):
         args.extend(['-e', value])
-    for mount in mounts(path):
+    for mount in volumes:
         args.extend(['-v', mount])
     args.extend([(BASE / 'image').read_text().strip(), 'node', '--require', 'tsconfig-paths/register', 'dist/index.js'])
     docker(*args)
@@ -163,6 +176,7 @@ def promote(path):
         require(json.load(r)['object']['sha'] == path.name.split('-')[-1], 'stale main')
     require((path / 'main-passed').exists(), 'no staging receipt')
     require(not (path / 'promoted').exists(), 'already promoted')
+    require(hashlib.sha256((path / 'package-lock.json').read_bytes()).hexdigest() == LOCK, 'stale runtime')
     cfg = ROOT / 'compose.frontend.yaml'
     old = cfg.read_text()
     require(shutil.disk_usage(ROOT).free > 3 * 1024 ** 3, 'low disk')

@@ -67,18 +67,43 @@ class DeliveryTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
                 r.unpack(self.bundle(bad), Path(tmp), self.sha)
 
+    def runtime(self, root, release):
+        self.enterContext(patch.object(r, 'BASE', root))
+        (release / 'package-lock.json').write_bytes((Path(__file__).resolve().parents[2] / 'package-lock.json').read_bytes())
+        for prefix in ('', 'server', 'shared'):
+            dep = root / 'deps' / r.LOCK / prefix
+            (dep / 'node_modules').mkdir(parents=True)
+            (dep / 'package.json').touch()
+
+    def test_runtime_is_pinned_and_read_only(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.runtime(root, root)
+        volumes = r.mounts(root)
+        for prefix in ('', 'server/', 'shared/'):
+            self.assertIn(str(root / 'deps' / r.LOCK / prefix / 'node_modules') + ':/app/' + prefix + 'node_modules:ro', volumes)
+        (root / 'deps' / r.LOCK / 'node_modules').rmdir()
+        with self.assertRaisesRegex(ValueError, 'missing runtime'), patch.object(r, 'docker') as docker:
+            r.preview(root)
+        docker.assert_not_called()
+        (root / 'package-lock.json').write_bytes(b'other')
+        with self.assertRaisesRegex(ValueError, 'unrecognised'):
+            r.mounts(root)
+
     def test_preview_has_no_production_mounts(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.runtime(root, root)
         with patch.object(r, 'docker', return_value='') as d, patch.object(r, 'ready'), patch.object(Path, 'read_text', return_value='image'):
-            r.preview(Path('/build'))
+            r.preview(root)
         args = d.call_args.args
         self.assertIn('trek-preview-net', args)
         self.assertIn('1000:1000', args)
         self.assertFalse(any('/state/' in arg or '.env' in arg or 'docker.sock' in arg for arg in args))
-        self.assertTrue(all(arg.endswith(':ro') for arg in args if arg.startswith('/build/')))
+        self.assertTrue(all(arg.endswith(':ro') for arg in args if arg.startswith(str(root))))
 
     def sandbox(self, root, head):
         candidate = root / ('12-2-' + self.sha)
         candidate.mkdir()
+        self.runtime(root, candidate)
         (root / 'upgrade-backups').mkdir()
         (root / 'image').write_text('runtime')
         (root / 'compose.frontend.yaml').write_text('original')
