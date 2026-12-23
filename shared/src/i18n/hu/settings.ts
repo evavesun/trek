@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Jó szövegkontraszt',
+  'settings.appearance.faintTextContrastLow': 'Gyenge szövegkontraszt',
+  'settings.appearance.faintText': 'Kiegészítő szöveg színe',
+  'settings.appearance.faintTextHint': 'Állítsd be a dátumok, címkék és tippek színét.',
+  'settings.appearance.faintTextSaved': 'Automatikusan mentjük a fiókodba.',
+  'settings.appearance.faintTextReset': 'Szövegszínek visszaállítása',
+  'settings.appearance.faintText.light': 'Szöveg világos módban',
+  'settings.appearance.faintText.dark': 'Szöveg sötét módban',
+  'settings.appearance.faintTextInvalid': 'Érvényes #RGB vagy #RRGGBB színt adj meg.',
+  'settings.appearance.faintTextPreview': 'Előnézet',
+  'settings.appearance.faintTextSample': '2027. május 25., kedd · Tervezett',
   'settings.title': 'Beállítások',
   'settings.subtitle': 'Személyes beállítások konfigurálása',
   'settings.tabs.display': 'Megjelenés',

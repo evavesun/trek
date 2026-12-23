@@ -1,4 +1,6 @@
-import React, { useEffect, useState, Suspense } from 'react'
+import { PanelTab } from './tripPlanner/PanelTab'
+import { useTourPlacePreview } from './tripPlanner/useTourPlacePreview'
+import React, { useState, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { useSettingsStore } from '../store/settingsStore'
 import type { CompassMap } from '../components/Map/MapCompassPill'
@@ -29,7 +31,7 @@ import TripWarningsBanner from '../components/Planner/TripWarningsBanner'
 import Navbar from '../components/Layout/Navbar'
 import HelpAnchor from '../components/Help/HelpAnchor'
 import { getHelpContext } from '../help/registry'
-import { X, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import { X, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import ConfirmDialog from '../components/shared/ConfirmDialog'
 import { Tooltip } from '../components/shared/Tooltip'
 import type { Reservation } from '../types'
@@ -165,11 +167,9 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
 
   const { ref: inspectorRef, height: inspectorHeight } = useElementSize<HTMLDivElement>()
   const [glMap, setGlMap] = useState<CompassMap | null>(null)
-  // Preview selection belongs to the editor, separate from its draft and the plan selection.
-  const [tourPlacePreviewId, setTourPlacePreviewId] = useState<number | null>(null)
-  useEffect(() => {
-    setTourPlacePreviewId(null)
-  }, [activeTab, tripId, tourPlanner.mode.type, tourPlanner.editingPlaceId])
+  const [tourPlacePreviewId, setTourPlacePreviewId] = useTourPlacePreview(
+    JSON.stringify([activeTab, tripId, tourPlanner.mode.type, tourPlanner.editingPlaceId]),
+  )
   const tourPlacePreview = places.find(place => place.id === tourPlacePreviewId) ?? null
   // The corridor search draws into the same map channel and answers the same question for
   // a drive, so the explore pill stands down while road trip mode is on.
@@ -965,42 +965,5 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
         confirmLabel={t('roadtrip.stay.releaseAction')}
       />
     </div>
-  )
-}
-
-interface PanelTabProps {
-  hidden: boolean
-  label: string
-  onToggle: () => void
-  side?: 'left' | 'right'
-}
-
-/**
- * A side panel's tab: a flap on its edge while open, a raised accent tile once it is tucked away.
- * One component for both panels in every view, so each states whether its panel is open and shows a focus ring.
- */
-export function PanelTab({ hidden, label, onToggle, side = 'left' }: PanelTabProps): React.ReactElement {
-  const look = hidden ? 'bg-accent text-accent-text shadow-md hover:opacity-90' : 'text-content-faint hover:text-content'
-  const left = side === 'left'
-  const [Open, Close] = left ? [PanelLeftOpen, PanelLeftClose] : [PanelRightOpen, PanelRightClose]
-  return (
-    <Tooltip label={label} placement={left ? 'right' : 'left'}>
-      <button type="button" onClick={onToggle}
-        aria-label={label}
-        aria-expanded={!hidden}
-        className={`${look} focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-        style={{
-          position: hidden ? 'fixed' : 'absolute', top: hidden ? 'calc(var(--nav-h) + 44px + 14px)' : 14,
-          ...(left
-            ? { left: hidden ? 10 : undefined, right: hidden ? undefined : -28 }
-            : { right: hidden ? 10 : undefined, left: hidden ? undefined : -28 }),
-          zIndex: -1,
-          width: 36, height: 36, borderRadius: hidden ? 10 : left ? '0 10px 10px 0' : '10px 0 0 10px',
-          background: hidden ? undefined : 'var(--sidebar-bg)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
-          border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.15s',
-        }}>
-        {hidden ? <Open size={16} /> : <Close size={16} />}
-      </button>
-    </Tooltip>
   )
 }

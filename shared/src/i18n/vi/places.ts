@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Chưa có vị trí trên bản đồ',
+  'places.mapMissingLocationHint': 'Chọn kết quả tìm kiếm hoặc nhập tọa độ khi chỉnh sửa để hiển thị địa điểm.',
+  'places.mapSetLocation': 'Đặt vị trí trên bản đồ',
   'places.addPlace': 'Thêm địa điểm/Hoạt động',
   'places.addToSelectedDay': 'Thêm vào ngày đang mở',
   'places.addPlaceShort': 'Địa điểm mới',

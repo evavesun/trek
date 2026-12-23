@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Hea tekstikontrast',
+  'settings.appearance.faintTextContrastLow': 'Madal tekstikontrast',
+  'settings.appearance.faintText': 'Abiteksti värv',
+  'settings.appearance.faintTextHint': 'Kohanda seda värvi kuupäevi, silte ja vihjeid.',
+  'settings.appearance.faintTextSaved': 'Salvestatakse automaatselt sinu kontole.',
+  'settings.appearance.faintTextReset': 'Taasta tekstivärvid',
+  'settings.appearance.faintText.light': 'Tekst heledas režiimis',
+  'settings.appearance.faintText.dark': 'Tekst tumedas režiimis',
+  'settings.appearance.faintTextInvalid': 'Kasuta kehtivat värvi kujul #RGB või #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'Eelvaade',
+  'settings.appearance.faintTextSample': 'T, 25. mai 2027 · Kavandatud',
   'settings.title': 'Seaded',
   'settings.subtitle': 'Muuda oma isiklikke seadeid',
   'settings.tabs.display': 'Üldine',

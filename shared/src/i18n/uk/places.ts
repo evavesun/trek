@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Немає позначки на карті',
+  'places.mapMissingLocationHint': 'Виберіть результат пошуку або вкажіть координати під час редагування.',
+  'places.mapSetLocation': 'Вказати місце на карті',
   'places.addPlace': 'Додати місце/активність',
   'places.addToSelectedDay': 'Додати до відкритого дня',
   'places.addPlaceShort': 'Нове місце',

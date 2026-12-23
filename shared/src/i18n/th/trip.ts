@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'ค้นหาและบันทึกเส้นทาง',
+  'transit.external.hint': 'เปิดทั้งสองสถานที่ใน Google Maps แล้วเลือกวันที่และเวลาออกหรือถึง',
+  'transit.external.open': 'เปิดเส้นทางใน Google Maps',
+  'transit.external.pick': 'เลือกต้นทางและปลายทางก่อน',
+  'transit.external.record': 'บันทึกการเดินทางเอง',
+  'transit.external.saveHint': 'กลับมากรอกเส้นทางและเวลา แก้ไขข้อมูลที่บันทึกได้โดยไม่ต้องค้นหาใหม่',
+  'transit.external.reference': 'แหล่งอ้างอิงเส้นทาง',
+  'transit.external.savedPlace': 'ค้นหาสถานที่ที่บันทึก…',
+  'transit.manual.title': 'การเดินทางระหว่างจุดแวะ',
+  'transit.manual.linked': 'แสดงระหว่างสองสถานที่',
+  'transit.manual.duration': 'เวลาเดินทาง (นาที)',
+  'transit.manual.distance': 'ระยะทาง (กม.)',
+  'transit.manual.optional': 'ไม่บังคับ',
+  'transit.manual.hint':
+    'กรอกจำนวนนาทีหรือเวลาออกและถึงแทนค่าประมาณ เว้นระยะทางว่างไว้เพื่อซ่อน ยกเลิกการเลือกเพื่อคืนค่าประมาณโดยเก็บข้อมูลไว้ในการเดินทาง',
+  'transit.manual.invalid': 'กรอกระยะเวลาที่มากกว่าศูนย์หรือทั้งสองเวลา และระยะทางที่ไม่ติดลบ',
   'trip.tabs.plan': 'แผน',
   'trip.tabs.transports': 'การขนส่ง',
   'trip.tabs.reservations': 'การจอง',

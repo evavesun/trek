@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'ความต่างสีข้อความดี',
+  'settings.appearance.faintTextContrastLow': 'ความต่างสีข้อความต่ำ',
+  'settings.appearance.faintText': 'สีข้อความเสริม',
+  'settings.appearance.faintTextHint': 'ปรับสีวันที่ ป้ายกำกับ และคำแนะนำที่ใช้สีนี้',
+  'settings.appearance.faintTextSaved': 'บันทึกลงบัญชีโดยอัตโนมัติ',
+  'settings.appearance.faintTextReset': 'รีเซ็ตสีข้อความ',
+  'settings.appearance.faintText.light': 'สีข้อความโหมดสว่าง',
+  'settings.appearance.faintText.dark': 'สีข้อความโหมดมืด',
+  'settings.appearance.faintTextInvalid': 'ระบุสี #RGB หรือ #RRGGBB ที่ถูกต้อง',
+  'settings.appearance.faintTextPreview': 'ตัวอย่าง',
+  'settings.appearance.faintTextSample': 'อ. 25 พ.ค. 2027 · กำหนดแล้ว',
   'settings.title': 'การตั้งค่า',
   'settings.subtitle': 'กำหนดการตั้งค่าส่วนบุคคลของคุณ',
   'settings.tabs.display': 'ทั่วไป',

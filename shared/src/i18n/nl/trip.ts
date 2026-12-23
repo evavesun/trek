@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Route zoeken en vastleggen',
+  'transit.external.hint': 'Open beide plaatsen in Google Maps en kies daar de datum en vertrek- of aankomsttijd.',
+  'transit.external.open': 'Route openen in Google Maps',
+  'transit.external.pick': 'Kies eerst vertrekpunt en bestemming.',
+  'transit.external.record': 'Reis handmatig invoeren',
+  'transit.external.saveHint': 'Vul hier de route en tijden in. Je kunt ze zonder nieuwe zoekopdracht bewerken.',
+  'transit.external.reference': 'Routebron',
+  'transit.external.savedPlace': 'Opgeslagen plaatsen zoeken…',
+  'transit.manual.title': 'Reis tussen stops',
+  'transit.manual.linked': 'Tussen beide plaatsen tonen',
+  'transit.manual.duration': 'Reistijd (minuten)',
+  'transit.manual.distance': 'Afstand (km)',
+  'transit.manual.optional': 'Optioneel',
+  'transit.manual.hint':
+    'Vul minuten of vertrek- en aankomsttijd in ter vervanging van de schatting. Laat de afstand leeg om die te verbergen. Vink uit voor de oorspronkelijke schatting. De reis blijft onder Vervoer.',
+  'transit.manual.invalid': 'Geef een positieve duur of beide tijden en een afstand van minstens nul op.',
   'trip.tabs.plan': 'Planning',
   'trip.tabs.transports': 'Transport',
   'trip.tabs.reservations': 'Boekingen',

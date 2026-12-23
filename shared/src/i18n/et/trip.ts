@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Otsi ja salvesta teekond',
+  'transit.external.hint': 'Ava mõlemad kohad Google Mapsis ning vali kuupäev ja väljumis- või saabumisaeg.',
+  'transit.external.open': 'Ava teekond Google Mapsis',
+  'transit.external.pick': 'Vali esmalt lähte- ja sihtkoht.',
+  'transit.external.record': 'Sisesta sõit käsitsi',
+  'transit.external.saveHint': 'Sisesta siin teekond ja ajad. Saad neid muuta ilma uue otsinguta.',
+  'transit.external.reference': 'Teekonna viide',
+  'transit.external.savedPlace': 'Otsi salvestatud kohti…',
+  'transit.manual.title': 'Sõit peatuste vahel',
+  'transit.manual.linked': 'Näita kahe koha vahel',
+  'transit.manual.duration': 'Sõiduaeg (minutites)',
+  'transit.manual.distance': 'Vahemaa (km)',
+  'transit.manual.optional': 'Valikuline',
+  'transit.manual.hint':
+    'Sisesta hinnangu asemel minutid või väljumis- ja saabumisaeg. Vahemaa peitmiseks jäta see tühjaks. Eemalda märge hinnangu taastamiseks. Sõit jääb transpordi alla.',
+  'transit.manual.invalid': 'Sisesta positiivne kestus või mõlemad kellaajad ning mittenegatiivne vahemaa.',
   'trip.tabs.plan': 'Plaan',
   'trip.tabs.transports': 'Transport',
   'trip.tabs.reservations': 'Broneeringud',

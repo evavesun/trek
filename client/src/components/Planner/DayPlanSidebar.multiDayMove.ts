@@ -68,3 +68,16 @@ export function computeMultiDayMove(
   }
   return update;
 }
+
+/** Pickup and drop-off already have timeline rows. Only middle days need the header badge. */
+export function activeRentalsForDay(days: Day[], reservations: Reservation[], dayId: number) {
+  const day = days.find((d) => d.id === dayId);
+  if (!day) return [];
+  const current = getDayOrder(days, day);
+  return reservations.filter((r) => {
+    if (r.type !== 'car' || !r.day_id || !r.end_day_id || r.day_id === r.end_day_id) return false;
+    const start = days.find((d) => d.id === r.day_id);
+    const end = days.find((d) => d.id === r.end_day_id);
+    return start && end && current > getDayOrder(days, start) && current < getDayOrder(days, end);
+  });
+}

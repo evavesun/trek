@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Độ tương phản chữ tốt',
+  'settings.appearance.faintTextContrastLow': 'Độ tương phản chữ thấp',
+  'settings.appearance.faintText': 'Màu chữ phụ',
+  'settings.appearance.faintTextHint': 'Tùy chỉnh ngày, nhãn và gợi ý dùng màu này.',
+  'settings.appearance.faintTextSaved': 'Tự động lưu vào tài khoản của bạn.',
+  'settings.appearance.faintTextReset': 'Đặt lại màu chữ',
+  'settings.appearance.faintText.light': 'Màu chữ ở chế độ sáng',
+  'settings.appearance.faintText.dark': 'Màu chữ ở chế độ tối',
+  'settings.appearance.faintTextInvalid': 'Nhập màu #RGB hoặc #RRGGBB hợp lệ.',
+  'settings.appearance.faintTextPreview': 'Xem trước',
+  'settings.appearance.faintTextSample': 'Thứ Ba, 25/5/2027 · Đã lên lịch',
   'settings.title': 'Cài đặt',
   'settings.subtitle': 'Định cấu hình cài đặt cá nhân của bạn',
   'settings.tabs.display': 'Hiển thị',

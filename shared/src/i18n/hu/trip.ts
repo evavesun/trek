@@ -1,6 +1,23 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Útvonal keresése és mentése',
+  'transit.external.hint':
+    'Nyisd meg a két helyet a Google Térképen, majd válaszd ki a dátumot és az indulási vagy érkezési időt.',
+  'transit.external.open': 'Útvonal megnyitása a Google Térképen',
+  'transit.external.pick': 'Először válassz indulási és érkezési helyet.',
+  'transit.external.record': 'Út kézi rögzítése',
+  'transit.external.saveHint': 'Itt add meg az útvonalat és az időket. A mentett út új keresés nélkül szerkeszthető.',
+  'transit.external.reference': 'Útvonal forrása',
+  'transit.external.savedPlace': 'Mentett helyek keresése…',
+  'transit.manual.title': 'Út a megállók között',
+  'transit.manual.linked': 'Megjelenítés a két hely között',
+  'transit.manual.duration': 'Menetidő (perc)',
+  'transit.manual.distance': 'Távolság (km)',
+  'transit.manual.optional': 'Nem kötelező',
+  'transit.manual.hint':
+    'A becslés helyett adj meg percet vagy indulási és érkezési időt. Az üres távolság rejtve marad. A jelölést törölve visszaáll a becslés. Az út megmarad a Közlekedés alatt.',
+  'transit.manual.invalid': 'Adj meg pozitív időtartamot vagy mindkét időpontot és nem negatív távolságot.',
   'trip.tabs.plan': 'Terv',
   'trip.tabs.transports': 'Közlekedés',
   'trip.tabs.reservations': 'Foglalások',

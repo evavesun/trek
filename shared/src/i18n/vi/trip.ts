@@ -1,6 +1,23 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Tìm và ghi lại lộ trình',
+  'transit.external.hint': 'Mở hai địa điểm trên Google Maps rồi chọn ngày và giờ đi hoặc đến.',
+  'transit.external.open': 'Mở lộ trình trên Google Maps',
+  'transit.external.pick': 'Chọn điểm đi và điểm đến trước.',
+  'transit.external.record': 'Nhập chuyến đi thủ công',
+  'transit.external.saveHint':
+    'Quay lại để nhập lộ trình và giờ. Bạn có thể sửa thông tin đã lưu mà không cần tìm lại.',
+  'transit.external.reference': 'Nguồn lộ trình',
+  'transit.external.savedPlace': 'Tìm địa điểm đã lưu…',
+  'transit.manual.title': 'Di chuyển giữa các điểm dừng',
+  'transit.manual.linked': 'Hiển thị giữa hai địa điểm',
+  'transit.manual.duration': 'Thời gian đi (phút)',
+  'transit.manual.distance': 'Khoảng cách (km)',
+  'transit.manual.optional': 'Không bắt buộc',
+  'transit.manual.hint':
+    'Nhập số phút hoặc giờ đi và đến thay cho ước tính. Để trống khoảng cách để ẩn. Bỏ chọn để khôi phục ước tính. Thông tin vẫn còn trong mục Di chuyển.',
+  'transit.manual.invalid': 'Nhập thời lượng lớn hơn 0 hoặc cả hai mốc giờ và khoảng cách không âm.',
   'trip.tabs.plan': 'Kế hoạch',
   'trip.tabs.transports': 'Di chuyển',
   'trip.tabs.reservations': 'Đặt chỗ',

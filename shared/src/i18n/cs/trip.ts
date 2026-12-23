@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Vyhledat a uložit trasu',
+  'transit.external.hint': 'Otevřete obě místa v Mapách Google a vyberte datum a čas odjezdu nebo příjezdu.',
+  'transit.external.open': 'Otevřít trasu v Mapách Google',
+  'transit.external.pick': 'Nejprve vyberte start a cíl.',
+  'transit.external.record': 'Zadat cestu ručně',
+  'transit.external.saveHint': 'Zde zadejte trasu a časy. Záznam můžete upravit bez nového hledání.',
+  'transit.external.reference': 'Odkaz na trasu',
+  'transit.external.savedPlace': 'Hledat uložená místa…',
+  'transit.manual.title': 'Cesta mezi zastávkami',
+  'transit.manual.linked': 'Zobrazit mezi místy',
+  'transit.manual.duration': 'Doba cesty (minuty)',
+  'transit.manual.distance': 'Vzdálenost (km)',
+  'transit.manual.optional': 'Nepovinné',
+  'transit.manual.hint':
+    'Odhad nahradíte zadáním minut nebo časů odjezdu a příjezdu. Prázdná vzdálenost se skryje. Zrušením zaškrtnutí vrátíte odhad. Záznam zůstane v dopravě.',
+  'transit.manual.invalid': 'Zadejte kladnou dobu nebo oba časy a nezápornou vzdálenost.',
   'trip.tabs.plan': 'Plán',
   'trip.tabs.transports': 'Doprava',
   'trip.tabs.reservations': 'Rezervace',

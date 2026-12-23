@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Cari dan catat rute',
+  'transit.external.hint': 'Buka kedua tempat di Google Maps, lalu pilih tanggal serta waktu berangkat atau tiba.',
+  'transit.external.open': 'Buka rute di Google Maps',
+  'transit.external.pick': 'Pilih asal dan tujuan dahulu.',
+  'transit.external.record': 'Catat perjalanan secara manual',
+  'transit.external.saveHint': 'Kembali untuk mengisi rute dan waktu. Catatan bisa diedit tanpa mencari lagi.',
+  'transit.external.reference': 'Referensi rute',
+  'transit.external.savedPlace': 'Cari tempat tersimpan…',
+  'transit.manual.title': 'Perjalanan antarperhentian',
+  'transit.manual.linked': 'Tampilkan di antara kedua tempat',
+  'transit.manual.duration': 'Waktu tempuh (menit)',
+  'transit.manual.distance': 'Jarak (km)',
+  'transit.manual.optional': 'Opsional',
+  'transit.manual.hint':
+    'Masukkan menit atau waktu berangkat dan tiba untuk mengganti perkiraan. Kosongkan jarak untuk menyembunyikannya. Hapus centang untuk memulihkan perkiraan. Catatan tetap ada di Transportasi.',
+  'transit.manual.invalid': 'Masukkan durasi positif atau kedua waktu dan jarak minimal nol.',
   'trip.tabs.plan': 'Rencana',
   'trip.tabs.transports': 'Transportasi',
   'trip.tabs.reservations': 'Pemesanan',

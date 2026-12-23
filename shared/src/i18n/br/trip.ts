@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Pesquisar e registrar rota',
+  'transit.external.hint': 'Abra os dois locais no Google Maps e escolha a data e a hora de partida ou chegada.',
+  'transit.external.open': 'Abrir rota no Google Maps',
+  'transit.external.pick': 'Escolha primeiro a origem e o destino.',
+  'transit.external.record': 'Registrar viagem manualmente',
+  'transit.external.saveHint': 'Volte para informar a rota e os horários. Edite os registros sem refazer a pesquisa.',
+  'transit.external.reference': 'Referência da rota',
+  'transit.external.savedPlace': 'Buscar locais salvos…',
+  'transit.manual.title': 'Trajeto entre paradas',
+  'transit.manual.linked': 'Mostrar entre os dois locais',
+  'transit.manual.duration': 'Duração (minutos)',
+  'transit.manual.distance': 'Distância (km)',
+  'transit.manual.optional': 'Opcional',
+  'transit.manual.hint':
+    'Informe os minutos ou os horários de partida e chegada para substituir a estimativa. Deixe a distância em branco para ocultá-la. Desmarque para restaurar a estimativa sem apagar o registro em Transportes.',
+  'transit.manual.invalid': 'Informe uma duração positiva ou ambos os horários e uma distância não negativa.',
   'trip.tabs.plan': 'Plano',
   'trip.tabs.transports': 'Transportes',
   'trip.tabs.reservations': 'Reservas',

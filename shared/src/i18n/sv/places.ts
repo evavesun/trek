@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Ingen kartposition',
+  'places.mapMissingLocationHint': 'Välj en sökträff eller redigera koordinaterna för att visa platsen.',
+  'places.mapSetLocation': 'Ange kartposition',
   'places.addPlace': 'Lägg till plats/aktivitet',
   'places.addToSelectedDay': 'Lägg till i den öppna dagen',
   'places.addPlaceShort': 'Ny plats',

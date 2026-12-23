@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Bra textkontrast',
+  'settings.appearance.faintTextContrastLow': 'Låg textkontrast',
+  'settings.appearance.faintText': 'Färg på stödtext',
+  'settings.appearance.faintTextHint': 'Anpassa datum, etiketter och tips som har denna färg.',
+  'settings.appearance.faintTextSaved': 'Sparas automatiskt på ditt konto.',
+  'settings.appearance.faintTextReset': 'Återställ textfärger',
+  'settings.appearance.faintText.light': 'Text i ljust läge',
+  'settings.appearance.faintText.dark': 'Text i mörkt läge',
+  'settings.appearance.faintTextInvalid': 'Ange en giltig färg i #RGB eller #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'Förhandsvisning',
+  'settings.appearance.faintTextSample': 'Tis 25 maj 2027 · Planerad',
   'settings.title': 'Inställningar',
   'settings.subtitle': 'Konfigurera dina personliga inställningar',
   'settings.tabs.display': 'Visning',

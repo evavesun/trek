@@ -12,14 +12,15 @@ import { describe, it, expect } from 'vitest';
  * merges. The CLI script still prints the key-drift report so translators can
  * see what they owe; only file-level drift is a structural bug.
  */
+// All three checks read the same set of catalog files.
+const report = checkParity();
+
 describe('i18n parity', () => {
   it('every locale has the same domain files as en', () => {
-    const report = checkParity();
     expect(report.fileDrift).toEqual([]);
   });
 
   it('reports key drift as data (not enforced, used by the CLI tool)', () => {
-    const report = checkParity();
     // We do not assert here — translation drift is expected and acceptable.
     // The shape check just confirms the report contract for tooling consumers.
     expect(Array.isArray(report.keyDrift)).toBe(true);
@@ -65,7 +66,6 @@ describe('i18n count strings', () => {
   });
 
   it('every count-bearing en string is a plural group or on NOT_PLURAL', () => {
-    const report = checkParity();
     expect(report.countDrift).toEqual({ ungrouped: [], stale: [] });
     expect(report.untranslated.error).toBeNull();
     expect(report.untranslated.grown).toEqual([]);

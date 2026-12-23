@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Bon contrast del text',
+  'settings.appearance.faintTextContrastLow': 'Contrast del text baix',
+  'settings.appearance.faintText': 'Color del text secundari',
+  'settings.appearance.faintTextHint': 'Personalitza dates, etiquetes i consells d’aquest color.',
+  'settings.appearance.faintTextSaved': 'Es desa automàticament al compte.',
+  'settings.appearance.faintTextReset': 'Restableix els colors del text',
+  'settings.appearance.faintText.light': 'Text en mode clar',
+  'settings.appearance.faintText.dark': 'Text en mode fosc',
+  'settings.appearance.faintTextInvalid': 'Utilitza un color #RGB o #RRGGBB vàlid.',
+  'settings.appearance.faintTextPreview': 'Previsualització',
+  'settings.appearance.faintTextSample': 'Dt., 25 maig 2027 · Programat',
   'settings.title': 'Configuració',
   'settings.subtitle': 'Configura els teus paràmetres personals',
   'settings.tabs.display': 'Pantalla',

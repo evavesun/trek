@@ -1,3 +1,4 @@
+import { makeDefaultProps } from '../../../tests/helpers/dayPlanSidebarProps'
 // FE-PLANNER-DAYPLAN-001 to FE-PLANNER-DAYPLAN-232
 import { render, screen, waitFor, fireEvent, within, act } from '../../../tests/helpers/render'
 import userEvent from '@testing-library/user-event'
@@ -36,7 +37,7 @@ const mockDayNotesState = vi.hoisted(() => ({
 // ── Module mocks ────────────────────────────────────────────────────────────
 
 vi.mock('../../api/client', async (importOriginal) => {
-  const actual = await importOriginal() as any
+  const actual = await importOriginal<typeof import('../../api/client')>()
   return {
     ...actual,
     assignmentsApi: {
@@ -107,7 +108,7 @@ vi.mock('../shared/Toast', () => ({
 const mockPermissions = vi.hoisted(() => ({ canEdit: true, denied: new Set<string>() }))
 
 vi.mock('../../store/permissionsStore', async (importOriginal) => {
-  const actual = await importOriginal() as any
+  const actual = await importOriginal<typeof import('../../store/permissionsStore')>()
   return {
     ...actual,
     useCanDo: () => (action: string) => mockPermissions.canEdit && !mockPermissions.denied.has(action),
@@ -115,41 +116,6 @@ vi.mock('../../store/permissionsStore', async (importOriginal) => {
 })
 
 // ── Default props ───────────────────────────────────────────────────────────
-
-const trip = buildTrip({ id: 1, currency: 'EUR' })
-
-function makeDefaultProps(overrides = {}) {
-  return {
-    tripId: 1,
-    trip,
-    days: [],
-    places: [],
-    categories: [],
-    assignments: {},
-    selectedDayId: null,
-    selectedPlaceId: null,
-    selectedAssignmentId: null,
-    onSelectDay: vi.fn(),
-    onPlaceClick: vi.fn(),
-    onDayDetail: vi.fn(),
-    accommodations: [],
-    onReorder: vi.fn(),
-    onUpdateDayTitle: vi.fn(),
-    onRouteCalculated: vi.fn(),
-    onAssignToDay: vi.fn(),
-    onRemoveAssignment: vi.fn(),
-    onEditPlace: vi.fn(),
-    onDeletePlace: vi.fn(),
-    reservations: [],
-    onAddReservation: vi.fn(),
-    onNavigateToFiles: vi.fn(),
-    ...overrides,
-  }
-}
-
-// ── Setup ───────────────────────────────────────────────────────────────────
-
-// ── Shared helpers for the newer tests ──────────────────────────────────────
 
 /** Replace store actions the sidebar captures once, before its first render. */
 function stubTripActions(actions: Record<string, unknown>) {
@@ -166,7 +132,7 @@ function dayHeader(title: string) {
 }
 
 function dragRow(el: HTMLElement | null) {
-  return el!.closest('[draggable="true"]') as HTMLElement
+  return el?.closest('[draggable="true"]') as HTMLElement
 }
 
 /** Transport and note rows share the same card margin; legs are not draggable. */
@@ -182,7 +148,7 @@ function dayChevron(dayTitle = 'Day 1') {
 }
 
 function cardRow(el: HTMLElement | null) {
-  return el!.closest('[data-dp="transport-row"], [data-dp="note-row"]') as HTMLElement
+  return el?.closest('[data-dp="transport-row"], [data-dp="note-row"]') as HTMLElement
 }
 
 function lockToggle(row: HTMLElement) {
@@ -571,7 +537,8 @@ describe('DayPlanSidebar', () => {
     expect(screen.getByText(/Platform 2/)).toBeInTheDocument()
     // The day's own chevron carries the same accessible name, so pick the one
     // that is not in the day's action block.
-    const rowCollapse = screen.getAllByLabelText('Collapse').find(el => !el.closest('.dp-day-tools'))!
+    const rowCollapse = screen.getAllByLabelText('Collapse').find(el => !el.closest('.dp-day-tools'))
+    if (!rowCollapse) throw new Error('Missing collapse control')
     await user.click(rowCollapse)
     expect(screen.queryByText('Alexanderplatz')).not.toBeInTheDocument()
   })
@@ -2632,7 +2599,7 @@ describe('DayPlanSidebar', () => {
     expect(positions.map(p => p.id)).toEqual([302, 301])
     // The store is updated up front so the merged list sees the new slots.
     const stored = useTripStore.getState().reservations.find(r => r.id === 301)
-    expect(stored!.day_plan_position).toBe(positions[1].day_plan_position)
+    expect(stored?.day_plan_position).toBe(positions[1].day_plan_position)
   })
 
   // The crossing from the report behind #2461: Amsterdam and Newcastle on the day, the
@@ -2666,7 +2633,7 @@ describe('DayPlanSidebar', () => {
     await waitFor(() => expect(vi.mocked(reservationsApi.updatePositions)).toHaveBeenCalled())
     // By the clock alone it closed the day at 2.5, and the drive went overland first.
     expect(vi.mocked(reservationsApi.updatePositions).mock.calls[0][1]).toEqual([{ id: 69, day_plan_position: 0.5 }])
-    expect(useTripStore.getState().reservations.find(r => r.id === 69)!.day_plan_position).toBe(0.5)
+    expect(useTripStore.getState().reservations.find(r => r.id === 69)?.day_plan_position).toBe(0.5)
   })
 
   it('FE-PLANNER-DAYPLAN-219: a stop timed before the ferry keeps it behind that stop (#2461)', async () => {
@@ -2730,7 +2697,7 @@ describe('DayPlanSidebar', () => {
     // The optimistic slot is rolled back, so the next mount derives it again
     // instead of showing an order only this tab knows about.
     await waitFor(() => {
-      expect(useTripStore.getState().reservations.find(r => r.id === 302)!.day_plan_position).toBeNull()
+      expect(useTripStore.getState().reservations.find(r => r.id === 302)?.day_plan_position).toBeNull()
     })
   })
 
@@ -3088,7 +3055,8 @@ describe('DayPlanSidebar', () => {
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('server said no'))
     // The optimistic slot goes with it — otherwise the day keeps an order the
     // server never accepted.
-    const stored = useTripStore.getState().reservations.find(r => r.id === 430)!
+    const stored = useTripStore.getState().reservations.find(r => r.id === 430)
+    if (!stored) throw new Error('Missing booking 430')
     expect(stored.day_plan_position).toBe(1.5)
     expect(stored.day_positions).toBeUndefined()
   })
@@ -3114,7 +3082,8 @@ describe('DayPlanSidebar', () => {
 
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('note write failed'))
     // The slot write went through before the note failed, so the day must keep it.
-    const stored = useTripStore.getState().reservations.find(r => r.id === 430)!
+    const stored = useTripStore.getState().reservations.find(r => r.id === 430)
+    if (!stored) throw new Error('Missing booking 430')
     expect(stored.day_positions).toEqual({ 10: expect.any(Number) })
     expect(stored.day_plan_position).not.toBe(1.5)
   })
@@ -3144,7 +3113,7 @@ describe('DayPlanSidebar', () => {
 
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('server said no'))
     const stored = useTripStore.getState().reservations
-    expect(stored.find(r => r.id === 430)!.day_plan_position).toBe(1.5)
+    expect(stored.find(r => r.id === 430)?.day_plan_position).toBe(1.5)
     expect(stored.find(r => r.id === 431)).toBeDefined()
   })
 
@@ -5197,4 +5166,3 @@ describe('the day route-tools row', () => {
     expect(secondary.previousElementSibling?.className).toContain('font-bold')
   })
 })
-

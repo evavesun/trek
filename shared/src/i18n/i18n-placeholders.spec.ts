@@ -87,20 +87,22 @@ const GROUPS = pluralGroups(Object.keys(en));
 const placeholdersOf = (text: string) => new Set(text.match(PLACEHOLDER_RE) ?? []);
 
 /** The English text whose placeholders `key` carries, and the count placeholder it may spell out in `language`. */
-function referenceFor(key: string, language: string): { text: string; spelledOut: string | null } | null {
+function referenceFor(key: string, singles: ReadonlySet<string>): { text: string; spelledOut: string | null } | null {
   const form = pluralFormOf(key, GROUPS);
   if (!form) return typeof en[key] === 'string' ? { text: en[key], spelledOut: null } : null;
   const text = en[form.base] ?? en[`${form.base}.other`];
   if (typeof text !== 'string') return null;
-  const single = singleNumberPluralCategories(getIntlLanguage(language)).includes(form.category);
+  const single = singles.has(form.category);
   const count = ['{count}', '{n}'].find((p) => placeholdersOf(text).has(p)) ?? null;
   return { text, spelledOut: single ? count : null };
 }
 
 function violationsOf(language: string, catalog: TranslationStrings): string[] {
   const violations: string[] = [];
+  // The plural rules depend only on the locale, not on each translated key.
+  const singles = new Set(singleNumberPluralCategories(getIntlLanguage(language)));
   for (const [key, translated] of Object.entries(catalog)) {
-    const reference = referenceFor(key, language);
+    const reference = referenceFor(key, singles);
     if (!reference || typeof translated !== 'string') continue;
     const expected = placeholdersOf(reference.text);
     for (const placeholder of expected) {

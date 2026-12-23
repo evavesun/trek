@@ -79,7 +79,7 @@ describe('MSelectedTourDetail', () => {
     const setSelectedPlaceId = vi.fn();
     const view = render(<MSelectedTourDetail planner={planner({ selectedTour: walk, setSelectedPlaceId })} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Museum', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Museum' }));
     expect(setSelectedPlaceId).toHaveBeenCalledExactlyOnceWith(linked.id);
     view.rerender(<MSelectedTourDetail planner={planner({ selectedTour: null, selectedPlace: linked, setSelectedPlaceId })} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

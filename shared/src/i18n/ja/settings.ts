@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': '文字のコントラストは良好です',
+  'settings.appearance.faintTextContrastLow': '文字のコントラストが低いです',
+  'settings.appearance.faintText': '補足テキストの色',
+  'settings.appearance.faintTextHint': '日付やラベル、ヒントに共通の文字色を変更できます。',
+  'settings.appearance.faintTextSaved': 'アカウントに自動保存されます。',
+  'settings.appearance.faintTextReset': '文字色をリセット',
+  'settings.appearance.faintText.light': 'ライトモードの文字色',
+  'settings.appearance.faintText.dark': 'ダークモードの文字色',
+  'settings.appearance.faintTextInvalid': '#RGB または #RRGGBB 形式で正しい色を入力してください。',
+  'settings.appearance.faintTextPreview': 'プレビュー',
+  'settings.appearance.faintTextSample': '2027年5月25日（火）· 予定あり',
   'settings.title': '設定',
   'settings.subtitle': '個人設定を管理',
   'settings.tabs.display': '表示',

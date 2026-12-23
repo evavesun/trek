@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Cerca e registra un percorso',
+  'transit.external.hint': 'Apri le due località in Google Maps e scegli data e ora di partenza o arrivo.',
+  'transit.external.open': 'Apri percorso in Google Maps',
+  'transit.external.pick': 'Scegli prima origine e destinazione.',
+  'transit.external.record': 'Registra il viaggio a mano',
+  'transit.external.saveHint': 'Torna qui per inserire percorso e orari. Puoi modificarli senza ripetere la ricerca.',
+  'transit.external.reference': 'Riferimento percorso',
+  'transit.external.savedPlace': 'Cerca luoghi salvati…',
+  'transit.manual.title': 'Tragitto tra le tappe',
+  'transit.manual.linked': 'Mostra tra i due luoghi',
+  'transit.manual.duration': 'Durata (minuti)',
+  'transit.manual.distance': 'Distanza (km)',
+  'transit.manual.optional': 'Facoltativo',
+  'transit.manual.hint':
+    'Inserisci minuti o orari di partenza e arrivo al posto della stima. Lascia vuota la distanza per nasconderla. Deseleziona per ripristinare la stima e mantenere il viaggio in Trasporti.',
+  'transit.manual.invalid': 'Inserisci una durata positiva o entrambi gli orari e una distanza non negativa.',
   'trip.tabs.plan': 'Programma',
   'trip.tabs.transports': 'Trasporti',
   'trip.tabs.reservations': 'Prenotazioni',

@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': '経路を調べて記録',
+  'transit.external.hint': 'Google マップで両地点を開き、日付と出発または到着時刻を選びます。',
+  'transit.external.open': 'Google マップで経路を開く',
+  'transit.external.pick': '出発地と目的地を先に選んでください。',
+  'transit.external.record': '移動を手入力で記録',
+  'transit.external.saveHint': 'ここに戻って経路と時刻を入力します。保存した記録は再検索せずに編集できます。',
+  'transit.external.reference': '経路の参照先',
+  'transit.external.savedPlace': '保存済みの場所を検索…',
+  'transit.manual.title': '訪問先間の移動',
+  'transit.manual.linked': '2地点の間に表示',
+  'transit.manual.duration': '移動時間（分）',
+  'transit.manual.distance': '距離（km）',
+  'transit.manual.optional': '任意',
+  'transit.manual.hint':
+    '所要時間（分）か出発・到着時刻を入力すると、車の推定値に代わって表示されます。距離は空欄で非表示になります。チェックを外すと推定値に戻り、記録は交通手段に残ります。',
+  'transit.manual.invalid': '正の所要時間または出発・到着の両時刻を入力し、距離は0以上にしてください。',
   'trip.tabs.plan': '計画',
   'trip.tabs.transports': '移動',
   'trip.tabs.reservations': '予約',

@@ -1,6 +1,22 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'البحث عن مسار وتسجيله',
+  'transit.external.hint': 'افتح الموقعين في خرائط Google وحدد التاريخ ووقت المغادرة أو الوصول.',
+  'transit.external.open': 'فتح المسار في خرائط Google',
+  'transit.external.pick': 'اختر نقطة الانطلاق والوجهة أولًا.',
+  'transit.external.record': 'تسجيل الرحلة يدويًا',
+  'transit.external.saveHint': 'عُد لإدخال المسار والأوقات. يمكنك تعديل السجل دون تكرار البحث.',
+  'transit.external.reference': 'مرجع المسار',
+  'transit.external.savedPlace': 'البحث في الأماكن المحفوظة…',
+  'transit.manual.title': 'التنقل بين المحطات',
+  'transit.manual.linked': 'عرض بين المكانين',
+  'transit.manual.duration': 'مدة الرحلة بالدقائق',
+  'transit.manual.distance': 'المسافة (كم)',
+  'transit.manual.optional': 'اختياري',
+  'transit.manual.hint':
+    'أدخل الدقائق أو وقتي المغادرة والوصول بدلًا من التقدير. اترك المسافة فارغة لإخفائها. أزل العلامة لاستعادة التقدير مع بقاء السجل في النقل.',
+  'transit.manual.invalid': 'أدخل مدة موجبة أو كلا الوقتين ومسافة لا تقل عن صفر.',
   'trip.tabs.plan': 'الخطة',
   'trip.tabs.transports': 'المواصلات',
   'trip.tabs.reservations': 'الحجوزات',

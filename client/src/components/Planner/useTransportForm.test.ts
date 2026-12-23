@@ -37,35 +37,61 @@ describe('useTransportForm', () => {
     const { result } = renderHook(() => useTransportForm(DESKTOP_FORM));
     const from = { name: 'Hotel', lat: 34.667, lng: 135.438 };
     const to = { name: 'USJ', lat: 34.665, lng: 135.432 };
-    act(() => result.current.recordExternalRoute({ from, to, dayId: 1, time: '09:00', reference: 'Route reference: https://www.google.com/maps/dir/?api=1' }));
+    act(() =>
+      result.current.recordExternalRoute({
+        from,
+        to,
+        dayId: 1,
+        time: '09:00',
+        reference: 'Route reference: https://www.google.com/maps/dir/?api=1',
+      })
+    );
     expect(result.current.automated).toBe(false);
-    expect(result.current.form).toMatchObject({ type: 'transport_other', title: 'Hotel → USJ', departure_time: '09:00' });
+    expect(result.current.form).toMatchObject({
+      type: 'transport_other',
+      title: 'Hotel → USJ',
+      departure_time: '09:00',
+    });
     act(() => result.current.set('arrival_time', '09:12'));
-    act(() => result.current.set('notes', 'Walk via Universal City.\nRoute reference: https://www.google.com/maps/dir/?api=1'));
-    const saved = result.current.payload(days, { reservation: null, anchorOnStations: true });
-    expect(saved).toMatchObject({ reservation_time: '2026-05-01T09:00', reservation_end_time: '2026-05-01T09:12', notes: expect.stringContaining('Walk via Universal City') });
-    expect(saved.endpoints).toEqual([expect.objectContaining({ role: 'from', name: 'Hotel', lat: from.lat }), expect.objectContaining({ role: 'to', name: 'USJ', lat: to.lat })]);
+    act(() =>
+      result.current.set('notes', 'Walk via Universal City.\nRoute reference: https://www.google.com/maps/dir/?api=1')
+    );
+    const options = { reservation: null, prefill: null, budgetEnabled: false, anchorOnStations: false };
+    const saved = result.current.payload(days, { ...options, anchorOnStations: true });
+    expect(saved).toMatchObject({
+      reservation_time: '2026-05-01T09:00',
+      reservation_end_time: '2026-05-01T09:12',
+      notes: expect.stringContaining('Walk via Universal City'),
+    });
+    expect(saved.endpoints).toEqual([
+      expect.objectContaining({ role: 'from', name: 'Hotel', lat: from.lat }),
+      expect.objectContaining({ role: 'to', name: 'USJ', lat: to.lat }),
+    ]);
     // The normal editor reads the saved record; there is no provider call during reopen.
     act(() => result.current.seed(buildReservation({ ...saved, id: 900 }), days, seedOptions));
     expect(result.current.form).toMatchObject({ departure_time: '09:00', arrival_time: '09:12', notes: saved.notes });
     expect(result.current.fromPick.location?.name).toBe('Hotel');
     expect(result.current.manualDuration).toBe('12');
-    expect(new URL(result.current.manualRouteUrl!).searchParams.get('origin')).toBe('34.667,135.438');
+    expect(new URL(result.current.manualRouteUrl ?? '').searchParams.get('origin')).toBe('34.667,135.438');
     act(() => result.current.setToPick({ location: { name: 'New destination', lat: 34.7, lng: 135.5 } }));
-    expect(new URL(result.current.manualRouteUrl!).searchParams.get('destination')).toBe('34.7,135.5');
+    expect(new URL(result.current.manualRouteUrl ?? '').searchParams.get('destination')).toBe('34.7,135.5');
     // Changing to a station-based form must follow the visible station rows.
     act(() => result.current.set('type', 'train'));
-    act(() => result.current.setTrainWaypoints([
-      { ...emptyStationWaypoint(), location: from },
-      { ...emptyStationWaypoint(), location: { name: 'New station', lat: 34.71, lng: 135.51 } },
-    ]));
-    expect(new URL(result.current.manualRouteUrl!).searchParams.get('destination')).toBe('34.71,135.51');
+    act(() =>
+      result.current.setTrainWaypoints([
+        { ...emptyStationWaypoint(), location: from },
+        { ...emptyStationWaypoint(), location: { name: 'New station', lat: 34.71, lng: 135.51 } },
+      ])
+    );
+    expect(new URL(result.current.manualRouteUrl ?? '').searchParams.get('destination')).toBe('34.71,135.51');
     act(() => result.current.set('type', 'transport_other'));
     act(() => result.current.setManualDuration('15'));
     act(() => result.current.setManualDistance('0.9'));
     act(() => result.current.set('arrival_time', '09:15'));
-    expect(result.current.payload(days, { reservation: null }).reservation_end_time).toBe('2026-05-01T09:15');
-    expect(result.current.payload(days, { reservation: null }).metadata).toMatchObject({ manual_transit: { duration_minutes: 15, distance_meters: 900 } });
+    expect(result.current.payload(days, options).reservation_end_time).toBe('2026-05-01T09:15');
+    expect(result.current.payload(days, options).metadata).toMatchObject({
+      manual_transit: { duration_minutes: 15, distance_meters: 900 },
+    });
     act(() => result.current.setManualDuration('-5'));
     expect(result.current.manualValid).toBe(false);
     act(() => result.current.setManualDuration('35'));
@@ -73,7 +99,7 @@ describe('useTransportForm', () => {
     expect(result.current.manualValid).toBe(false);
     act(() => result.current.setManualDistance(''));
     expect(result.current.manualValid).toBe(true);
-    expect(result.current.payload(days, { reservation: null }).metadata).toMatchObject({ manual_transit: { distance_meters: null } });
+    expect(result.current.payload(days, options).metadata).toMatchObject({ manual_transit: { distance_meters: null } });
   });
 
   it('FE-PLANNER-TRANSPORTFORM-001: opens empty, and a field, a traveller and the type flag follow the edits', () => {

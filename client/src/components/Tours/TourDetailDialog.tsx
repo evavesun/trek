@@ -375,9 +375,11 @@ function TourHeadPills({
  */
 function useDesktopEscape(active: boolean, onClose: () => void, focusReturnTarget: HTMLElement | null) {
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
   const focusReturnRef = useRef(focusReturnTarget);
-  focusReturnRef.current = focusReturnTarget;
+  useEffect(() => {
+    closeRef.current = onClose;
+    focusReturnRef.current = focusReturnTarget;
+  }, [onClose, focusReturnTarget]);
 
   useEffect(() => {
     if (!active) return;

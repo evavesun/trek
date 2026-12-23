@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const places: TranslationStrings = {
+  'places.mapMissingLocation': 'Nincs hely a térképen',
+  'places.mapMissingLocationHint': 'Válassz találatot vagy szerkesztéskor adj meg koordinátákat.',
+  'places.mapSetLocation': 'Hely megadása',
   'places.addPlace': 'Hely/Tevékenység hozzáadása',
   'places.addToSelectedDay': 'Hozzáadás a megnyitott naphoz',
   'places.addPlaceShort': 'Új hely',

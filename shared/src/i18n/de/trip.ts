@@ -1,6 +1,23 @@
 import type { TranslationStrings } from '../types';
 
 const trip: TranslationStrings = {
+  'transit.external.title': 'Route suchen und erfassen',
+  'transit.external.hint': 'Beide Orte in Google Maps öffnen und dort Datum und Abfahrts- oder Ankunftszeit wählen.',
+  'transit.external.open': 'Route in Google Maps öffnen',
+  'transit.external.pick': 'Zuerst Start und Ziel wählen.',
+  'transit.external.record': 'Fahrt manuell erfassen',
+  'transit.external.saveHint':
+    'Hier Route und Zeiten eintragen. Gespeicherte Fahrten bleiben ohne neue Suche bearbeitbar.',
+  'transit.external.reference': 'Routenquelle',
+  'transit.external.savedPlace': 'Gespeicherte Orte suchen…',
+  'transit.manual.title': 'Fahrt zwischen zwei Stationen',
+  'transit.manual.linked': 'Zwischen den Orten anzeigen',
+  'transit.manual.duration': 'Fahrzeit (Minuten)',
+  'transit.manual.distance': 'Entfernung (km)',
+  'transit.manual.optional': 'Freiwillig',
+  'transit.manual.hint':
+    'Minuten oder Abfahrts- und Ankunftszeit ersetzen die Schätzung. Ohne Angabe bleibt die Entfernung verborgen. Häkchen entfernen, um die Schätzung wiederherzustellen. Die Fahrt bleibt unter Transport.',
+  'transit.manual.invalid': 'Positive Dauer oder beide Zeiten und eine nicht negative Entfernung eingeben.',
   'trip.tabs.plan': 'Karte',
   'trip.tabs.transports': 'Transport',
   'trip.tabs.reservations': 'Buchungen',

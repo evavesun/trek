@@ -117,22 +117,7 @@ export function TourPlannerMapStage({
   paddleChecklist,
   assistantRoutes,
 }: Readonly<TourPlannerMapStageProps>): ReactElement {
-  const [terrainAsked, setTerrain3d] = useState(false);
-  // The terrain is a MapLibre map, so it needs WebGL2. Without it, or once its GPU
-  // refused the context, the stage stays on the 2D map and says why.
-  const webgl2 = useWebGL2();
-  const terrain3d = terrainAsked && webgl2;
-  const toast = useToast();
-  const openTerrain = useCallback(() => {
-    if (webgl2) setTerrain3d(true);
-    else toast.info(t('map.webgl2.terrain'));
-  }, [webgl2, toast, t]);
-  // A GPU that offered WebGL2 and then refused the terrain's context: the 2D map is
-  // back by itself, and this says why.
-  useEffect(() => {
-    if (!terrainAsked) return;
-    return subscribeWebGL(() => toast.info(t('map.webgl2.terrain')));
-  }, [terrainAsked, toast, t]);
+  const { terrain3d, openTerrain, setTerrain3d } = useTourTerrain(t);
   // How high the 3D map's controls reach: one row, or two once the grade legend moved above the dock.
   const [terrainControlsPx, setTerrainControlsPx] = useState(MAP_ROUND_CONTROL_SIZE);
   const [terrainLegend, setTerrainLegend] = useState<TerrainLegendLayout | null>(null);
@@ -456,4 +441,24 @@ function undoHintOf(
     return { key: placed.key, undo: placed.undoPlacement, hold: placed.hold, message: t('tours.planner.pointPlaced') };
   }
   return applied.find((hint) => hint.shown) ?? null;
+}
+
+function useTourTerrain(t: TourPlannerMapStageProps['t']) {
+  const [terrainAsked, setTerrain3d] = useState(false);
+  // The terrain is a MapLibre map, so it needs WebGL2. Without it, or once its GPU
+  // refused the context, the stage stays on the 2D map and says why.
+  const webgl2 = useWebGL2();
+  const terrain3d = terrainAsked && webgl2;
+  const toast = useToast();
+  const openTerrain = useCallback(() => {
+    if (webgl2) setTerrain3d(true);
+    else toast.info(t('map.webgl2.terrain'));
+  }, [webgl2, toast, t]);
+  // A GPU that offered WebGL2 and then refused the terrain's context: the 2D map is
+  // back by itself, and this says why.
+  useEffect(() => {
+    if (!terrainAsked) return;
+    return subscribeWebGL(() => toast.info(t('map.webgl2.terrain')));
+  }, [terrainAsked, toast, t]);
+  return { terrain3d, openTerrain, setTerrain3d };
 }

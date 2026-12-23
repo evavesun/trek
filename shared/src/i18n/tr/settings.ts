@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'Metin kontrastı iyi',
+  'settings.appearance.faintTextContrastLow': 'Metin kontrastı düşük',
+  'settings.appearance.faintText': 'Yardımcı metin rengi',
+  'settings.appearance.faintTextHint': 'Bu renkteki tarihleri, etiketleri ve ipuçlarını özelleştirin.',
+  'settings.appearance.faintTextSaved': 'Hesabınıza otomatik kaydedilir.',
+  'settings.appearance.faintTextReset': 'Metin renklerini sıfırla',
+  'settings.appearance.faintText.light': 'Açık mod metin rengi',
+  'settings.appearance.faintText.dark': 'Koyu mod metin rengi',
+  'settings.appearance.faintTextInvalid': 'Geçerli bir #RGB veya #RRGGBB rengi girin.',
+  'settings.appearance.faintTextPreview': 'Önizleme',
+  'settings.appearance.faintTextSample': '25 Mayıs 2027 Salı · Planlandı',
   'settings.title': 'Ayarlar',
   'settings.subtitle': 'Kişisel ayarlarınızı yapılandırın',
   'settings.tabs.display': 'Görünüm',

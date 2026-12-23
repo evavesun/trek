@@ -33,7 +33,7 @@ import { useCanDo } from '../../store/permissionsStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useAddonStore } from '../../store/addonStore'
 import { openSaveToCollection } from '../Collections/saveTarget'
-import { computeMultiDayMove as computeMultiDayMoveIn, getDayOrder as getDayOrderIn, type SpanPhase } from './DayPlanSidebar.multiDayMove'
+import { computeMultiDayMove as computeMultiDayMoveIn, activeRentalsForDay, type SpanPhase } from './DayPlanSidebar.multiDayMove'
 import { useTranslation } from '../../i18n'
 import { routeModeIcon, useRouteModeOptions } from './routeModes'
 import { Tooltip } from '../shared/Tooltip'
@@ -423,8 +423,6 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
     return t(`reservations.span.${phase === 'start' ? 'start' : phase === 'end' ? 'end' : 'ongoing'}`)
   }
 
-  const getDayOrder = (day: (typeof days)[number]) => getDayOrderIn(days, day)
-
   const computeMultiDayMove = (r: Reservation, targetDayId: number, phase: SpanPhase) =>
     computeMultiDayMoveIn(days, r, targetDayId, phase)
 
@@ -433,20 +431,7 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
   const getTransportForDay = (dayId: number) =>
     _getTransportForDay({ reservations, dayId, dayAssignmentIds: (assignments[String(dayId)] || []).map(a => a.id), days, stopDays, inlineManualTransit: true })
 
-  // Get car rentals that are in "active" (middle) phase for a day — shown in day header, not timeline
-  const getActiveRentalsForDay = (dayId: number) => {
-    return reservations.filter(r => {
-      if (r.type !== 'car') return false
-      const startDayId = r.day_id
-      const endDayId = r.end_day_id
-      if (!startDayId || !endDayId || endDayId === startDayId) return false
-      const startDay = days.find(d => d.id === startDayId)
-      const endDay = days.find(d => d.id === endDayId)
-      const thisDay = days.find(d => d.id === dayId)
-      if (!startDay || !endDay || !thisDay) return false
-      return getDayOrder(thisDay) > getDayOrder(startDay) && getDayOrder(thisDay) < getDayOrder(endDay)
-    })
-  }
+  const getActiveRentalsForDay = (dayId: number) => activeRentalsForDay(days, reservations, dayId)
 
   // Two reasons a stop can be road-trip-only, and they are not the same reason.
   //
@@ -756,7 +741,7 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
 
       const viaLookup = dayViaLookup(assignments, roadtripViasByDay)
       const legBetween = (a: LegEnd, b: LegEnd, dayId: number, mode: string) => {
-        const manual = manualTransitForLeg(reservations, dayId, a, b, 'id' in a ? Number(a.id) : undefined, 'id' in b ? Number(b.id) : undefined)
+        const manual = manualTransitForLeg(reservations, dayId, a, b, {originId: 'id' in a ? Number(a.id) : undefined, targetId: 'id' in b ? Number(b.id) : undefined})
         return manual ? Promise.resolve(manualTransitSegment(manual, a, b, distanceUnit))
           : routeLeg(a, b, viaLookup, { signal: controller.signal, profile: mode, tripId, dayId }, distanceUnit)
       }
@@ -790,18 +775,18 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
         }
         const hotel: { top?: { seg: RouteSegment; name: string; targetId?: number }; bottom?: { seg: RouteSegment; name: string; targetId?: number } } = {}
         hotelByDay[dayId] = hotel
-        if (wantTop) {
-          const mode = resolveLegMode({ isPlace: false }, firstWay!, dfMode)
+        if (wantTop && startHotel && firstWay) {
+          const mode = resolveLegMode({ isPlace: false }, firstWay, dfMode)
           tasks.push(async () => {
-            const seg = await legBetween({ lat: startHotel!.place_lat as number, lng: startHotel!.place_lng as number }, { lat: firstWay!.lat, lng: firstWay!.lng }, dayId, mode)
-            if (seg) hotel.top = { seg, name: hotelName(startHotel!), targetId: firstWay!.isPlace ? firstWay!.id : undefined }
+            const seg = await legBetween({ lat: startHotel.place_lat as number, lng: startHotel.place_lng as number }, { lat: firstWay.lat, lng: firstWay.lng }, dayId, mode)
+            if (seg) hotel.top = { seg, name: hotelName(startHotel), targetId: firstWay.isPlace ? firstWay.id : undefined }
           })
         }
-        if (wantBottom) {
-          const mode = resolveLegMode(lastWay!, { isPlace: false }, dfMode)
+        if (wantBottom && endHotel && lastWay) {
+          const mode = resolveLegMode(lastWay, { isPlace: false }, dfMode)
           tasks.push(async () => {
-            const seg = await legBetween({ lat: lastWay!.lat, lng: lastWay!.lng }, { lat: endHotel!.place_lat as number, lng: endHotel!.place_lng as number }, dayId, mode)
-            if (seg) hotel.bottom = { seg, name: hotelName(endHotel!), targetId: lastWay!.isPlace ? lastWay!.id : undefined }
+            const seg = await legBetween({ lat: lastWay.lat, lng: lastWay.lng }, { lat: endHotel.place_lat as number, lng: endHotel.place_lng as number }, dayId, mode)
+            if (seg) hotel.bottom = { seg, name: hotelName(endHotel), targetId: lastWay.isPlace ? lastWay.id : undefined }
           })
         }
       }

@@ -106,14 +106,12 @@ afterEach(() => vi.restoreAllMocks());
 describe('WalkStationsCard', () => {
   it('opens a linked place by its id even without permission to mark stops', async () => {
     seedStore(useTripStore, { places: [buildPlace({ id: 77, name: 'Museum place' })] });
-    vi.mocked(tourRepo.detail).mockImplementation(() => detail([
-      { ...waypoints[0], linked_place_id: 77 },
-    ]));
+    vi.mocked(tourRepo.detail).mockImplementation(() => detail([{ ...waypoints[0], linked_place_id: 77 }]));
     const onOpenPlace = vi.fn();
     const update = vi.spyOn(tourVisitRepo, 'update');
     card({ canMark: false, onOpenPlace });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Museum', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Museum' }));
 
     expect(onOpenPlace).toHaveBeenCalledExactlyOnceWith(77);
     expect(update).not.toHaveBeenCalled();
@@ -121,24 +119,22 @@ describe('WalkStationsCard', () => {
   });
 
   it('keeps unlinked and deleted-place station titles as text', async () => {
-    vi.mocked(tourRepo.detail).mockImplementation(() => detail([
-      waypoints[0], { ...waypoints[3], linked_place_id: 404 },
-    ]));
+    vi.mocked(tourRepo.detail).mockImplementation(() =>
+      detail([waypoints[0], { ...waypoints[3], linked_place_id: 404 }])
+    );
     const onOpenPlace = vi.fn();
     card({ onOpenPlace });
     await screen.findAllByTestId('walk-station');
 
-    expect(screen.queryByRole('button', { name: 'Museum', exact: true })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cafe', exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Museum' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cafe' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Museum', { exact: true }));
     expect(onOpenPlace).not.toHaveBeenCalled();
   });
 
   it('marks a linked station without opening its place', async () => {
     seedStore(useTripStore, { places: [buildPlace({ id: 77 })] });
-    vi.mocked(tourRepo.detail).mockImplementation(() => detail([
-      { ...waypoints[0], linked_place_id: 77 },
-    ]));
+    vi.mocked(tourRepo.detail).mockImplementation(() => detail([{ ...waypoints[0], linked_place_id: 77 }]));
     const onOpenPlace = vi.fn();
     const update = vi.spyOn(tourVisitRepo, 'update').mockResolvedValue({ visits: [] });
     card({ onOpenPlace });

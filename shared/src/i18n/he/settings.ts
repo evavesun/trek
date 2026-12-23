@@ -1,6 +1,17 @@
 import type { TranslationStrings } from '../types';
 
 const settings: TranslationStrings = {
+  'settings.appearance.faintTextContrastOk': 'ניגודיות טקסט טובה',
+  'settings.appearance.faintTextContrastLow': 'ניגודיות טקסט נמוכה',
+  'settings.appearance.faintText': 'צבע טקסט משני',
+  'settings.appearance.faintTextHint': 'התאמת הצבע של תאריכים, תוויות ורמזים.',
+  'settings.appearance.faintTextSaved': 'נשמר אוטומטית בחשבון שלך.',
+  'settings.appearance.faintTextReset': 'איפוס צבעי הטקסט',
+  'settings.appearance.faintText.light': 'צבע הטקסט במצב בהיר',
+  'settings.appearance.faintText.dark': 'צבע הטקסט במצב כהה',
+  'settings.appearance.faintTextInvalid': 'יש להזין צבע תקין בתבנית #RGB או #RRGGBB.',
+  'settings.appearance.faintTextPreview': 'תצוגה מקדימה',
+  'settings.appearance.faintTextSample': 'יום ג׳, 25 במאי 2027 · מתוכנן',
   'settings.title': 'הגדרות',
   'settings.subtitle': 'הגדרת ההעדפות האישיות שלכם',
   'settings.tabs.display': 'כללי',
