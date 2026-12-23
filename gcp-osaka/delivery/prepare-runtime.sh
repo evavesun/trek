@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ $EUID == 0 && $1 =~ ^[a-f0-9]{40}$ ]]
 base=/opt/trek-osaka/delivery
-lock=266e86c1255c2e33d587e94117eb4afd36bc6662d1811c2982b913b0a5d23b05
+lock=303a329b938871c887e1783cb20dcee2665f55e68343e472f907fc6f33774a11
 install -d -m 755 "$base/deps"
 dest="$base/deps/$lock"
 if [[ -d $dest ]]; then echo 'Runtime already prepared'; exit 0; fi
@@ -16,9 +16,9 @@ for file in package-lock.json package.json server/package.json shared/package.js
 done
 sha256sum -c - <<EOF
 $lock  package-lock.json
-38e390a1f032310f47f6380816bdddd10c2157bee8f2d3cb6a2db07201afc02d  package.json
-4b7be245e2870219a69ab19266642f40ea29b78ca976eee8d4f0207c56e3b1a9  server/package.json
-851acea3c5ebd5aa12251db6dd9bb303df18710636be90fa64efa0cea6106ebe  shared/package.json
+1bb3b753d8c50afd778c56d05f2468ac4a3236b789d76d1c5041586b9be41c9b  package.json
+15617f14bf6a4e1f657c1371e6bddffb34f527b096433e2b8fbd90981b479422  server/package.json
+4cf8801049aa832f225da512281564f5e766565e87b26334a6180c48841a55ee  shared/package.json
 EOF
 chown 1000:1000 . server shared
 docker run --rm --user 1000:1000 --memory=360m --memory-swap=768m --cpus=0.45 \
