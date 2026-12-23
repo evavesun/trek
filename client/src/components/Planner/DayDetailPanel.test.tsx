@@ -1075,7 +1075,7 @@ describe('DayDetailPanel', () => {
     // Both triggers show "Day 1"; the second one is the end picker.
     await userEvent.click(getDayPickerTriggers()[1]);
     // Select "Day 16" (id=7) from the open dropdown — textContent starts with "Day 16".
-    await userEvent.click(screen.getByRole('button', { name: /^Day 16\b/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Day 16(?=[A-Z])/ }));
 
     await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
 
@@ -1109,13 +1109,13 @@ describe('DayDetailPanel', () => {
 
     // Set end to day 16 (id=7, low ID but last day by position).
     await userEvent.click(getDayPickerTriggers()[1]);
-    await userEvent.click(screen.getByRole('button', { name: /^Day 16\b/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Day 16(?=[A-Z])/ }));
 
     // Set start to day 9 (id=25, high ID, but earlier by position than day 16).
     // Old code: Math.max(25, 7) = 25 → end collapses to day 9.
     // New code: position(id=25)=8 < position(id=7)=15 → end stays at 7 (day 16).
     await userEvent.click(getDayPickerTriggers()[0]);
-    await userEvent.click(screen.getByRole('button', { name: /^Day 9\b/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Day 9(?=[A-Z])/ }));
 
     await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
 
@@ -1185,7 +1185,7 @@ describe('DayDetailPanel', () => {
 
     // Pick end = day 3 (id=103, position 2 > position 0 of start id=101).
     await userEvent.click(getDayPickerTriggers()[1]);
-    await userEvent.click(screen.getByRole('button', { name: /^Day 3\b/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Day 3(?=[A-Z])/ }));
 
     await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
 
@@ -1228,7 +1228,7 @@ describe('DayDetailPanel', () => {
 
     // Extend end picker to Day 16 (id=7)
     await userEvent.click(getDayPickerTriggers()[1]);
-    await userEvent.click(screen.getByRole('button', { name: /^Day 16\b/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Day 16(?=[A-Z])/ }));
     await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
 
     // Old code: 17>=17 && 17<=7 → false (hotel vanishes). New code: position 0 in [0,15] → visible.
@@ -1259,7 +1259,7 @@ describe('DayDetailPanel', () => {
 
     // Extend end to Day 16 (id=7) — start stays at current day id=22
     await userEvent.click(getDayPickerTriggers()[1]);
-    await userEvent.click(screen.getByRole('button', { name: /^Day 16\b/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Day 16(?=[A-Z])/ }));
     await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
 
     // Old code: 22>=22 && 22<=7 → false (hotel vanishes). New code: position 5 in [5,15] → visible.
