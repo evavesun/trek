@@ -89,6 +89,16 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unrecognised'):
             r.mounts(root)
 
+    def test_previous_overlay_can_restore_preview_but_not_promote(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        release = self.sandbox(root, self.sha)
+        (release / 'main-passed').touch()
+        with patch.object(r, 'PREVIOUS_LOCK', r.LOCK), patch.object(r, 'LOCK', 'f' * 64):
+            self.assertTrue(any('/deps/' + r.PREVIOUS_LOCK in volume for volume in r.mounts(release)))
+            with self.assertRaisesRegex(ValueError, 'stale runtime'):
+                r.promote(release)
+        self.compose.assert_not_called()
+
     def test_preview_has_no_production_mounts(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.runtime(root, root)

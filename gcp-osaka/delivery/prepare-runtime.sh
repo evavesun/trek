@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ $EUID == 0 && $1 =~ ^[a-f0-9]{40}$ ]]
 base=/opt/trek-osaka/delivery
-lock=82a0ad22ce30f49cb3d488f441db225f6ac66f0c229a4550357cb8366dfa092e
+lock=266e86c1255c2e33d587e94117eb4afd36bc6662d1811c2982b913b0a5d23b05
 install -d -m 755 "$base/deps"
 dest="$base/deps/$lock"
 if [[ -d $dest ]]; then echo 'Runtime already prepared'; exit 0; fi

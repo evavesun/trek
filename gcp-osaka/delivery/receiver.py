@@ -26,7 +26,8 @@ HOST = 'stage.35.212.151.32.sslip.io'
 ISSUER = 'https://token.actions.githubusercontent.com'
 REPO = 'evavesun/trek'
 MAX = 180 * 1024 * 1024
-LOCK = '82a0ad22ce30f49cb3d488f441db225f6ac66f0c229a4550357cb8366dfa092e'
+LOCK = '266e86c1255c2e33d587e94117eb4afd36bc6662d1811c2982b913b0a5d23b05'
+PREVIOUS_LOCK = '82a0ad22ce30f49cb3d488f441db225f6ac66f0c229a4550357cb8366dfa092e'
 LEGACY_LOCK = '7d706cd18469479ee69844025cb29a8de6a046c36fdbf22be0a33ff1e7bde263'
 
 
@@ -120,10 +121,10 @@ def ready(name, path):
 def mounts(path):
     digest = hashlib.sha256((path / 'package-lock.json').read_bytes()).hexdigest()
     # Only pre-upgrade releases can roll back to the dependencies in the base image.
-    require(digest in (LOCK, LEGACY_LOCK), 'unrecognised release')
+    require(digest in (LOCK, PREVIOUS_LOCK, LEGACY_LOCK), 'unrecognised release')
     deps = BASE / 'deps' / digest
     extra = []
-    if digest == LOCK:
+    if digest != LEGACY_LOCK:
         for prefix in ('', 'server/', 'shared/'):
             for entry in ('node_modules', 'package.json'):
                 source = deps / (prefix + entry)
