@@ -1,3 +1,5 @@
+import { isAuthPublicPath } from './authPublicPath'
+export { isAuthPublicPath } from './authPublicPath'
 import { isEffectivelyOffline } from '../sync/networkMode'
 import axios, { AxiosInstance } from 'axios'
 import type { z } from 'zod'
@@ -143,12 +145,6 @@ apiClient.interceptors.request.use(
     },
     (error) => Promise.reject(error)
 )
-
-export function isAuthPublicPath(pathname: string): boolean {
-  const publicPaths = ['/login', '/register', '/forgot-password', '/reset-password']
-  const publicPrefixes = ['/shared/', '/public/']
-  return publicPaths.includes(pathname) || publicPrefixes.some((p) => pathname.startsWith(p))
-}
 
 // Unregisters the SW before reloading so the navigation reaches the network.
 // Without this, WorkBox's NavigationRoute serves the cached SPA shell and the

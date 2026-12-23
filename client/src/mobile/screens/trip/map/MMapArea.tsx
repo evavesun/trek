@@ -1,3 +1,4 @@
+import { tourFitPadding } from '../../../../utils/tourFitPadding'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { MapViewAuto } from '../../../../components/Map/MapViewAuto'
 import { MapCompassPill, type CompassMap } from '../../../../components/Map/MapCompassPill'
@@ -437,7 +438,7 @@ export default function MMapArea({ planner, shell }: MMapAreaProps) {
         onAssistantRouteHover={undefined}
         {...(tourFocus ? tourFocusMapProps(tourFocus) : {})}
         onPlannerWaypointClick={tourFocus ? planner.selectTourMapStop : undefined}
-        {...(tourFocus ? { fitPadding: { top: insets.top + 190, bottom: insets.bottom + 110, left: 28, right: 28 } } : {})}
+        {...(tourFocus ? { fitPadding: tourFitPadding(insets.top + 190, insets.bottom + 110, 28) } : {})}
       />
 
       {mapActive && tourFocus && (

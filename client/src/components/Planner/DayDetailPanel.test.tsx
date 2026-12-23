@@ -51,7 +51,6 @@ async function pickStayCategory(user: ReturnType<typeof userEvent.setup> | typeo
 }
 
 describe('DayDetailPanel', () => {
-
   // ── Rendering ────────────────────────────────────────────────────────────────
 
   it('FE-PLANNER-DAYDETAIL-001: renders without crashing', () => {

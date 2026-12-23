@@ -6,8 +6,8 @@ import { useSettingsStore } from '../../store/settingsStore';
 import { applyAppearance } from '../../theme/applyAppearance';
 import { useToast } from '../shared/Toast';
 import { contrastRatio } from './appearanceModel';
-import { useSettingSaver } from './useSettingSaver';
 import { useFaintTextEditor } from './useFaintTextEditor';
+import { useSettingSaver } from './useSettingSaver';
 
 /**
  * The appearance editor behind both settings shells (the desktop tab and the phone
@@ -16,11 +16,13 @@ import { useFaintTextEditor } from './useFaintTextEditor';
  * editor goes away is written on the way out.
  */
 export function useAppearanceEditor() {
-  const { settings, updateSetting } = useSettingsStore();
+  const settings = useSettingsStore((s) => s.settings);
+  const updateSetting = useSettingsStore((s) => s.updateSetting);
   const { t } = useTranslation();
   const toast = useToast();
   const { save } = useSettingSaver();
-  const faintText = useFaintTextEditor();
+  const darkMode = settings.dark_mode;
+  const faintText = useFaintTextEditor(darkMode);
 
   const [cfg, setCfg] = useState<AppearanceConfig>(() => normalizeAppearance(settings.appearance));
   const persistTimer = useRef<number | undefined>(undefined);
@@ -53,7 +55,12 @@ export function useAppearanceEditor() {
   const update = (patch: Partial<AppearanceConfig>) => {
     const next = { ...cfg, ...patch };
     setCfg(next);
-    applyAppearance({ darkMode: settings.dark_mode, appearance: next, faintTextColors: faintText.value, isSharedPage: false });
+    applyAppearance({
+      darkMode,
+      appearance: next,
+      faintTextColors: faintText.value,
+      isSharedPage: false,
+    });
     if (persistTimer.current) window.clearTimeout(persistTimer.current);
     pendingWrite.current = next;
     persistTimer.current = window.setTimeout(() => {

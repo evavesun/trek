@@ -1,3 +1,4 @@
+import { tourFitPadding } from '../../utils/tourFitPadding'
 import { useMemo, type Dispatch, type ReactElement, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { MapViewAuto as MapView } from '../../components/Map/MapViewAuto'
@@ -186,11 +187,11 @@ export function PlanMapStage({
         {...assistantMap}
         {...(tourMapFocus ? tourFocusMapProps(tourMapFocus) : {})}
         onPlannerWaypointClick={tourMapFocus ? selectTourMapStop : undefined}
-        {...(tourMapFocus ? { fitPadding: { top: 110, bottom: 40, left: mapInsetLeft + 24, right: mapInsetRight + 24 } } : {})}
+        {...(tourMapFocus ? { fitPadding: tourFitPadding(110, 40, mapInsetLeft + 24, mapInsetRight + 24) } : {})}
       />
 
       {tourMapFocus && (
-        <div className="pointer-events-none absolute z-[26]" style={{ top: 14, left: mapInsetLeft + 12, right: mapInsetRight + 12 }}>
+        <div className="pointer-events-none absolute z-[26]" style={{ inset: `14px ${mapInsetRight+12}px auto ${mapInsetLeft+12}px` }}>
           <TourMapFocusBar focus={tourMapFocus} onClose={closeTourMap} onDetails={openTourMapDetails} />
         </div>
       )}

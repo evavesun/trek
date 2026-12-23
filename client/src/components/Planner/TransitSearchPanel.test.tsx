@@ -104,7 +104,7 @@ describe('TransitSearchPanel', () => {
     expect(url.searchParams.get('destination')).toBe('34.6656393,135.4324527')
     expect(url.searchParams.get('travelmode')).toBe('transit')
     expect(link).toHaveAttribute('target', '_blank')
-    expect(screen.queryByRole('button', { name: 'Search', exact: true })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Search' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Record this journey manually' }))
     expect(onManualRecord).toHaveBeenCalledWith(expect.objectContaining({ from, to, dayId: day.id, reference: expect.stringContaining(url.href) }))
     const input = screen.getAllByPlaceholderText('Search saved places…')[0]

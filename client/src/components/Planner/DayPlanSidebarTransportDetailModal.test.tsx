@@ -40,7 +40,7 @@ const flight = () => buildReservation({
     airline: 'Air France', flight_number: 'AF1235',
     departure_airport: 'BER', arrival_airport: 'CDG', seat: '14A',
   }),
-} as Partial<Reservation>)
+})
 
 beforeEach(() => {
   resetAllStores()
@@ -50,10 +50,10 @@ beforeEach(() => {
 
 describe('DayPlanSidebarTransportDetailModal', () => {
   it('shows a new-tab Google Maps route button for a saved manual train', () => {
-    const res = buildReservation({ type: 'train', metadata: { manual_transit: { version: 1, duration_minutes: 22 } }, endpoints: [
-      { role: 'from', sequence: 0, name: 'A', lat: 34, lng: 135 },
-      { role: 'to', sequence: 1, name: 'B', lat: 34.1, lng: 135.1 },
-    ] } as Partial<Reservation>)
+    const res = buildReservation({ type: 'train', metadata: JSON.stringify({ manual_transit: { version: 1, duration_minutes: 22 } }), endpoints: [
+      { code: null, timezone: null, local_date: null, local_time: null, role: 'from', sequence: 0, name: 'A', lat: 34, lng: 135 },
+      { code: null, timezone: null, local_date: null, local_time: null, role: 'to', sequence: 1, name: 'B', lat: 34.1, lng: 135.1 },
+    ] })
     render(<DayPlanSidebarTransportDetailModal {...makeProps({ transportDetail: res })} />)
     expect(screen.getByRole('link', { name: 'Open route in Google Maps' })).toHaveAttribute('target', '_blank')
   })

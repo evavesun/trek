@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-import type { Day, Reservation } from '../../types';
 import { useTripStore } from '../../store/tripStore';
-import { manualTimeMinutes, manualTransitAnchors, readManualTransit } from '../../utils/manualTransit';
+import type { Day, Reservation } from '../../types';
 import { usesStationRoute } from '../../utils/flightLegs';
+import { manualTimeMinutes, manualTransitAnchors, readManualTransit } from '../../utils/manualTransit';
 import { toggledTraveler } from './bookingFormModel';
 import { externalTransitUrl, type ManualTransitDraft } from './externalTransit';
 import {
@@ -114,30 +114,50 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
   };
 
   /** The request body for what the form holds now. */
-  const manualMinutes = manualDuration.trim() ? Number(manualDuration) : manualTimeMinutes(form.departure_time, form.arrival_time);
-  const pickedStations = trainWaypoints.filter(w => w.location);
+  const manualMinutes = manualDuration.trim()
+    ? Number(manualDuration)
+    : manualTimeMinutes(form.departure_time, form.arrival_time);
+  const pickedStations = trainWaypoints.filter((w) => w.location);
   const manualRouteUrl = externalTransitUrl(
-    stationRoute ? pickedStations[0]?.location ?? null : fromPick.location ?? null,
-    stationRoute ? pickedStations[pickedStations.length - 1]?.location ?? null : toPick.location ?? null,
+    stationRoute ? (pickedStations[0]?.location ?? null) : (fromPick.location ?? null),
+    stationRoute ? (pickedStations[pickedStations.length - 1]?.location ?? null) : (toPick.location ?? null)
   );
-  const manualHasEnds = stationRoute ? trainWaypoints.filter(w => w.location).length >= 2 : !!(fromPick.location && toPick.location);
-  const manualValid = !manualTransit || !manualLinked || (
-    manualHasEnds && !!form.start_day_id &&
-    manualMinutes != null && Number.isFinite(manualMinutes) && manualMinutes > 0 &&
-    (!manualDistance.trim() || (Number.isFinite(Number(manualDistance)) && Number(manualDistance) >= 0))
-  );
+  const manualHasEnds = stationRoute
+    ? trainWaypoints.filter((w) => w.location).length >= 2
+    : !!(fromPick.location && toPick.location);
+  const manualValid =
+    !manualTransit ||
+    !manualLinked ||
+    (manualHasEnds &&
+      !!form.start_day_id &&
+      manualMinutes != null &&
+      Number.isFinite(manualMinutes) &&
+      manualMinutes > 0 &&
+      (!manualDistance.trim() || (Number.isFinite(Number(manualDistance)) && Number(manualDistance) >= 0)));
   const payload = (days: Day[], opts: TransportPayloadOptions) => {
     const data = buildTransportPayload({ form, waypoints, trainWaypoints, fromPick, toPick, carStops }, days, opts);
     if (manualTransit && form.type !== 'flight') {
       const endpoints = data.endpoints as Reservation['endpoints'];
-      const from = endpoints?.find(e => e.role === 'from');
-      const to = endpoints?.find(e => e.role === 'to');
-      const anchors = from?.lat != null && from.lng != null && to?.lat != null && to.lng != null
-        ? manualTransitAnchors(useTripStore.getState().assignments[String(form.start_day_id)] || [], { lat: from.lat, lng: from.lng }, { lat: to.lat, lng: to.lng }) : {};
-      data.metadata = { ...(data.metadata as Record<string, unknown>), manual_transit: {
-        version: 1, active: manualLinked, duration_minutes: manualMinutes,
-        distance_meters: manualDistance.trim() ? Number(manualDistance) * 1000 : null, ...anchors,
-      } };
+      const from = endpoints?.find((e) => e.role === 'from');
+      const to = endpoints?.find((e) => e.role === 'to');
+      const anchors =
+        from?.lat != null && from.lng != null && to?.lat != null && to.lng != null
+          ? manualTransitAnchors(
+              useTripStore.getState().assignments[String(form.start_day_id)] || [],
+              { lat: from.lat, lng: from.lng },
+              { lat: to.lat, lng: to.lng }
+            )
+          : {};
+      data.metadata = {
+        ...(data.metadata as Record<string, unknown>),
+        manual_transit: {
+          version: 1,
+          active: manualLinked,
+          duration_minutes: manualMinutes,
+          distance_meters: manualDistance.trim() ? Number(manualDistance) * 1000 : null,
+          ...anchors,
+        },
+      };
     }
     return data;
   };
@@ -154,10 +174,14 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
     setManualLinked(true);
     setManualDuration('');
     setManualDistance('');
-    setForm(prev => ({
-      ...prev, type: 'transport_other', title: `${draft.from.name} → ${draft.to.name}`,
-      start_day_id: draft.dayId, end_day_id: draft.dayId,
-      departure_time: draft.time, arrival_time: '',
+    setForm((prev) => ({
+      ...prev,
+      type: 'transport_other',
+      title: `${draft.from.name} → ${draft.to.name}`,
+      start_day_id: draft.dayId,
+      end_day_id: draft.dayId,
+      departure_time: draft.time,
+      arrival_time: '',
       notes: [prev.notes, draft.reference].filter(Boolean).join('\n'),
     }));
     setFromPick({ location: draft.from });
@@ -199,6 +223,14 @@ export function useTransportForm<F extends TransportFields>(emptyForm: F) {
     writesFlightLegs,
     writesTrainLegs,
     recordExternalRoute,
-    manualTransit, manualLinked, setManualLinked, manualDuration, setManualDuration, manualDistance, setManualDistance, manualValid, manualRouteUrl,
+    manualTransit,
+    manualLinked,
+    setManualLinked,
+    manualDuration,
+    setManualDuration,
+    manualDistance,
+    setManualDistance,
+    manualValid,
+    manualRouteUrl,
   };
 }

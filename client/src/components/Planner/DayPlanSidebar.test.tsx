@@ -1,3 +1,4 @@
+import { makeDefaultProps } from '../../../tests/helpers/dayPlanSidebarProps'
 // FE-PLANNER-DAYPLAN-001 to FE-PLANNER-DAYPLAN-232
 import { render, screen, waitFor, fireEvent, within, act } from '../../../tests/helpers/render'
 import userEvent from '@testing-library/user-event'
@@ -116,41 +117,6 @@ vi.mock('../../store/permissionsStore', async (importOriginal) => {
 
 // ── Default props ───────────────────────────────────────────────────────────
 
-const trip = buildTrip({ id: 1, currency: 'EUR' })
-
-function makeDefaultProps(overrides = {}) {
-  return {
-    tripId: 1,
-    trip,
-    days: [],
-    places: [],
-    categories: [],
-    assignments: {},
-    selectedDayId: null,
-    selectedPlaceId: null,
-    selectedAssignmentId: null,
-    onSelectDay: vi.fn(),
-    onPlaceClick: vi.fn(),
-    onDayDetail: vi.fn(),
-    accommodations: [],
-    onReorder: vi.fn(),
-    onUpdateDayTitle: vi.fn(),
-    onRouteCalculated: vi.fn(),
-    onAssignToDay: vi.fn(),
-    onRemoveAssignment: vi.fn(),
-    onEditPlace: vi.fn(),
-    onDeletePlace: vi.fn(),
-    reservations: [],
-    onAddReservation: vi.fn(),
-    onNavigateToFiles: vi.fn(),
-    ...overrides,
-  }
-}
-
-// ── Setup ───────────────────────────────────────────────────────────────────
-
-// ── Shared helpers for the newer tests ──────────────────────────────────────
-
 /** Replace store actions the sidebar captures once, before its first render. */
 function stubTripActions(actions: Record<string, unknown>) {
   useTripStore.setState(actions as unknown as Partial<TripStoreState>)
@@ -166,7 +132,7 @@ function dayHeader(title: string) {
 }
 
 function dragRow(el: HTMLElement | null) {
-  return el!.closest('[draggable="true"]') as HTMLElement
+  return el?.closest('[draggable="true"]') as HTMLElement
 }
 
 /** Transport and note rows share the same card margin; legs are not draggable. */
@@ -182,7 +148,7 @@ function dayChevron(dayTitle = 'Day 1') {
 }
 
 function cardRow(el: HTMLElement | null) {
-  return el!.closest('[data-dp="transport-row"], [data-dp="note-row"]') as HTMLElement
+  return el?.closest('[data-dp="transport-row"], [data-dp="note-row"]') as HTMLElement
 }
 
 function lockToggle(row: HTMLElement) {
@@ -2632,7 +2598,7 @@ describe('DayPlanSidebar', () => {
     expect(positions.map(p => p.id)).toEqual([302, 301])
     // The store is updated up front so the merged list sees the new slots.
     const stored = useTripStore.getState().reservations.find(r => r.id === 301)
-    expect(stored!.day_plan_position).toBe(positions[1].day_plan_position)
+    expect(stored?.day_plan_position).toBe(positions[1].day_plan_position)
   })
 
   // The crossing from the report behind #2461: Amsterdam and Newcastle on the day, the
@@ -2666,7 +2632,7 @@ describe('DayPlanSidebar', () => {
     await waitFor(() => expect(vi.mocked(reservationsApi.updatePositions)).toHaveBeenCalled())
     // By the clock alone it closed the day at 2.5, and the drive went overland first.
     expect(vi.mocked(reservationsApi.updatePositions).mock.calls[0][1]).toEqual([{ id: 69, day_plan_position: 0.5 }])
-    expect(useTripStore.getState().reservations.find(r => r.id === 69)!.day_plan_position).toBe(0.5)
+    expect(useTripStore.getState().reservations.find(r => r.id === 69)?.day_plan_position).toBe(0.5)
   })
 
   it('FE-PLANNER-DAYPLAN-219: a stop timed before the ferry keeps it behind that stop (#2461)', async () => {
@@ -2730,7 +2696,7 @@ describe('DayPlanSidebar', () => {
     // The optimistic slot is rolled back, so the next mount derives it again
     // instead of showing an order only this tab knows about.
     await waitFor(() => {
-      expect(useTripStore.getState().reservations.find(r => r.id === 302)!.day_plan_position).toBeNull()
+      expect(useTripStore.getState().reservations.find(r => r.id === 302)?.day_plan_position).toBeNull()
     })
   })
 
@@ -3144,7 +3110,7 @@ describe('DayPlanSidebar', () => {
 
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('server said no'))
     const stored = useTripStore.getState().reservations
-    expect(stored.find(r => r.id === 430)!.day_plan_position).toBe(1.5)
+    expect(stored.find(r => r.id === 430)?.day_plan_position).toBe(1.5)
     expect(stored.find(r => r.id === 431)).toBeDefined()
   })
 
@@ -5197,4 +5163,3 @@ describe('the day route-tools row', () => {
     expect(secondary.previousElementSibling?.className).toContain('font-bold')
   })
 })
-

@@ -83,7 +83,7 @@ describe('TourDetailDialog', () => {
     const onOpenPlace = vi.fn();
     render(<TourDetailDialog {...defaultProps} tour={walk} readOnly canEdit={false} canAssign={false} onOpenPlace={onOpenPlace} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Museum', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Museum' }));
     expect(onOpenPlace).toHaveBeenCalledExactlyOnceWith(77);
     expect(defaultProps.onUpdatePlace).not.toHaveBeenCalled();
     expect(defaultProps.onAssignToDay).not.toHaveBeenCalled();

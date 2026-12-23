@@ -706,7 +706,9 @@ export default function TourWaypointList({
   const addRows = canEdit && (
     <>
       <AddPointRow disabled={isSaving} placesOpen={placesOpen} onTogglePlaces={() => setPlacesOpen((open) => !open)} />
-      {placesOpen && !isSaving && <TripPlacePicker picker={tripPlaces} onClose={() => setPlacesOpen(false)} onOpenPlace={onOpenPlace} />}
+      {placesOpen && !isSaving && (
+        <TripPlacePicker picker={tripPlaces} onClose={() => setPlacesOpen(false)} onOpenPlace={onOpenPlace} />
+      )}
     </>
   );
   const [draggedWaypointId, setDraggedWaypointId] = useState<string | null>(null);

@@ -1,6 +1,12 @@
 {
   "pairs": [
     {
+      "feature": "Route leg display modes",
+      "hooks": ["src/components/Planner/routeModes.ts"],
+      "desktop": ["src/components/Planner/DayPlanSidebar.tsx"],
+      "mobile": ["src/mobile/screens/trip/sheets/MRouteLegSheet.tsx"]
+    },
+    {
       "feature": "Accommodation (stay) create/edit",
       "hooks": ["src/components/Planner/stayFormModel.ts"],
       "desktop": ["src/components/Planner/DayDetailPanel.tsx", "src/components/Planner/useDayDetail.ts"],

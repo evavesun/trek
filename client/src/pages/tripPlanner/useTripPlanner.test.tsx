@@ -1,9 +1,10 @@
+import { wrapper, renderPlanner, setSettings, seedPlannerTrip } from '../../../tests/helpers/tripPlannerFixture'
+function seedTrip(extra: Partial<TripStoreState> = {}) {
+  return seedPlannerTrip(actions, extra)
+}
 // FE-TP-HOOK-001 to FE-TP-HOOK-177
-import React from 'react'
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { TranslationProvider } from '../../i18n/TranslationContext'
 import { useTranslation } from '../../i18n'
-import { useTripPlanner } from './useTripPlanner'
 import { useTripStore, type TripStoreState } from '../../store/tripStore'
 import { useAuthStore } from '../../store/authStore'
 import { useSettingsStore } from '../../store/settingsStore'
@@ -21,7 +22,7 @@ import { accommodationRepo } from '../../repo/accommodationRepo'
 import { offlineDb, saveImportFiles, getImportFiles } from '../../db/offlineDb'
 import { getCached, fetchPhoto } from '../../services/photoService'
 import type { TourListItem } from '@trek/shared'
-import type { Accommodation, Place, Reservation, Settings } from '../../types'
+import type { Accommodation, Place, Reservation } from '../../types'
 import { PHONE_QUERY } from '../../mobile/useIsPhone'
 import { makeActions, type PlannerActions } from '../../../tests/helpers/plannerActions'
 
@@ -93,38 +94,6 @@ vi.mock('../../services/photoService', () => ({
 let actions: PlannerActions
 
 const toasts: Array<{ message: string; type: string }> = []
-
-function wrapper({ children }: { children: React.ReactNode }) {
-  return <TranslationProvider>{children}</TranslationProvider>
-}
-
-/** Mount the hook and let the bootstrap effects (addons, config, roster, …) settle. */
-async function renderPlanner() {
-  const rendered = renderHook(() => useTripPlanner(), { wrapper })
-  await act(async () => { await Promise.resolve() })
-  return rendered
-}
-
-/** Patch settings without dropping the defaults the providers read (language, …). */
-function setSettings(patch: Partial<Settings>) {
-  useSettingsStore.setState({ settings: { ...useSettingsStore.getState().settings, ...patch } })
-}
-
-/** Seed the trip store with a trip + the mocked actions the hook snapshots on mount. */
-function seedTrip(extra: Partial<TripStoreState> = {}) {
-  const trip = buildTrip({ id: 42, title: 'Kyoto' })
-  useTripStore.setState({
-    trip,
-    isLoading: false,
-    days: [],
-    places: [],
-    assignments: {},
-    reservations: [],
-    ...(actions as unknown as Partial<TripStoreState>),
-    ...extra,
-  } as Partial<TripStoreState>)
-  return trip
-}
 
 beforeEach(() => {
   vi.clearAllMocks()

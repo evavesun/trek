@@ -116,7 +116,15 @@ function CandidateGroup({
  * is not offered twice. In the editor the name previews the place, including
  * places already used; a separate add button appends a stop and keeps the list open.
  */
-export function TripPlacePicker({ picker, onClose, onOpenPlace }: { picker: TripPlaceWaypoints; onClose: () => void; onOpenPlace?: (placeId: number | null) => void }) {
+export function TripPlacePicker({
+  picker,
+  onClose,
+  onOpenPlace,
+}: {
+  picker: TripPlaceWaypoints;
+  onClose: () => void;
+  onOpenPlace?: (placeId: number | null) => void;
+}) {
   const { t } = useTranslation();
   const unit = useSettingsStore((state) => state.settings.distance_unit) ?? 'metric';
   const [query, setQuery] = useState('');
@@ -177,7 +185,13 @@ export function TripPlacePicker({ picker, onClose, onOpenPlace }: { picker: Trip
           </p>
         ) : (
           <>
-            <CandidateGroup title={t('tours.placePicker.near')} candidates={near} picker={picker} unit={unit} onOpenPlace={onOpenPlace} />
+            <CandidateGroup
+              title={t('tours.placePicker.near')}
+              candidates={near}
+              picker={picker}
+              unit={unit}
+              onOpenPlace={onOpenPlace}
+            />
             <CandidateGroup
               title={near.length > 0 ? t('tours.placePicker.further') : t('tours.placePicker.all')}
               candidates={further}

@@ -75,7 +75,8 @@
   align-items: flex-start;
   gap: 2px;
 }
-.dp-day-header:is([data-expanded='true'], [data-selected='true'], :hover, :focus-within) :is(.dp-day-heading-primary, .dp-day-heading-secondary) {
+.dp-day-header:is([data-expanded='true'], [data-selected='true'], :hover, :focus-within)
+  :is(.dp-day-heading-primary, .dp-day-heading-secondary) {
   max-width: 100%;
   overflow: visible;
   white-space: normal;

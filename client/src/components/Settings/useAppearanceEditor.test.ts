@@ -50,11 +50,15 @@ describe('useAppearanceEditor', () => {
     act(() => result.current.faintText.update(colors));
     act(() => result.current.update({ schemeId: 'teal' }));
     expect(applyAppearance).toHaveBeenLastCalledWith(expect.objectContaining({ faintTextColors: colors }));
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', colors);
     updateSetting.mockClear();
     act(() => result.current.faintText.update(null));
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(updateSetting).toHaveBeenCalledTimes(1);
     expect(updateSetting).toHaveBeenCalledWith('faint_text_colors', null);
     expect(result.current.cfg.schemeId).toBe('teal');
@@ -69,7 +73,9 @@ describe('useAppearanceEditor', () => {
     const editor = renderHook(() => useAppearanceEditor());
     updateSetting.mockRejectedValueOnce(new Error('Color save failed'));
     act(() => editor.result.current.faintText.update(null));
-    await act(async () => { await vi.advanceTimersByTimeAsync(350); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(350);
+    });
     expect(toast.error).toHaveBeenCalledWith('Color save failed');
   });
   it('FE-COMP-APPEARANCE-EDITOR-002: seeds from the stored appearance and derives the accent hint', () => {
@@ -92,7 +98,9 @@ describe('useAppearanceEditor', () => {
     expect(applyAppearance).toHaveBeenCalledTimes(2);
     expect(updateSetting).not.toHaveBeenCalled();
 
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(updateSetting).toHaveBeenCalledTimes(1);
     expect(updateSetting).toHaveBeenCalledWith(
       'appearance',

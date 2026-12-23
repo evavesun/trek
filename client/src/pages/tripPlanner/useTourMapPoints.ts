@@ -49,7 +49,15 @@ interface Options {
  * after a point went in. A click places a point only while the tool is on,
  * only when it was a click and not a drag, and never when it closed a card.
  */
-export function useTourMapPoints({ tourPlanner, canPlaceEdit, mode, cardOpen, guard, previewPoints, onOpenPlace }: Options) {
+export function useTourMapPoints({
+  tourPlanner,
+  canPlaceEdit,
+  mode,
+  cardOpen,
+  guard,
+  previewPoints,
+  onOpenPlace,
+}: Options) {
   const { t } = useTranslation();
   const editing = tourPlanner.mode.type === 'new-draft' || tourPlanner.mode.type === 'edit-saved';
   // The same lookup as the waypoint list, so a pin is named on hover as its row is.
@@ -74,11 +82,14 @@ export function useTourMapPoints({ tourPlanner, canPlaceEdit, mode, cardOpen, gu
   const { waypoints, isPaddle } = tourPlanner;
   const linkedPlaceOf = useLinkedPlaceOf();
   const { setSelectedWaypointId } = tourPlanner;
-  const onSelect = useCallback((id: string | null) => {
-    setSelectedWaypointId(id);
-    const point = editing ? waypoints.find(point => point.id === id) : null;
-    onOpenPlace?.(point ? linkedPlaceOf(point)?.id ?? null : null);
-  }, [editing, waypoints, setSelectedWaypointId, linkedPlaceOf, onOpenPlace]);
+  const onSelect = useCallback(
+    (id: string | null) => {
+      setSelectedWaypointId(id);
+      const point = editing ? waypoints.find((point) => point.id === id) : null;
+      onOpenPlace?.(point ? (linkedPlaceOf(point)?.id ?? null) : null);
+    },
+    [editing, waypoints, setSelectedWaypointId, linkedPlaceOf, onOpenPlace]
+  );
   const points = useMemo(() => {
     if (editing) {
       // The way back of a loop lies on the start; one pin stands for both, and moving it moves both.
