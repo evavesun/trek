@@ -29,8 +29,8 @@ permissions:
 #   Server: Tests n/7        one slice of the server suite, with coverage
 #   Server: Coverage         merges the slices, checks the per-domain
 #                            thresholds, uploads lcov
-#   Server: S3 Contract (MinIO)
-#                            the storage driver against MinIO
+#   Server: S3 Contract (SeaweedFS)
+#                            the storage driver against a local S3 endpoint
 #   Server: Postgres Probe   the repository SQL against Postgres
 #   Client: Types & Checks   typecheck and the strict ratchet; then the page
 #                            pattern and the source ratchets (RTL, size,
@@ -76,11 +76,8 @@ permissions:
 #     failing must stop the scan — a missing lcov file would make every line
 #     of that package report as uncovered, and the dashboard would show a
 #     collapse that did not happen.
-#   - Fork PRs and runs Dependabot triggers don't receive the repo's Actions
-#     secrets, so the two jobs that need them skip themselves: s3-contract
-#     (MINIO_LICENSE_KEY) and scan (SONAR_TOKEN). ci-ok counts a skip as
-#     passed. Everything else runs on those PRs so outside contributors and
-#     dependency bumps still get the full test signal.
+#   - Only the upstream SonarCloud project uses a repository secret.
+#     The S3 contract suite runs on all code changes with temporary local credentials.
 #   - changes runs first and decides which of the jobs below a change needs
 #     (scripts/ci/changed-areas.mjs holds the rules). A docs-only push or PR
 #     runs nothing else. The filter lives in a job, not in `on.paths`, because
@@ -655,19 +652,11 @@ jobs:
           retention-days: 7
 
   s3-contract:
-    name: 'Server: S3 Contract (MinIO)'
+    name: 'Server: S3 Contract (SeaweedFS)'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: changes
-    # Fork PRs don't get repo secrets, so MINIO_LICENSE_KEY would be empty and
-    # the AIStor container would fail to boot. A run Dependabot triggers gets
-    # only Dependabot secrets, so its PRs (same repo, not a fork) hit the same
-    # wall. Pushes and manual dispatches by anyone else do have secrets, so
-    # only those two are filtered out.
-    if: >-
-      needs.changes.outputs.code == 'true' &&
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.changes.outputs.code == 'true'
 
     steps:
       - uses: actions/checkout@v6
@@ -693,31 +682,18 @@ jobs:
       - name: Build shared
         run: npm run build --workspace=shared
 
-      - name: Write MinIO license
-        run: printf '%s' "${{ secrets.MINIO_LICENSE_KEY }}" > minio-licence.key
-
-      - name: Start MinIO
-        # `services:` can't pass the `server /data --license ...` command to
-        # the AIStor image, so it starts via docker run. 127.0.0.1 endpoint is
-        # load-bearing: aws-lite picks path-style only for IP/localhost hosts,
-        # which is all stock MinIO/AIStor speaks.
+      - name: Start disposable S3 service
+        # SeaweedFS 4.59, loopback only. The driver suite creates its own bucket.
         run: |
-          docker run -d --name minio -p 127.0.0.1:9000:9000 \
-            -v "$PWD/minio-licence.key:/minio.license:ro" \
-            -e MINIO_ROOT_USER=trekci -e MINIO_ROOT_PASSWORD=trekci-secret \
-            quay.io/minio/aistor/minio:RELEASE.2026-08-07T18-34-35Z server /data --license /minio.license
-
-      - name: Wait for MinIO
-        # curl was removed from the AIStor image — poll from the runner instead.
-        # 60 x 2s gives a wider margin on cold runners than the 30 x 1s the
-        # pre-6fbff835 job used.
-        run: |
+          docker run -d --name trek-s3 -p 127.0.0.1:9000:8333 \
+            -e AWS_ACCESS_KEY_ID=trekci -e AWS_SECRET_ACCESS_KEY=trekci-secret \
+            chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef mini
           for _ in $(seq 1 60); do
-            curl -sf http://127.0.0.1:9000/minio/health/live && exit 0
+            curl -fsS --max-time 3 --aws-sigv4 'aws:amz:us-east-1:s3' \
+              --user trekci:trekci-secret http://127.0.0.1:9000/ >/dev/null && exit 0
             sleep 2
           done
-          echo "MinIO never became healthy" >&2
-          docker logs minio >&2
+          docker logs trek-s3 >&2
           exit 1
 
       - name: Run the S3 driver contract suite
@@ -1048,9 +1024,9 @@ jobs:
     name: 'Repo: Sonar Scan'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # Fork PRs and Dependabot runs don't receive SONAR_TOKEN, so skip the scan
-    # rather than fail it.
+    # sonar-project.properties targets the upstream organisation only.
     if: >-
+      github.repository == 'liketrek/TREK' &&
       github.actor != 'dependabot[bot]' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     # Coverage jobs failing must stop the scan: a missing lcov file would make
