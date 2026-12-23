@@ -1,3 +1,4 @@
+import hashlib
 import io
 import tempfile
 import unittest
@@ -74,6 +75,17 @@ class DeliveryTests(unittest.TestCase):
             dep = root / 'deps' / r.LOCK / prefix
             (dep / 'node_modules').mkdir(parents=True)
             (dep / 'package.json').touch()
+
+    def test_runtime_pins_match_workspace(self):
+        delivery = Path(__file__).resolve().parent
+        root = delivery.parents[1]
+        script = (delivery / 'prepare-runtime.sh').read_text().splitlines()
+        self.assertEqual(r.LOCK, hashlib.sha256((root / 'package-lock.json').read_bytes()).hexdigest())
+        self.assertIn(f'lock={r.LOCK}', script)
+        self.assertIn('$lock  package-lock.json', script)
+        for name in ('package.json', 'server/package.json', 'shared/package.json'):
+            digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
+            self.assertIn(f'{digest}  {name}', script)
 
     def test_runtime_is_pinned_and_read_only(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
