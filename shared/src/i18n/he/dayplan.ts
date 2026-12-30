@@ -19,6 +19,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'הוספת הערה',
   'dayplan.noteEdit': 'עריכת הערה',
   'dayplan.noteDelete': 'מחיקת הערה',
+  'dayplan.stationExit': 'יציאה',
   'dayplan.noteTitle': 'הערה',
   'dayplan.noteSubtitle': 'הערה יומית',
   'dayplan.noteIcon': 'סמל',

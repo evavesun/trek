@@ -1631,6 +1631,23 @@ describe('DayDetailPanel remaining branches', () => {
     expect(onAccommodationChange).toHaveBeenCalled();
   });
 
+  it('finds stays by name or address and clears the lodging filter', async () => {
+    const user = userEvent.setup()
+    render(<DayDetailPanel {...defaultProps} openStayPicker places={[
+      buildPlace({id:1,name:'Sushi',address:'Osaka'}),
+      buildPlace({id:2,name:'示範港酒店',address:'Osaka 123'}),
+    ]} />)
+    const field = await screen.findByLabelText('搜尋住宿名稱或地址')
+    await user.click(screen.getByText('只看住宿'))
+    expect(screen.queryByText('Sushi')).toBeNull()
+    await user.type(field,'示範 osaka')
+    expect(screen.getByText('示範港酒店')).toBeInTheDocument()
+    await user.type(field,'xx')
+    expect(screen.queryByText('示範港酒店')).toBeNull()
+    await user.click(screen.getByText('清除篩選'))
+    expect(screen.getByText('Sushi')).toBeInTheDocument()
+  })
+
   it('FE-W5DDP-007: the hotel picker filters the place list by category', async () => {
     const user = userEvent.setup();
     const museums = { id: 3, name: 'Museums', color: '#ff0000' };
@@ -2088,6 +2105,16 @@ describe('DayDetailPanel accommodation writes', () => {
     await waitFor(() => expect(addToast).toHaveBeenCalledWith('Locked by a booking', 'error', undefined));
     expect(screen.getByText('Sticky Hotel')).toBeInTheDocument();
   });
+
+  it('opens a header stay with the saved booking site and links', async () => {
+    const stay = { id: 9, trip_id: 1, start_day_id: 1, end_day_id: 1, place_id: 5, place_name: 'Hotel A',
+      notes: '訂房網站：Agoda\n住宿參考：官網 ｜ https://example.org/hotel' }
+    server.use(http.get('/api/trips/1/accommodations', () => HttpResponse.json({ accommodations: [stay] })))
+    render(<DayDetailPanel {...defaultProps} places={[buildPlace({id:5,name:'Hotel A'})]} openStayPicker requestedStay={stay} />)
+    expect(await screen.findByRole('link', {name:/官網/})).toHaveAttribute('href','https://example.org/hotel')
+    expect(screen.getByText('Agoda')).toHaveAttribute('aria-pressed','true')
+    expect(screen.getByText('＋ 新增參考連結')).toBeInTheDocument()
+  })
 
   it('FE-PLANNER-DAYDETAIL-093: a stay requested from the day\'s "+" opens the editor once', async () => {
     const onStayPickerOpened = vi.fn();

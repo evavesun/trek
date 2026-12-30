@@ -21,6 +21,7 @@ vi.mock('../../api/client', async (importOriginal) => {
   return {
     ...actual,
     mapsApi: {
+      reverse: vi.fn().mockResolvedValue({}),
       details: vi.fn().mockResolvedValue({ place: null }),
       placePhotoCredit: vi.fn().mockResolvedValue({ credit: null }),
       placeEnrichment: vi.fn().mockResolvedValue({ photos: [], facts: [], description: null }),
@@ -130,6 +131,12 @@ describe('PlaceInspector', () => {
   it('FE-PLANNER-INSPECTOR-004: shows place address', () => {
     render(<PlaceInspector {...defaultProps} />);
     expect(screen.getByText(/Champ de Mars, Paris/)).toBeTruthy();
+  });
+
+  it('resolves a missing address from coordinates', async () => {
+    vi.mocked(mapsApi.reverse).mockResolvedValueOnce({ address: 'Paris 75007' } as never);
+    render(<PlaceInspector {...defaultProps} place={{ ...place, address: '', lat: 48.85, lng: 2.29 }} />);
+    expect(await screen.findByText('Paris 75007')).toBeTruthy();
   });
 
   it('FE-PLANNER-INSPECTOR-005: shows category badge with category name', () => {
@@ -1751,12 +1758,12 @@ describe('PlaceInspector', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Jane Doe, CC BY-SA 4.0');
   });
 
-  it('FE-PLANNER-INSPECTOR-106: the head band states its facts as pills and takes the category tint', async () => {
+  it('FE-PLANNER-INSPECTOR-106: the head band states its facts as pills and uses the shared selection highlight', async () => {
     const coloured = { ...cat, color: '#10b981' };
     const p: Place = { ...place, id: 714, category_id: cat.id, source: 'dawarich', phone: '+33 1 00', price: 12, currency: 'EUR' };
     render(<PlaceInspector {...defaultProps} place={p} categories={[coloured]} />);
     const header = document.querySelector('header') as HTMLElement;
-    expect(header.style.background).toContain('color-mix');
+    expect(header.classList.contains('selection-heading')).toBe(true);
     // Category as a pill with its colour dot.
     const categoryPill = within(header).getByText('Landmark');
     expect((categoryPill.querySelector('span') as HTMLElement).style.background).toBe('rgb(16, 185, 129)');

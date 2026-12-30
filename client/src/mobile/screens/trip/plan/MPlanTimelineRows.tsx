@@ -1,8 +1,8 @@
-import { BedDouble, ChevronDown, ChevronUp, Clock, Footprints, Pencil, Route, StickyNote, Ticket, X, Zap } from 'lucide-react'
+import { StopGuide, StopTime, TravelMode, StopMeta } from '../../../../components/Planner/StopGuide'
+import { BedDouble, ChevronDown, ChevronUp, Clock, Footprints, Pencil, Route, Ticket, X, Zap } from 'lucide-react'
 import { routeModeIcon } from '../../../../components/Planner/routeModes'
 import type { ReactNode, MouseEvent, CSSProperties } from 'react'
 import PlaceAvatar from '../../../../components/shared/PlaceAvatar'
-import { getCategoryIcon } from '../../../../components/shared/categoryIcons'
 import MarkdownText from '../../../../components/shared/MarkdownText'
 import { BlurredCode } from '../../../../components/shared/BookingCode'
 import { useBlurBookingCodes } from '../../../../hooks/useBlurBookingCodes'
@@ -142,7 +142,6 @@ export function PlaceRow({ assignment, fullPlace, tour, linkedReservations, chro
 }) {
   const { t } = chrome
   const place = assignment.place
-  const CatIcon = getCategoryIcon(place?.category?.icon)
   const time = fmtTime(place?.place_time, chrome)
   const blurCodes = useBlurBookingCodes()
   // One line per booking on the stop (#2201). A single one keeps the bare
@@ -163,7 +162,7 @@ export function PlaceRow({ assignment, fullPlace, tour, linkedReservations, chro
   })
   const sub = bookingLines.length > 0
     ? bookingLines[0].text
-    : place?.address || place?.description || ''
+    : ''
 
   return (
     // Stays a div: in editing mode the row carries its own action circles and
@@ -176,10 +175,10 @@ export function PlaceRow({ assignment, fullPlace, tour, linkedReservations, chro
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen() } }}
-      className={`flex cursor-pointer items-center gap-2.5 py-1.5 ${dragClass(drag)}`}
+      className={`stop-mobile flex cursor-pointer items-center ${dragClass(drag)}`}
     >
       {!chrome.editing && (
-        <AvatarRing className="shadow-[0_3px_8px_-3px_rgba(0,0,0,.4)]">
+        <span className="stop-mobile-photo">
           {tour ? <TourDayRowIcon type={tour.tour_type} /> : <PlaceAvatar
             place={fullPlace ?? {
               id: place?.id ?? assignment.place_id,
@@ -190,15 +189,18 @@ export function PlaceRow({ assignment, fullPlace, tour, linkedReservations, chro
               lat: place?.lat ?? null,
               lng: place?.lng ?? null,
             }}
-            size={27}
+            size={50}
             category={place?.category ? { color: place.category.color ?? undefined, icon: place.category.icon ?? undefined } : null}
           />}
-        </AvatarRing>
+        </span>
       )}
       <div className="min-w-0 flex-1">
+        <StopMeta category={tour ? null : place?.category}>
+          {time && <StopTime>{tour ? <TourDayTimeText entry={tourDayEntryOf(assignment)} tour={tour} mobile /> : time}</StopTime>}
+        </StopMeta>
         <div className="flex items-center gap-1.5">
-          {tour ? (chrome.editing && <TourDayRowIcon type={tour.tour_type} size={20} />) : <CatIcon size={12} strokeWidth={2.2} className="flex-none text-m-muted" />}
-          <span className="min-w-0 truncate text-[0.875rem] font-semibold">{place?.name}</span>
+          {tour && chrome.editing && <TourDayRowIcon type={tour.tour_type} size={20} />}
+          <span className="stop-name min-w-0 text-[1.0625rem] leading-snug [overflow-wrap:anywhere] font-bold">{place?.name}</span>
           {bookingLines.length > 0 && (
             <span className="flex flex-none items-center gap-1 rounded-full bg-[color:var(--m-ic)] px-[7px] py-[2px] text-[0.5625rem] font-bold tracking-[.04em]">
               <Ticket size={10} strokeWidth={2.2} />
@@ -207,10 +209,11 @@ export function PlaceRow({ assignment, fullPlace, tour, linkedReservations, chro
           )}
         </div>
         {tour && <div className="mt-[2px]"><TourDayRowFacts tour={tour} assignmentId={assignment.id} mobile /></div>}
-        {(time || sub) && (
+        <StopGuide notes={assignment.notes} mode={assignment.incoming_leg_transport_mode} />
+        {sub && (
           <div className="mt-[2px] flex min-w-0 items-center gap-1.5">
-            {time && <span className={TIME_CHIP}>{tour ? <TourDayTimeText entry={tourDayEntryOf(assignment)} tour={tour} mobile /> : time}</span>}
-            {sub && <MarkdownText clamp className="min-w-0 font-geist text-[0.71875rem] text-m-muted">{sub}</MarkdownText>}
+
+            {sub && <MarkdownText clamp className="min-w-0 font-geist text-[0.8125rem] text-m-muted">{sub}</MarkdownText>}
             {bookingLines[0]?.code && <BlurredCode interactive={false} className={ROW_CODE}>{bookingLines[0].code}</BlurredCode>}
           </div>
         )}
@@ -220,15 +223,7 @@ export function PlaceRow({ assignment, fullPlace, tour, linkedReservations, chro
             {line.code && <BlurredCode interactive={false} className={ROW_CODE}>{line.code}</BlurredCode>}
           </div>
         ))}
-        {assignment.notes && (
-          // Day-specific note on this stop (#2163) — mirror of the desktop
-          // timeline's caption line, so the phone shows the note exists
-          // without opening the place sheet.
-          <div className="mt-[2px] flex min-w-0 items-center gap-1">
-            <StickyNote size={10} strokeWidth={2.2} className="flex-none text-m-faint" />
-            <MarkdownText clamp className="min-w-0 font-geist text-[0.65625rem] text-m-faint">{assignment.notes}</MarkdownText>
-          </div>
-        )}
+
         <TourOverrunLine overrun={overrun} />
       </div>
       {chrome.editing && (
@@ -284,8 +279,7 @@ export function TransportRow({ res, dayId, chrome, reorder, drag, onOpen }: {
       <div className="flex min-w-0 flex-1 items-center gap-4 rounded-[13px] border border-[color:var(--m-rowbr)] bg-[color:var(--m-ic)] px-[11px] py-[7px]">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-baseline gap-[7px]">
-            <span className="min-w-0 truncate text-[0.875rem] font-semibold">{res.title}</span>
-            {time && <span className={TIME_CHIP}>{time}</span>}
+            <div>{time && <StopTime>{time}</StopTime>}<span className="text-base font-semibold [overflow-wrap:anywhere]">{res.title}</span></div>
           </div>
           {sub && <div className="mt-px truncate font-geist text-[0.71875rem] text-m-muted">{sub}</div>}
         </div>
@@ -471,16 +465,16 @@ function TravelLine({ seg }: { seg: RouteSegment }) {
   return (
     <>
       <span className="h-px flex-1 bg-[color:var(--m-rowbr)]" />
-      <span className="inline-flex items-center gap-[3px] whitespace-nowrap font-geist text-[0.59375rem] font-semibold text-m-faint">
-        <Icon size={10} strokeWidth={2} />
-        {durationText}
+      <span className="inline-flex items-center gap-[3px] flex-wrap font-geist text-[0.8125rem] font-semibold text-m-muted">
+        <Icon size={15} strokeWidth={2} /><TravelMode mode={mode} />
+        <span>{durationText}</span>
       </span>
-      {seg.distanceText && <span className="whitespace-nowrap font-geist text-[0.59375rem] font-semibold text-m-faint">
+      {seg.distanceText && <span className="flex-wrap font-geist text-[0.8125rem] font-semibold text-m-muted">
         · {seg.distanceText}
       </span>}
       {/* Extra text a plugin route attached to this leg (e.g. "25 min charge"). */}
       {seg.noteText && (
-        <span className="inline-flex items-center gap-[3px] whitespace-nowrap font-geist text-[0.59375rem] font-semibold text-m-faint">
+        <span className="inline-flex items-center gap-[3px] flex-wrap font-geist text-[0.8125rem] font-semibold text-m-muted">
           <Zap size={10} strokeWidth={2} />
           {seg.noteText}
         </span>
@@ -493,7 +487,7 @@ function TravelLine({ seg }: { seg: RouteSegment }) {
 export function ConnRow({ seg, onTap }: { seg: RouteSegment; onTap?: (e: MouseEvent) => void }) {
   // The owning view chooses between inspection and the plan's mode menu.
   const inner = <TravelLine seg={seg} />
-  const cls = 'mt-[5px] flex w-full items-center gap-2 py-px text-[color:var(--m-conn)]'
+  const cls = 'trip-leg mt-[5px] flex flex-wrap justify-center w-full items-center gap-2 py-px text-[color:var(--m-conn)]'
   return onTap
     ? <button type="button" onClick={onTap} className={`${cls} min-h-11 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>{inner}</button>
     : <div className={cls}>{inner}</div>
@@ -537,7 +531,7 @@ export function HotelConnRow({ seg, name, placement, onTap }: {
     <ConnRow seg={seg} onTap={onTap} />
   )
   const hotel = (
-    <div className="flex items-center justify-center gap-[5px] whitespace-nowrap font-geist text-[0.59375rem] font-semibold text-m-muted">
+    <div className="flex items-center justify-center gap-[5px] whitespace-nowrap font-geist trip-label font-semibold text-m-muted">
       <BedDouble size={11} strokeWidth={2} className="flex-none" />
       <span className="min-w-0 truncate">{name}</span>
     </div>

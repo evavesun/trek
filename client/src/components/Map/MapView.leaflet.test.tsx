@@ -144,6 +144,18 @@ async function renderMap() {
 }
 
 describe('MapView on a real Leaflet map', () => {
+  it('centers a tour stop between unequal side panels', async () => {
+    const point: [number, number] = [34.689, 135.8398]
+    render(<MapView places={[]} center={point} zoom={15} tileUrl={RASTER}
+      focusPoints={[point]} focusKey="stop:1" centerFocus fitPadding={{ left: 240, right: 80, top: 40, bottom: 40 }} />)
+    const map = maps[maps.length - 1]
+    await waitFor(() => {
+      const pixel = map.latLngToContainerPoint(point)
+      expect(Math.abs(pixel.x - map.getSize().x / 2 - 80)).toBeLessThan(2)
+      expect(Math.abs(pixel.y - map.getSize().y / 2)).toBeLessThan(2)
+    })
+  })
+
   it('RC-08: previews waypoint drags locally and commits only at pointer up without panning', async () => {
     const waypoint = { id: 'via-1', lat: 34.689, lng: 135.8398, role: 'via' as const }
     const waypoints = [waypoint]

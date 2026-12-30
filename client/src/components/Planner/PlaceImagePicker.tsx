@@ -79,7 +79,7 @@ export default function PlaceImagePicker({
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5" style={{ maxWidth: 300 }}>
         {own?.canUpload && (
           <UploadTile
             own={own}

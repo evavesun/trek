@@ -244,6 +244,32 @@ describe('MTripShell', () => {
     expect(screen.queryByTestId('tab-panel')).not.toBeInTheDocument()
   })
 
+  it('keeps the date rail and timeline below scaled controls', () => {
+    const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function(this: HTMLElement) {
+      const height = this.classList.contains('z-[42]') ? 64 : 48
+      return new DOMRect(0, 0, 380, height)
+    })
+    try {
+      renderShell({ language: 'zh-TW' })
+      const root = screen.getByTestId('plan-timeline').closest('.fixed') as HTMLElement
+      expect(root.style.getPropertyValue('--plan-after-nav')).toBe('72px')
+      expect(root.style.getPropertyValue('--plan-after-dates')).toBe('128px')
+    } finally { bounds.mockRestore() }
+  })
+
+  it('distinguishes viewing, arranging and finding places in Traditional Chinese', () => {
+    renderShell({ language: 'zh-TW', can: () => true })
+    expect(screen.getByRole('button', { name: '每日行程' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: '編輯' }))
+    expect(shellApi.mode).toBe('edit')
+    fireEvent.click(screen.getByRole('button', { name: '完成' }))
+    expect(shellApi.mode).toBe('go')
+    fireEvent.click(screen.getByRole('button', { name: '地圖' }))
+    expect(shellApi.view).toBe('map')
+    fireEvent.click(screen.getByRole('button', { name: '地點收藏' }))
+    expect(screen.getByTestId('places-browser')).toBeInTheDocument()
+  })
+
   it('FE-MOB-SHELL-010: the browse segment swaps the timeline for the places browser', () => {
     renderShell()
     fireEvent.click(screen.getByRole('button', { name: 'trip.mobilePlaces' }))

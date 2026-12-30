@@ -1,8 +1,9 @@
+import { Droplets } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { fetchWeather } from '../../services/weatherQueue'
 import { useSettingsStore } from '../../store/settingsStore'
 import { Tooltip } from '../shared/Tooltip'
-import { weatherIconFor } from './weatherIcons'
+import { forecastRain, weatherIconFor } from './weatherIcons'
 
 interface WeatherIconProps {
   main: string
@@ -36,6 +37,8 @@ interface WeatherWidgetProps {
   lng: number | null
   date: string
   compact?: boolean
+  historyLabel?: string
+  rainLabel?: string
   /** Vertical icon-over-temp layout that inherits its color (for the day badge). */
   stacked?: boolean
   /** Leaves the icon out of the stacked layout, so the badge stays short; the tooltip still names the weather. */
@@ -44,7 +47,7 @@ interface WeatherWidgetProps {
   locationName?: string | null
 }
 
-export default function WeatherWidget({ lat, lng, date, compact = false, stacked = false, hideIcon = false, locationName = null }: WeatherWidgetProps) {
+export default function WeatherWidget({ lat, lng, date, historyLabel, rainLabel, compact = false, stacked = false, hideIcon = false, locationName = null }: WeatherWidgetProps) {
   const [weather, setWeather] = useState(null)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -62,10 +65,10 @@ export default function WeatherWidget({ lat, lng, date, compact = false, stacked
     const rLng = Math.round(lng * 100) / 100
     // The language is part of the key: descriptions come back localized, and the
     // server caches per language too — a lang-less key would re-mix them here.
-    const cacheKey = `weather_${rLat}_${rLng}_${date}_${language}`
+    const cacheKey = `${historyLabel ? 'detailed_' : ''}weather_${rLat}_${rLng}_${date}_${language}`
 
     const revalidate = (acceptOnlyForecast) => {
-      fetchWeather(lat, lng, date, language)
+      fetchWeather(lat, lng, date.slice(0, 10), language, !!historyLabel)
         .then(data => {
           if (cancelled || data.error || data.temp === undefined) return
           if (acceptOnlyForecast && data.type !== 'forecast') return
@@ -75,7 +78,9 @@ export default function WeatherWidget({ lat, lng, date, compact = false, stacked
         .catch(() => {})
     }
 
-    const cached = getWeatherCache(cacheKey)
+    // Day cards use the same server-cached detailed reading as the phone.
+    // Do not pin a previous archive result in this browser session.
+    const cached = historyLabel ? undefined : getWeatherCache(cacheKey)
     if (cached !== undefined && cached !== null) {
       // Entries written before the TTL landed are the bare result — treat as stale.
       const entry = cached.data !== undefined && typeof cached.fetchedAt === 'number'
@@ -93,13 +98,13 @@ export default function WeatherWidget({ lat, lng, date, compact = false, stacked
       setFailed(true)
     } else {
       setLoading(true)
-      fetchWeather(lat, lng, date, language)
+      fetchWeather(lat, lng, date.slice(0, 10), language, !!historyLabel)
         .then(data => {
           if (cancelled) return
           if (data.error || data.temp === undefined) {
             setFailed(true)
           } else {
-            setWeatherCache(cacheKey, { data, fetchedAt: Date.now() })
+            if (!historyLabel) setWeatherCache(cacheKey, { data, fetchedAt: Date.now() })
             setWeather(data)
           }
         })
@@ -107,7 +112,7 @@ export default function WeatherWidget({ lat, lng, date, compact = false, stacked
         .finally(() => { if (!cancelled) setLoading(false) })
     }
     return () => { cancelled = true }
-  }, [lat, lng, date, language])
+  }, [lat, lng, date, language, historyLabel])
 
   if (!lat || !lng) return null
 
@@ -148,10 +153,16 @@ export default function WeatherWidget({ lat, lng, date, compact = false, stacked
   }
 
   if (compact) {
+    const weatherTitle = isClimate && historyLabel ? [title, historyLabel].filter(Boolean).join(' - ') : title
+    const probability = forecastRain(weather)
+    const showRain = rainLabel && probability != null
     return (
-      <span title={title} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 'calc(11px * var(--fs-scale-caption, 1))', color: isClimate ? '#a1a1aa' : '#6b7280', ...fontStyle }}>
-        <WeatherIcon main={weather.main} size={12} />
+      <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+      <span title={weatherTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 'calc(11px * var(--fs-scale-caption, 1))', color: isClimate ? '#a1a1aa' : '#6b7280', ...fontStyle }}>
+        <WeatherIcon main={weather.main} size={14} />
         {temp !== null && <span>{temp}{unit}</span>}
+      </span>
+      {showRain && <span className="inline-flex items-center gap-0.5 text-info" title={rainLabel} aria-label={rainLabel + ' ' + probability + '%'}><Droplets size={13} />{probability}%</span>}
       </span>
     )
   }

@@ -1,3 +1,4 @@
+import { useAuthStore } from '../../../../src/store/authStore'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '../../../helpers/render'
 import { buildPlanner, buildShell } from '../../../helpers/mobileTrip'
@@ -129,7 +130,7 @@ function buildTl(over: Record<string, unknown> = {}): MPlanTimelineController {
   } as unknown as MPlanTimelineController
 }
 
-/** The scrollable timeline card — its inline top offset encodes the layout mode. */
+/** The scrollable timeline card — shares available space with the header. */
 const card = (container: HTMLElement) => container.querySelector('.overflow-y-auto') as HTMLElement
 
 function renderTimeline(
@@ -146,6 +147,46 @@ function renderTimeline(
 describe('MPlanTimeline', () => {
   beforeEach(() => {
     mocks.schedule = EMPTY_SCHEDULE
+  })
+
+  it('keeps manual bus notes and links visible once with or without routing', () => {
+    const planner = { assignments: { '2': [MUSEUM, PARK] } }
+    const key = ['trek-legs-v1', useAuthStore.getState().user?.id, buildPlanner(planner).tripId, 2].join(':')
+    localStorage.setItem(key, JSON.stringify([{ id: 11, next: 12, mode: '巴士', minutes: '70', url: '',
+      note: '3號月台', links: [{name: '時刻表', url: 'https://example.org/bus'}] }]))
+    try {
+      for (const rows of [ROWS.filter(row => row.kind === 'place'), ROWS]) {
+        const view = renderTimeline({ rows }, planner)
+        expect(screen.queryByText('3號月台')).toBeNull()
+        fireEvent.click(screen.getByText('查看詳情'))
+        expect(screen.getByText(/時刻表/)).toHaveAttribute('href', 'https://example.org/bus')
+        const body = screen.getByText('3號月台').parentElement!
+        fireEvent.click(screen.getByLabelText('放大文字'))
+        expect(body.style.fontSize).toBe('20px')
+        fireEvent.click(screen.getByLabelText('縮小文字'))
+        expect(body.style.fontSize).toBe('18px')
+        fireEvent.click(screen.getByText('關閉'))
+        expect(screen.queryByText('3號月台')).toBeNull()
+        expect(screen.getByText(/巴士 約 1 小時 10 分鐘/)).toBeInTheDocument()
+        expect(screen.queryByText(/時刻表/)).toBeNull()
+        view.unmount()
+      }
+      const [leg] = JSON.parse(localStorage.getItem(key)!)
+      localStorage.setItem(key, JSON.stringify([{ ...leg, note: '' }]))
+      const view = renderTimeline({ rows: ROWS }, planner)
+      expect(screen.queryByText(/時刻表/)).toBeNull()
+      fireEvent.click(screen.getByText('查看詳情'))
+      expect(screen.getByText(/時刻表/)).toHaveAttribute('href', 'https://example.org/bus')
+      view.unmount()
+    } finally { localStorage.removeItem(key) }
+  })
+
+  it('shows rain probability only for forecasts, including zero', () => {
+    for (const [type, chance] of [['climate', 72], ['forecast', 0], ['forecast', 65]] as const) {
+      const { unmount } = renderTimeline({ weather: { main: 'Clouds', type, precipitation_probability_max: chance }, weatherTemp: 22 })
+      expect(!!screen.queryByText(chance + '%')).toBe(type === 'forecast')
+      unmount()
+    }
   })
 
   describe('go mode — up next card', () => {
@@ -178,12 +219,12 @@ describe('MPlanTimeline', () => {
 
     it('FE-MOB-PLTL-004: collapses the reserved space when the day has no up next', () => {
       const { container, unmount } = renderTimeline()
-      expect(card(container).style.top).toContain('216px')
+      expect(card(container)).toHaveClass('flex-1', 'min-h-0')
       unmount()
 
       const empty = renderTimeline({ upNext: null, rows: [], merged: [] })
       expect(screen.queryByText('mobileTrip.upNext')).not.toBeInTheDocument()
-      expect(card(empty.container).style.top).toContain('102px')
+      expect(card(empty.container)).toHaveClass('flex-1', 'min-h-0')
     })
   })
 
@@ -260,7 +301,7 @@ describe('MPlanTimeline', () => {
       expect(screen.getByRole('button', { name: 'day.overview' })).toBeInTheDocument()
     })
 
-    it('FE-MOB-PLTL-008: draws the hotel bookend legs above and below the rows', () => {
+    it('FE-MOB-PLTL-008: omits the departure hotel and retains the evening hotel', () => {
       renderTimeline({
         hotelLegs: {
           top: { seg: SEG, name: 'Hotel Sacher' },
@@ -268,7 +309,7 @@ describe('MPlanTimeline', () => {
         },
       })
 
-      expect(screen.getByText('Hotel Sacher')).toBeInTheDocument()
+      expect(screen.queryByText('Hotel Sacher')).toBeNull()
       expect(screen.getByText('Ryokan Kyoto')).toBeInTheDocument()
     })
   })
@@ -476,12 +517,11 @@ describe('MPlanTimeline', () => {
       expect(screen.queryByText('Driving')).not.toBeInTheDocument()
     })
 
-    it('opens both hotel bookend connectors in the same inspection sheet', () => {
+    it('only offers the evening hotel connector for inspection', () => {
       const top = { ...SEG, drivingText: '41 min', hotelBookend: 'morning' as const }
       const bottom = { ...SEG, drivingText: '47 min', hotelBookend: 'evening' as const }
       const { shell } = renderTimeline({ hotelLegs: { top: { seg: top, name: 'Hotel' }, bottom: { seg: bottom, name: 'Hotel' } } })
-      fireEvent.click(screen.getByRole('button', { name: /41 min/ }))
-      expect(shell.openSheet).toHaveBeenLastCalledWith('routeLeg', { segment: top })
+      expect(screen.queryByRole('button', { name: /41 min/ })).toBeNull()
       fireEvent.click(screen.getByRole('button', { name: /47 min/ }))
       expect(shell.openSheet).toHaveBeenLastCalledWith('routeLeg', { segment: bottom })
     })
@@ -557,7 +597,7 @@ describe('MPlanTimeline', () => {
       const { container } = renderTimeline({}, {}, { mode: 'edit' })
 
       expect(screen.queryByText('mobileTrip.upNext')).not.toBeInTheDocument()
-      expect(card(container).style.top).toContain('140px')
+      expect(card(container)).toHaveClass('flex-1', 'min-h-0')
     })
 
     it('FE-MOB-PLTL-026: splits the day title into city pills', () => {

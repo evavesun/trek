@@ -1,3 +1,4 @@
+import { usePlaceAddress } from '../../../../hooks/usePlaceAddress'
 import { useMemo, useRef, useState } from 'react'
 import DawarichIcon from '../../../../components/shared/DawarichIcon'
 import {
@@ -46,6 +47,7 @@ export default function MPlaceSheet({ planner, shell }: MTripSheetsProps) {
   // dialog is the only detail surface that should open.
   const open = !!place && (!planner.toursEnabled || planner.tourDataReady) && !planner.selectedTour
 
+  const { address, pending } = usePlaceAddress(open ? place : null)
   const canEditPlaces = planner.can('place_edit', planner.trip)
   const canEditDays = planner.can('day_edit', planner.trip)
   const isTourPlace = place != null && planner.isTourPlace(place.id)
@@ -219,7 +221,7 @@ export default function MPlaceSheet({ planner, shell }: MTripSheetsProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="min-w-0 truncate text-[1rem] font-bold leading-snug">{place.name}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere] text-[1rem] font-bold leading-snug">{place.name}</span>
                   {/* Accepted out of the traveller's own recordings — the same
                       mark the desktop inspector carries. */}
                   {place.source === 'dawarich' && (
@@ -228,9 +230,7 @@ export default function MPlaceSheet({ planner, shell }: MTripSheetsProps) {
                     </span>
                   )}
                 </div>
-                {place.address && (
-                  <div className="mt-[2px] font-geist text-[0.6875rem] leading-[1.4] text-m-muted">{place.address}</div>
-                )}
+
               </div>
               <button
                 type="button"
@@ -251,6 +251,12 @@ export default function MPlaceSheet({ planner, shell }: MTripSheetsProps) {
                 {place.phone}
               </a>
             )}
+
+            <div className="mt-2 text-[14px] leading-relaxed text-m-ink [overflow-wrap:anywhere]">
+              <span className="me-2 font-semibold">{t('places.formAddress')}</span>
+              <span aria-live="polite" className="select-text">{address || (pending ? '…' :
+                place.lat != null && place.lng != null ? [place.lat.toFixed(6), place.lng.toFixed(6)].join(', ') : '—')}</span>
+            </div>
 
             {/* Collaborative rating (#1435) — tap a star to cast/clear your vote. */}
             <div className={`mt-[10px] rounded-[14px] px-3 py-[10px] ${INNER_CLS}`}>

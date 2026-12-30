@@ -166,9 +166,9 @@ export function useDayDetail(day: Day | null, days: Day[], tripId: number, lat: 
   }
 
   /** Creates the stay the picker describes. Throws when the server refuses it. */
-  const handleSaveAccommodation = async () => {
+  const handleSaveAccommodation = async (changes: {notes?:string} = {}) => {
     if (!hotelForm.place_id || hotelDayRange.start == null || hotelDayRange.end == null) return
-    const data = await writeStay(tripId, null, stayRequestBody(hotelForm, hotelDayRange))
+    const data = await writeStay(tripId, null, {...stayRequestBody(hotelForm, hotelDayRange),...changes})
     const newAcc: Accommodation = data.accommodation
     const updated = [...accommodations, newAcc]
     setAccommodations(updated)
@@ -180,9 +180,9 @@ export function useDayDetail(day: Day | null, days: Day[], tripId: number, lat: 
   }
 
   /** Saves the picker over the stay in `accommodation`, then reloads the list. Throws when the server refuses it. */
-  const handleUpdateAccommodation = async () => {
+  const handleUpdateAccommodation = async (changes: {notes?:string} = {}) => {
     if (!accommodation) return
-    await writeStay(tripId, accommodation.id, stayRequestBody(hotelForm, hotelDayRange))
+    await writeStay(tripId, accommodation.id, {...stayRequestBody(hotelForm, hotelDayRange),...changes})
     setShowHotelPicker(false)
     setHotelForm(EMPTY_HOTEL_FORM)
     const d = await accommodationRepo.list(tripId)

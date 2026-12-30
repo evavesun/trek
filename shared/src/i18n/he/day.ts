@@ -1,6 +1,7 @@
 import type { TranslationStrings } from '../types';
 
 const day: TranslationStrings = {
+  'day.weatherHistory': 'היסטוריה',
   'day.precipProb': 'סיכוי לגשם',
   'day.precipitation': 'משקעים',
   'day.wind': 'רוח',

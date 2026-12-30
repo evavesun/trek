@@ -111,6 +111,21 @@ describe('PlaceFormModal', () => {
     expect(screen.getByDisplayValue('123 Main St')).toBeInTheDocument();
   });
 
+  it('accepts a pasted address in edit mode and sends it on update', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<PlaceFormModal {...defaultProps} place={buildPlace({ name: 'Hotel', address: '' })} onSave={onSave} />);
+    const field = screen.getByRole('textbox', { name: /^Address$/i });
+    expect(document.querySelector('form input')).toBe(field);
+    await user.click(field);
+    const value = '\u5927\u962a\u5e02 1-2-3';
+    await user.paste(value);
+    await user.tab();
+    expect(field).toHaveValue(value);
+    await user.click(screen.getByRole('button', { name: /^Update$/i }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ address: value })));
+  });
+
   it('FE-COMP-PLACEFORM-013: submitting empty form does not call onSave (name required)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
@@ -2471,8 +2486,8 @@ describe('PlaceFormModal on the dialog frame', () => {
     withCollections();
     render(<PlaceFormModal {...defaultProps} />);
     expect(screen.getByRole('dialog')).toHaveClass('max-w-[1280px]');
-    // Details on the left, the form, saved places on the right.
-    const [details, form, saved] = Array.from(document.querySelector('form')!.parentElement!.children);
+    // The editable fields come before the details and saved places.
+    const [form, details, saved] = Array.from(document.querySelector('form')!.parentElement!.children);
     expect(details).toHaveTextContent('Place details');
     expect(form.tagName).toBe('FORM');
     expect(saved).toContainElement(screen.getByPlaceholderText(/Search your saved places/i));

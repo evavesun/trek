@@ -161,7 +161,15 @@ export function useTripPlannerPage() {
     },
     locationSearch,
     // The day plan's tours: which places are tours, their planned times and where their stages run (MDT-02).
-    dayPlanTours: { tourPlaceIds: planner.tourPlaceIds, plannedTourDurations, tourStageStops: planner.tourStageStops },
+    dayPlanTours: {
+      tourFocus: planner.tourMapFocus,
+      focusTour: (id: number, assignmentId: number, stage?: string | null) => {
+        planner.setShowDayDetail(null)
+        planner.openTourMap(id, assignmentId, stage)
+      },
+      selectStop: planner.selectTourMapStop,
+      closeFocus: planner.closeTourMap,
+      tourPlaceIds: planner.tourPlaceIds, plannedTourDurations, tourStageStops: planner.tourStageStops },
     placeForm: { close: closePlaceForm, ...placeFormContext(planner.editingPlace, planner.assignments, tours) },
   }
 }

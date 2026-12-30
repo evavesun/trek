@@ -399,3 +399,38 @@
 .m-hscroll::-webkit-scrollbar {
   display: none;
 }
+
+/* Use the chosen scheme in the phone shell and portalled sheets. */
+.m-root, .dark .m-root {
+  --m-act: var(--accent-on, var(--accent));
+  --m-actfg: #fff;
+  --m-muted: color-mix(in srgb, var(--m-ink) 76%, var(--m-bg));
+  --m-faint: color-mix(in srgb, var(--m-ink) 66%, var(--m-bg));
+  --trip-label: clamp(12px, calc(13px * var(--fs-scale-caption, 1)), 18px);
+  --trip-body: clamp(13.5px, calc(15px * var(--fs-scale-body, 1)), 21px);
+  --trip-title: clamp(15px, calc(17px * var(--fs-scale-subtitle, 1)), 24px);
+}
+.dark .m-root { --m-actfg: #101013; }
+[data-scheme="custom"] .m-root {
+  --m-act: var(--accent);
+  --m-actfg: var(--accent-text);
+}
+.m-root .trip-label, .m-root .trip-leg .font-geist,
+.m-root .stop-mobile .stop-category { font-size: var(--trip-label); line-height: 1.45; }
+.m-root .trip-title, .m-root .stop-mobile .stop-name {
+  font-size: var(--trip-title); line-height: 1.4; font-weight: 700;
+}
+.m-root .trip-clock, .m-root .stop-mobile .stop-time {
+  color: var(--m-actfg); background: var(--m-act);
+  font-size: var(--trip-body); font-weight: 700; line-height: 1.4;
+  padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums;
+}
+.m-root .stop-mobile .stop-guide, .m-root .stop-mobile .stop-copy,
+.m-root .stop-mobile .stop-copy p {
+  font-size: var(--trip-body); line-height: 1.55; font-weight: 400; color: var(--m-ink);
+}
+.m-root .stop-mobile .stop-guide > div { padding: 0; }
+.m-root .stop-mobile.items-center { padding-block: 10px; gap: 10px; }
+.m-root .trip-leg { margin-top: 0; gap: 5px; }
+.m-root .trip-leg .font-geist { font-weight: 500; font-variant-numeric: tabular-nums; }
+.m-root .trip-appearance button { min-height: 42px; font-size: 15px; }

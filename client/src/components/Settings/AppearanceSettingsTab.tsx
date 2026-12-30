@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react'
-import { Paintbrush, Eye, LayoutDashboard, Sun, Moon, Monitor, RotateCcw } from 'lucide-react'
+import { Paintbrush, Type, Eye, LayoutDashboard, Sun, Moon, Monitor, RotateCcw } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 import { DialogSection, fs } from '../shared/DialogShell'
 import { Segmented } from '../shared/dialogParts'
@@ -7,7 +7,7 @@ import Section from './Section'
 import ToggleSwitch from './ToggleSwitch'
 import { SETTINGS_BUTTON, SettingRow, SettingRows, StatusPill } from './settingsKit'
 import { APPEARANCE_SCHEMES, CUSTOM_ACCENT_PRESETS } from '../../theme/schemes'
-import { APPEARANCE_SCALE_MIN, APPEARANCE_SCALE_MAX } from '@trek/shared'
+import { ReadingControls } from './ReadingControls'
 import { DESKTOP_GROUPS, MOBILE_GROUPS, isHex } from './appearanceModel'
 import { useAppearanceEditor } from './useAppearanceEditor'
 import FaintTextColorFields from './FaintTextColorFields'
@@ -45,6 +45,9 @@ export default function AppearanceSettingsTab(): React.ReactElement {
 
   return (
     <>
+      <Section title={t('settings.appearance.textSize')} icon={Type}>
+        <ReadingControls cfg={cfg} update={update} />
+      </Section>
       {/* ── Theme ───────────────────────────────────────────────── */}
       <Section title={tr('settings.appearance.theme', 'Theme')} icon={Paintbrush}>
         <SettingRows>
@@ -71,7 +74,7 @@ export default function AppearanceSettingsTab(): React.ReactElement {
 
           {/* Color scheme swatches */}
           <SettingRow label={tr('settings.appearance.scheme', 'Color scheme')} stacked>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="reading-swatches">
               {APPEARANCE_SCHEMES.map((s) => {
                 const active = cfg.schemeId === s.id
                 const dot = isDark ? s.swatch.dark : s.swatch.light
@@ -167,49 +170,6 @@ export default function AppearanceSettingsTab(): React.ReactElement {
             }
           />
 
-          {/* Text size — global, plus an always-visible row per size class with a
-              live sample and an example of what each size affects. */}
-          <SettingRow label={tr('settings.appearance.textSize', 'Text size')} stacked>
-            <SliderRow
-              label={tr('settings.appearance.textSizeAll', 'Everything')}
-              value={cfg.fontScale}
-              onChange={(v) => update({ fontScale: v })}
-            />
-            <div className="mt-4 flex flex-col gap-3 rounded-[12px] border border-edge-faint bg-surface-secondary p-3">
-              <SizeRow
-                sampleClass="text-title font-bold"
-                name={tr('settings.appearance.size.large', 'Large')}
-                example={tr('settings.appearance.example.large', 'Headings, big numbers')}
-                sample={tr('settings.appearance.preview.large', 'Large heading')}
-                value={cfg.typeScale.title}
-                onChange={(v) => update({ typeScale: { ...cfg.typeScale, title: v } })}
-              />
-              <SizeRow
-                sampleClass="text-subtitle font-semibold"
-                name={tr('settings.appearance.size.medium', 'Medium')}
-                example={tr('settings.appearance.example.medium', 'Sub-headings')}
-                sample={tr('settings.appearance.preview.medium', 'Medium subtitle')}
-                value={cfg.typeScale.subtitle}
-                onChange={(v) => update({ typeScale: { ...cfg.typeScale, subtitle: v } })}
-              />
-              <SizeRow
-                sampleClass="text-body"
-                name={tr('settings.appearance.size.normal', 'Normal')}
-                example={tr('settings.appearance.example.normal', 'Place names, descriptions')}
-                sample={tr('settings.appearance.preview.normal', 'Normal body text')}
-                value={cfg.typeScale.body}
-                onChange={(v) => update({ typeScale: { ...cfg.typeScale, body: v } })}
-              />
-              <SizeRow
-                sampleClass="text-caption"
-                name={tr('settings.appearance.size.small', 'Small')}
-                example={tr('settings.appearance.example.small', 'Addresses, labels')}
-                sample={tr('settings.appearance.preview.small', 'Small caption / address')}
-                value={cfg.typeScale.caption}
-                onChange={(v) => update({ typeScale: { ...cfg.typeScale, caption: v } })}
-              />
-            </div>
-          </SettingRow>
         </SettingRows>
       </Section>
 
@@ -316,59 +276,5 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
       <input type="color" value={value} onChange={(e) => onChange(e.target.value)}
         className="h-7 w-9 cursor-pointer rounded-[7px] border-0 bg-transparent p-0" />
     </label>
-  )
-}
-
-const fill = (value: number) => ({ '--fill': `${((value - APPEARANCE_SCALE_MIN) / (APPEARANCE_SCALE_MAX - APPEARANCE_SCALE_MIN)) * 100}%` } as React.CSSProperties)
-
-/** A percentage in the corner of a slider. */
-function Percent({ value }: { value: number }) {
-  return <span className="flex-none font-geist font-semibold tabular-nums text-content-muted" style={fs(11.5)}>{Math.round(value * 100)}%</span>
-}
-
-function SliderRow({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <span className="font-medium text-content-secondary" style={fs(12.5, 'body')}>{label}</span>
-        <Percent value={value} />
-      </div>
-      <input
-        type="range"
-        min={APPEARANCE_SCALE_MIN}
-        max={APPEARANCE_SCALE_MAX}
-        step={0.05}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="trek-range"
-        style={fill(value)}
-      />
-    </div>
-  )
-}
-
-function SizeRow({ sampleClass, name, example, sample, value, onChange }: { sampleClass: string; name: string; example: string; sample: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-end justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className={`${sampleClass} truncate leading-tight text-content`}>{sample}</div>
-          <div className="mt-0.5 truncate text-content-faint" style={fs(11.5)}>
-            <span className="font-medium text-content-muted">{name}</span> · {example}
-          </div>
-        </div>
-        <Percent value={value} />
-      </div>
-      <input
-        type="range"
-        min={APPEARANCE_SCALE_MIN}
-        max={APPEARANCE_SCALE_MAX}
-        step={0.05}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="trek-range"
-        style={fill(value)}
-      />
-    </div>
   )
 }

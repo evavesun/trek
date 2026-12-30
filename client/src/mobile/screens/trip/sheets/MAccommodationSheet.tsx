@@ -1,3 +1,4 @@
+import {useStayBooking} from '../../../../components/Planner/useStayBooking'
 import { useEffect, useState } from 'react'
 import { Check, Hotel, MapPin, X } from 'lucide-react'
 import MSheet from '../../../components/MSheet'
@@ -20,6 +21,8 @@ interface AccommodationPayload {
   /** Opened from the timeline's stay chip: closing returns there, not to the day sheet (#2210). */
   from?: 'timeline'
 }
+
+
 
 interface HotelForm {
   check_in: string
@@ -55,11 +58,13 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
   }))
   const [categoryFilter, setCategoryFilter] = useState<number | null>(null)
   const [form, setForm] = useState<HotelForm>(EMPTY_FORM)
+  const booking = useStayBooking(open, editing?.id, editing?.notes)
   const [saving, setSaving] = useState(false)
 
   // Seed on open. Default range checks out the next day (matches the desktop).
   useEffect(() => {
     if (!open) return
+
     if (editing) {
       setRange({ start: editing.start_day_id, end: editing.end_day_id })
       setForm(stayFormFrom(editing, ''))
@@ -90,7 +95,11 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
 
   const save = async () => {
     setSaving(true)
-    const body = stayRequestBody(form, range)
+
+    const body = {
+      ...stayRequestBody(form, range),
+      ...booking.changes,
+    }
     // Only the write itself decides whether the save failed — a refresh that
     // trips afterwards must not be reported as a failed save.
     try {
@@ -110,7 +119,7 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
       open={open}
       onClose={back}
       variant="card"
-      material="glass"
+      material="opaque"
       ariaLabel={editing ? t('day.editAccommodation') : t('day.addAccommodation')}
     >
       {/* Header — mirrors the place detail sheet's chrome */}
@@ -121,6 +130,7 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
           </span>
           <div className="min-w-0 flex-1 text-[1rem] font-bold">
             {editing ? t('day.editAccommodation') : t('day.addAccommodation')}
+            {editing && <div className="truncate text-sm text-m-muted">{places.find(p => p.id === editing.place_id)?.name || editing.place_name}</div>}
           </div>
           <MIconBtn variant="neutral" size={34} onClick={back} ariaLabel={t('common.close')}>
             <X size={15} strokeWidth={2.2} />
@@ -185,6 +195,8 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
           className="box-border w-full rounded-[12px] border border-[color:var(--m-rowbr)] bg-[color:var(--m-ic)] px-3 py-[10px] text-[0.8125rem] font-medium text-m-ink outline-none placeholder:text-m-faint"
         />
 
+        {booking.fields}
+        {(!editing || !editing.place_id) && <>
         {/* Category filter */}
         {categories.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-[6px]">
@@ -237,6 +249,7 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
             })}
           </div>
         )}
+        </>}
       </div>
 
       {/* Footer */}
@@ -247,7 +260,7 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
         <button
           type="button"
           onClick={save}
-          disabled={!form.place_id || saving}
+          disabled={!form.place_id || booking.invalid || saving}
           className="flex-1 rounded-full bg-m-act py-[10px] text-[0.8125rem] font-semibold text-m-actfg disabled:opacity-50"
         >
           {saving ? t('common.saving') : t('common.save')}

@@ -21,6 +21,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Lägg till notering',
   'dayplan.noteEdit': 'Redigera notering',
   'dayplan.noteDelete': 'Ta bort anteckning',
+  'dayplan.stationExit': 'Utgång',
   'dayplan.noteTitle': 'Notering',
   'dayplan.noteSubtitle': 'Daglig notering',
   'dayplan.noteIcon': 'Ikon',

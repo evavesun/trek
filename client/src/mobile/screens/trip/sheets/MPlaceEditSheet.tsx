@@ -1,3 +1,4 @@
+import { GuideEditor } from '../../../../components/Planner/StopGuide'
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from 'react'
 import { MapPin } from 'lucide-react'
 import MSheet from '../../../components/MSheet'
@@ -348,13 +349,10 @@ export default function MPlaceEditSheet({ planner, onOpenExpense }: MPlaceEditSh
               dayAssignments={dayAssignments}
               hasTimeError={hasTimeError}
             />
-            <Eyebrow className="mb-[5px] mt-3 uppercase">{t('places.assignmentNotes')}</Eyebrow>
-            <textarea
+            <GuideEditor placeholder={t('places.assignmentNotesPlaceholder')}
               value={form.assignment_notes ?? ''}
-              onChange={e => handleChange('assignment_notes', e.target.value)}
-              rows={2}
-              placeholder={t('places.assignmentNotesPlaceholder')}
-              className={FIELD_AREA_CLS}
+              onChange={value => handleChange('assignment_notes', value)}
+              areaClass={FIELD_AREA_CLS}
             />
           </>
         )}

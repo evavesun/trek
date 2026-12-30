@@ -33,11 +33,33 @@ it('shows only a tour and its stops, with working details and return controls', 
     reservations: [], visibleConnectionIds: [], pois: [], showTransitRoutes: false,
     dawarichTrack: null, routeSegments: [], routeVias: [],
   })
+  expect(mocks.props).toMatchObject({ tourGpsLabel: true })
+  expect(screen.getByRole('link', { name: /Google Maps/ })).toHaveAttribute('href',
+    'https://www.google.com/maps/dir/?api=1&destination=34.7%2C135.5&travelmode=walking&dir_action=navigate')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Navigation destination' }), { target: { value: 'a' } })
+  expect(selectTourMapStop).toHaveBeenCalledWith('a', false)
   fireEvent.click(screen.getByRole('button', { name: 'Details' }))
   expect(openTourMapDetails).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: 'Back to trip map' }))
   expect(closeTourMap).toHaveBeenCalledOnce()
   expect(screen.queryByText('Total distance')).toBeNull()
+})
+
+it('expands stop info, updates map numbers and restores the saved route', () => {
+  const stops = ['Cafe', 'Market'].map((name,i) => ({id: name, name, label: String(i+1), lat: 34+i, lng: 135, stay: 25}))
+  const tourMapFocus = { placeId: 13, key: 'test', name: 'Walk', stops, route: [[[34,135],[35,135]]], places: [], focusPoints: [] } as unknown as NonNullable<TripPlanner['tourMapFocus']>
+  const selectTourMapStop = vi.fn()
+  renderArea({}, {tourMapFocus, selectTourMapStop})
+  fireEvent.click(screen.getByRole('button', {name:/Stops.*2/}))
+  fireEvent.click(screen.getByRole('button', {name:/1.*Cafe/}))
+  expect(screen.getByText('Stay 25 min')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', {name:'Reorder'}))
+  fireEvent.click(screen.getByRole('button', {name:'Move down Cafe'}))
+  expect(mocks.props).toMatchObject({route: [], plannerWaypoints: [{name:'Market', label:'1'}, {name:'Cafe', label:'2'}]})
+  fireEvent.click(screen.getByRole('button', {name:'Reset order'}))
+  expect(mocks.props).toMatchObject({route: tourMapFocus.route, plannerWaypoints: stops})
+  fireEvent.click(screen.getByRole('button', {name:'Show on map'}))
+  expect(selectTourMapStop).toHaveBeenCalledWith('Cafe', false)
 })
 
 // FE-MOB-MAPAREA-001 to FE-MOB-MAPAREA-051

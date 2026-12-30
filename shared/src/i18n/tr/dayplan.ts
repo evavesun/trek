@@ -20,6 +20,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Not Ekle',
   'dayplan.noteEdit': 'Notu Düzenle',
   'dayplan.noteDelete': 'Notu sil',
+  'dayplan.stationExit': 'Çıkış',
   'dayplan.noteTitle': 'Not',
   'dayplan.noteSubtitle': 'Günlük Not',
   'dayplan.noteIcon': 'Simge',

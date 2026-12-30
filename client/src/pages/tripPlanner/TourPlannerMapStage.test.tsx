@@ -268,6 +268,10 @@ describe('the paddle checklist in the obstacle card (PAD-06)', () => {
 });
 
 describe('TourPlannerMapStage', () => {
+  it('centres a clicked stop between both rails', () => {
+    renderStage(planner('edit-saved',{pointFocus:{id:'w1',key:1,request:1}}))
+    expect(stage.flatMap.props).toMatchObject({centerFocus:true,focusPoints:[[46,7]],fitPadding:{left:320,right:380}})
+  })
   it('FE-PAGE-TOURSTAGE-001: the flat map adds and moves control points while a tour is edited', () => {
     const tourPlanner = planner('new-draft');
     renderStage(tourPlanner);

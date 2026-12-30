@@ -220,6 +220,8 @@ export function TourPlannerMapStage({
   // What each panel covers of the map, a collapsed one its rail.
   const leftInset = leftHidden ? 56 : leftPanelPx;
   const rightInset = rightHidden ? 56 : rightPanelPx;
+  const focus = tourPlanner.pointFocus
+  const stop = focus && tourWaypoints.find(point => point.id === focus.id)
   // The cards over the map keep clear of the layer switcher, on the side the text ends.
   const cardInsetEnd = (isRtlLanguage(language) ? leftInset : rightInset) + MAP_LAYER_SWITCHER_INSET;
   const bottomRowTop = terrain3d ? CONTROL_GAP + terrainControlsPx + CONTROL_GAP : FERRATA_CARD_BOTTOM;
@@ -283,8 +285,10 @@ export function TourPlannerMapStage({
             tileUrl={mapTileUrl}
             leftWidth={leftPanelPx}
             rightWidth={rightPanelPx}
-            focusPoints={tourMap.focusPoints}
-            focusKey={tourMap.focusKey}
+            focusPoints={stop ? [[stop.lat, stop.lng]] : tourMap.focusPoints}
+            focusKey={stop ? 'waypoint:'+JSON.stringify(focus) : tourMap.focusKey}
+            centerFocus={!!stop}
+            fitPadding={stop ? {left:leftInset,right:rightInset,top:72,bottom:72} : undefined}
             plannerWaypoints={waypoints.points}
             selectedPlannerWaypointId={waypoints.selectedId}
             onPlannerWaypointClick={waypoints.onSelect}

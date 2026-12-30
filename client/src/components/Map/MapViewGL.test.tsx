@@ -295,6 +295,14 @@ afterEach(() => {
 })
 
 describe('MapViewGL', () => {
+  it('centers the selected tour stop with panel padding', async () => {
+    const padding = { left: 240, right: 80, top: 40, bottom: 40 }
+    render(<MapViewGL places={[]} glProvider="maplibre-gl" focusKey="stop:1" centerFocus
+      focusPoints={[[34.689, 135.8398]]} fitPadding={padding} />)
+    await waitFor(() => expect(glMap.easeTo).toHaveBeenCalledWith(expect.objectContaining({
+      center: [135.8398, 34.689], padding, zoom: 17,
+    })))
+  })
   it('FE-COMP-MAPVIEWGL-001: opening place inspector does not refit bounds (issue #921)', async () => {
     const places = [
       buildMapPlace({ id: 1, lat: 48.8584, lng: 2.2945 }),

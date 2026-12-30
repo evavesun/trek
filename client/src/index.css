@@ -1589,6 +1589,23 @@ img[alt="TREK"] {
 }
 .trek-range::-moz-range-track { height: 5px; border-radius: 999px; background: transparent; }
 
+
+/* Shared selected surfaces. Keep the fill distinct from category colours and hover. */
+:root, :root[data-scheme] {
+  --selection-ink: color-mix(in srgb, var(--accent-on) 60%, var(--text-primary));
+  --bg-selected: color-mix(in srgb, var(--accent) 15%, var(--bg-card));
+}
+:root.dark, :root.dark[data-scheme] {
+  --bg-selected: color-mix(in srgb, var(--accent) 23%, var(--bg-card));
+}
+:root[data-scheme="custom"] {
+  --selection-ink: color-mix(in srgb, var(--accent-on) 30%, var(--text-primary));
+}
+.selection-heading {
+  background: var(--bg-selected);
+  color: var(--text-primary);
+}
+
 /* Per-user text override, after schemes so a chosen color has priority. */
 :root[data-custom-faint] { --text-faint: var(--text-faint-custom-light); }
 .dark[data-custom-faint] { --text-faint: var(--text-faint-custom-dark); }

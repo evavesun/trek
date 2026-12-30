@@ -1,3 +1,4 @@
+import { TravelMode } from './StopGuide'
 import { Hotel } from 'lucide-react'
 import type { RouteSegment } from '../../types'
 import { fs } from '../shared/DialogShell'
@@ -10,8 +11,9 @@ function LegPill({ seg, profile }: { seg: RouteSegment; profile: string }) {
   const driving = effProfile !== 'walking'
   const Icon = routeModeIcon(effProfile)
   return (
-    <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-secondary px-2 py-[2px] font-geist font-semibold tabular-nums text-content-muted" style={fs(10)}>
-      <Icon size={11} strokeWidth={2} className="flex-none" />
+    <span className="inline-flex min-w-0 flex-wrap justify-center items-center gap-1.5 rounded-full bg-surface-secondary px-2 py-[2px] font-geist font-semibold tabular-nums text-content" style={fs(13)}>
+      <Icon size={15} strokeWidth={2} className="flex-none" />
+      <TravelMode mode={effProfile} />
       <span>{seg.durationText ?? (driving ? seg.drivingText : seg.walkingText)}</span>
       <span className="text-content-faint">{seg.distanceText}</span>
       {seg.noteText && <span className="text-content-secondary">{seg.noteText}</span>}

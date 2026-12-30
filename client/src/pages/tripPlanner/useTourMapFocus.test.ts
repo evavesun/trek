@@ -151,5 +151,9 @@ describe('tour map focus', () => {
     act(() => result.current.selectTourMapStop('b'));
     expect(result.current.tourMapFocus?.route).toBe(route);
     expect(result.current.tourMapFocus?.focusPoints).toBe(frame);
+    const selected = tourFocusMapProps(result.current.tourMapFocus!);
+    expect(selected.centerFocus).toBe(true);
+    act(() => result.current.selectTourMapStop('b'));
+    expect(tourFocusMapProps(result.current.tourMapFocus!).focusKey).not.toBe(selected.focusKey);
   });
 });

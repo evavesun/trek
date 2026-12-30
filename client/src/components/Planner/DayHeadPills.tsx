@@ -14,7 +14,7 @@ export function DayHeadPills({
   pendingStays,
   reservations,
   label,
-  onPlaceClick,
+  onEditStay, onPlaceClick,
   onOpenBooking,
   onOpenRental,
 }: {
@@ -24,13 +24,14 @@ export function DayHeadPills({
   pendingStays: Set<number>;
   reservations: Reservation[];
   label?: string | null;
+  onEditStay?: (stay: Accommodation) => void;
   onPlaceClick: (placeId: number) => void;
   onOpenBooking?: (reservation: Reservation) => void;
   onOpenRental: (reservation: Reservation) => void;
 }): React.ReactElement {
   const { t } = useTranslation();
   return (
-    <div className="flex min-w-0 flex-nowrap items-center gap-1" style={{ gridColumn: '2 / 4' }}>
+    <div className="flex min-w-0 flex-wrap items-center gap-1" style={{ gridColumn: '2 / 4' }}>
       {stays.map((acc) => {
         const isCheckIn = acc.start_day_id === dayId;
         const isCheckOut = acc.end_day_id === dayId;
@@ -43,7 +44,7 @@ export function DayHeadPills({
         const pending = pendingStays.has(acc.id);
         const named = state ? `${state}: ${accName}` : accName;
         const tip = pending ? `${named} (${t('reservations.pending')})` : named;
-        // The name opens the place, as before; a stay with a booking gets a
+        // The name edits the stay when permitted; a stay with a booking gets a
         // second target in the same pill that opens the booking (#2363).
         const stayBooking = onOpenBooking
           ? reservations.find((r) => r.accommodation_id != null && Number(r.accommodation_id) === acc.id)
@@ -51,7 +52,7 @@ export function DayHeadPills({
         return (
           <span
             key={acc.id}
-            className={`inline-flex min-w-0 max-w-max flex-[1_1_0%] items-stretch overflow-hidden rounded-full ${pending ? 'border border-dashed border-warning bg-warning-soft' : 'bg-surface-card shadow-sm'}`}
+            className={`inline-flex min-w-0 max-w-full flex-initial items-stretch overflow-hidden rounded-full ${pending ? 'border border-dashed border-warning bg-warning-soft' : 'bg-surface-card shadow-sm'}`}
           >
             <Tooltip label={tip}>
               <button
@@ -60,13 +61,14 @@ export function DayHeadPills({
                 data-pending={pending || undefined}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (acc.place_id) onPlaceClick(acc.place_id);
+                  if (onEditStay && acc.place_id) onEditStay(acc);
+                  else if (acc.place_id) onPlaceClick(acc.place_id);
                 }}
                 className={`inline-flex min-w-0 items-center gap-1 py-[2px] font-geist font-normal text-content-secondary hover:text-content ${stayBooking ? 'pe-1.5 ps-2' : 'px-2'}`}
-                style={{ ...fs(10.5), cursor: acc.place_id ? 'pointer' : 'default' }}
+                style={{ ...fs(12, 'body'), cursor: acc.place_id ? 'pointer' : 'default' }}
               >
                 <Hotel size={11} strokeWidth={2} className={`flex-none ${iconTone}`} />
-                <span className="truncate">{accName}</span>
+                <span className="text-start [overflow-wrap:anywhere]">{accName}</span>
               </button>
             </Tooltip>
             {stayBooking && onOpenBooking && (
@@ -98,11 +100,11 @@ export function DayHeadPills({
             e.stopPropagation();
             onOpenRental(r);
           }}
-          className="inline-flex min-w-0 max-w-max flex-[1_1_0%] items-center gap-1 rounded-full bg-surface-card px-2 py-[2px] font-geist font-normal text-content-secondary shadow-sm hover:text-content"
-          style={fs(10.5)}
+          className="inline-flex min-w-0 max-w-full flex-initial items-center gap-1 rounded-full bg-surface-card px-2 py-[2px] font-geist font-normal text-content-secondary shadow-sm hover:text-content"
+          style={fs(12, 'body')}
         >
           <Car size={11} strokeWidth={2} className="flex-none text-content-faint" />
-          <span className="truncate">{r.title}</span>
+          <span className="text-start [overflow-wrap:anywhere]">{r.title}</span>
         </button>
       ))}
       {/* A plugin's name for this day (which leg of the trip it belongs to). */}

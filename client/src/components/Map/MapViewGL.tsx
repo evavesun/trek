@@ -431,6 +431,8 @@ export function MapViewGL({
   fitKey = 0,
   focusPoints,
   focusKey,
+  centerFocus,
+  tourGpsLabel,
   fitPadding,
   clusterLoosely = false,
   hazards,
@@ -2007,6 +2009,18 @@ export function MapViewGL({
       didInitialFocusRef.current = true
     }
     const bounds = new gl.LngLatBounds()
+    if (centerFocus && focusPoints.length === 1 && fitPadding) {
+      pendingRouteFitRef.current = null
+      const [lat, lng] = focusPoints[0]
+      map.easeTo({
+        center: [lng, lat],
+        zoom: Math.max(17, map.getZoom()),
+        padding: fitPadding,
+        retainPadding: false,
+        duration: 0,
+      })
+      return
+    }
     alongShortestArc(focusPoints).forEach(([lat, lng]) => bounds.extend([lng, lat]))
     // A day fit still waiting on its route must not overwrite this a moment later.
     pendingRouteFitRef.current = null
@@ -2119,10 +2133,10 @@ export function MapViewGL({
     : 'calc(var(--bottom-nav-h, 84px) + 12px)'
 
   return (
-    <div className="w-full h-full relative">
+    <div className="w-full h-full relative isolate">
       <div ref={containerRef} className="w-full h-full" />
       {isMobile && (
-        <LocationButton
+        <LocationButton showLabel={tourGpsLabel}
           mode={trackingMode}
           error={trackingError}
           errorCode={trackingErrorCode}

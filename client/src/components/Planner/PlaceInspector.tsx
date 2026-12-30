@@ -45,10 +45,11 @@ import { resolveOpenNow, resolvePlaceTimeZone, getWeekdayIndex, type OpeningPeri
 import { convertHoursLine } from './placeHoursFormat'
 import type { EndDayControlProps } from '../Roadtrip/EndDayControl'
 import VisitControls, { type RoadtripStayControl } from '../Roadtrip/VisitControls'
-import { DialogButton, DialogSection, DeleteButton, FooterSpacer, NEUTRAL_TINT, fs } from '../shared/DialogShell'
+import { DialogButton, DialogSection, DeleteButton, FooterSpacer, fs } from '../shared/DialogShell'
 import { BOX, Field, TypeTile, toneOf, toneTint, useOpenFile } from './bookings/bookingParts'
 import { parseMeta } from './bookings/bookingsModel'
-import { SoftPill, TimePill, tintOf } from './planParts'
+import { SoftPill, TimePill } from './planParts'
+import { usePlaceAddress } from '../../hooks/usePlaceAddress'
 import { usePlaceLanguage } from '../../hooks/usePlaceLanguage'
 import SavedPlaceDetails from './SavedPlaceDetails'
 import { participantsWith, participantsWithout, splitParticipants, usePlaceFileUpload } from './usePlaceActions'
@@ -387,7 +388,7 @@ export default function PlaceInspector({
         fontFamily: 'var(--font-system)',
       }}
     >
-      <div className="flex max-h-[60vh] flex-col overflow-hidden rounded-[20px] border border-edge-faint bg-surface-elevated shadow-popover backdrop-blur-[40px] backdrop-saturate-[1.8]">
+      <div className="flex max-h-[60vh] flex-col overflow-hidden rounded-[20px] border border-edge-faint bg-surface-card shadow-popover">
         <InspectorHead place={place} category={category} openNow={openNow} phone={phone} email={place.email}
           rating={googleDetails?.rating ?? null} ratingCount={googleDetails?.rating_count ?? null}
           price={place.price > 0 ? formatMoney(Number(place.price) || 0, place.currency || tripCurrency || 'EUR', locale) : null}
@@ -612,10 +613,12 @@ function InspectorHead({ place, category, openNow, phone, email, rating, ratingC
   nameValue, setNameValue, commitNameEdit, handleNameKeyDown, startNameEdit, onUpdatePlace, onClose }: InspectorHeadProps) {
   const { t, locale, language } = useTranslation()
   const ring = openNow === true ? 'bg-success' : openNow === false ? 'bg-danger' : 'bg-surface-card shadow-sm'
-  const hasCoords = !!(place.lat && place.lng)
+  const { lat, lng } = place
+  const hasCoords = lat != null && lng != null
+  const { address } = usePlaceAddress(place)
   const hasPills = openNow !== null || !!category || !!time || rating != null || !!price || place.source === 'dawarich' || !!phone || !!email || hasCoords
   return (
-    <header className="flex-none border-b border-edge-faint px-4 pb-3 pt-3.5" style={{ background: category?.color ? tintOf(category.color) : NEUTRAL_TINT }}>
+    <header className="flex-none border-b border-edge-faint px-4 pb-3 pt-3.5 selection-heading">
       <div className="flex items-start gap-3.5">
         <div className="flex w-[57px] flex-none flex-col items-center">
           <div className={`rounded-full p-[2.5px] ${ring}`}>
@@ -645,13 +648,10 @@ function InspectorHead({ place, category, openNow, phone, email, rating, ratingC
               {place.name}
             </h2>
           )}
-          {place.address && (
-            // One line, whatever its length; the whole address is in the tooltip.
-            <div className="mt-0.5 flex min-w-0 items-center gap-1 text-content-muted" style={fs(12.5, 'body')}>
-              <MapPin size={12} strokeWidth={2} className="flex-none text-content-faint" />
-              <Tooltip label={place.address}>
-                <span className="min-w-0 truncate">{place.address}</span>
-              </Tooltip>
+          {address && (
+            <div className="mt-1 flex min-w-0 items-start gap-1 text-content-muted" style={fs(14, 'body')}>
+              <MapPin size={14} className="mt-1 flex-none" />
+              <span className="min-w-0 whitespace-normal break-words select-text">{address}</span>
             </div>
           )}
 

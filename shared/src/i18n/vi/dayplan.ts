@@ -20,6 +20,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Thêm ghi chú',
   'dayplan.noteEdit': 'Chỉnh sửa ghi chú',
   'dayplan.noteDelete': 'Xóa ghi chú',
+  'dayplan.stationExit': 'Lối ra',
   'dayplan.noteTitle': 'Ghi chú',
   'dayplan.noteSubtitle': 'Ghi chú hàng ngày',
   'dayplan.noteIcon': 'Biểu tượng',

@@ -785,7 +785,7 @@ describe('TripPlannerPage — plan tab', () => {
   it('FE-PAGE-TPW-013c: the floating map controls centre on the map corridor, not the viewport', () => {
     const { container } = renderPage({ leftWidth: 340, rightWidth: 300 })
     const cluster = container.querySelector('div[style*="translateX(-50%)"][style*="z-index: 25"]') as HTMLElement
-    expect(cluster.style.left).toBe('calc(350px + 0.5 * (100% - 350px - 310px))')
+    expect(cluster.style.left).toBe('calc(340px + 0.5 * (100% - 340px - 300px))')
   })
 
   // Plugins can add POI categories (#1781), so the pill may outgrow the corridor; bounded
@@ -793,8 +793,8 @@ describe('TripPlannerPage — plan tab', () => {
   it('FE-PAGE-TPW-063: the floating map controls are no wider than the corridor', () => {
     const { container } = renderPage({ leftWidth: 340, rightWidth: 300 })
     const cluster = container.querySelector('div[style*="translateX(-50%)"][style*="z-index: 25"]') as HTMLElement
-    // The two panel insets (350 and 310) and a 12px margin on either side.
-    expect(cluster.style.maxWidth).toBe('calc(100% - 684px)')
+    // The two panel insets (340 and 300) and a 12px margin on either side.
+    expect(cluster.style.maxWidth).toBe('calc(100% - 664px)')
   })
 
   it('FE-PAGE-TPW-064: both pill mounts offer the categories the explore hook merged', () => {
@@ -809,7 +809,7 @@ describe('TripPlannerPage — plan tab', () => {
   it('FE-PAGE-TPW-013d: a hidden panel takes no corridor away from the map controls', () => {
     const { container } = renderPage({ leftWidth: 340, rightWidth: 300, rightHidden: true })
     const cluster = container.querySelector('div[style*="translateX(-50%)"][style*="z-index: 25"]') as HTMLElement
-    expect(cluster.style.left).toBe('calc(350px + 0.5 * (100% - 350px - 0px))')
+    expect(cluster.style.left).toBe('calc(340px + 0.5 * (100% - 340px - 0px))')
   })
 
   // Leaflet's base-layer switcher owns the bottom-LEFT corner at z-index 1000, so an
@@ -1030,8 +1030,10 @@ describe('TripPlannerPage — day detail and inspector', () => {
     useTripStore.setState({ assignments: { '7': [buildAssignment({ id: 10, day_id: 7, place })] } } as never)
     renderPage({ selectedPlace: place, selectedAssignmentId: 10 })
 
-    // jsdom reports a 1024px viewport, so the inspector still gets the real panel widths.
-    expect(props('inspector').leftWidth).toBe(320)
+    // Docked details use the rail itself without a second map inset.
+    expect(document.querySelector('.plan-rail .plan-inspector')).toBeTruthy()
+    expect(props('inspector').rightWidth).toBe(0)
+    expect(props('inspector').leftWidth).toBe(0)
     act(() => { props('inspector').onEdit() })
     expect(hookState.openPlaceEditor).toHaveBeenCalledWith(place, 10)
 

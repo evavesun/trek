@@ -62,6 +62,10 @@ export function DayPlanSidebarToolbar({
   canEditDays, canManageShare = true, onReorderDays, onAddDay, dayAdd, onDeleteDay, deleteDayQuestion,
 }: DayPlanSidebarToolbarProps) {
   const [reorderOpen, setReorderOpen] = useState(false)
+  const years = days.flatMap(day => day.date?.match(/^\d{4}(?=-)/)?.[0] ?? []).sort()
+  const yearLabel = years.length && years[0] !== years[years.length - 1]
+    ? years[0] + '\u2013' + years[years.length - 1]
+    : years[0]
   const [exportOpen, setExportOpen] = useState(false)
 
   const allExpanded = days.length > 0 && days.every(d => expandedDays.has(d.id))
@@ -107,7 +111,7 @@ export function DayPlanSidebarToolbar({
         toast={toast}
         canManageShare={canManageShare}
       />
-      <span className="flex-1" />
+      <span className="flex-1 text-start font-semibold tabular-nums text-content-secondary" style={fs(14, 'body')}>{yearLabel}</span>
       {onUndo && (
         <Tooltip label={undoTip} placement="bottom">
           <button type="button"

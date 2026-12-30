@@ -9,6 +9,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Afegeix una nota',
   'dayplan.noteEdit': 'Edita la nota',
   'dayplan.noteDelete': 'Elimina la nota',
+  'dayplan.stationExit': 'Sortida',
   'dayplan.noteTitle': 'Nota',
   'dayplan.noteSubtitle': 'Nota diària',
   'dayplan.noteIcon': 'Icona',

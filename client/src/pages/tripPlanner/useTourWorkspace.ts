@@ -73,6 +73,7 @@ export function useTourWorkspace(planner: TripPlanner, canPlaceEdit: boolean, ca
   const wandererAllowed = useAddonStore((state) => state.toursWanderer);
 
   const tourPlanner = useTourPlanner({
+    savedWalkLine: tour => tours.some(t => t.place_id === tour.place_id && t.revision === tour.revision) ? places.find(p => p.id === tour.place_id)?.route_geometry : null,
     tripId,
     canEdit: canPlaceEdit,
     canAssign: canDayEdit,

@@ -1,6 +1,7 @@
 import type { TranslationStrings } from '../types';
 
 const day: TranslationStrings = {
+  'day.weatherHistory': 'ย้อนหลัง',
   'day.precipProb': 'ความน่าจะเป็นของฝน',
   'day.precipitation': 'ปริมาณน้ำฝน',
   'day.wind': 'ลม',

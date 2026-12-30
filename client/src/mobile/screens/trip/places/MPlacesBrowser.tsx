@@ -115,7 +115,7 @@ export default function MPlacesBrowser({ planner, shell }: MPlacesBrowserProps) 
 
   return (
     <div className="flex h-full flex-col">
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-[calc(var(--bottom-nav-h,84px)+22px)] pt-[calc(var(--m-safe-top,12px)+58px)]">
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-[calc(var(--bottom-nav-h,84px)+22px)] pt-[calc(var(--m-safe-top,12px)+var(--plan-after-nav,58px))]">
         {toursEnabled && (
           <MPlacesToursModeSwitch active={toursMode} onChange={setToursMode} />
         )}

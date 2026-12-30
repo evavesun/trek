@@ -187,7 +187,7 @@ export function PlanMapStage({
         {...assistantMap}
         {...(tourMapFocus ? tourFocusMapProps(tourMapFocus) : {})}
         onPlannerWaypointClick={tourMapFocus ? selectTourMapStop : undefined}
-        {...(tourMapFocus ? { fitPadding: tourFitPadding(110, 40, mapInsetLeft + 24, mapInsetRight + 24) } : {})}
+        {...(tourMapFocus ? { fitPadding: tourFitPadding(tourMapFocus.selectedStop ? 40 : 110, 40, mapInsetLeft + 24, mapInsetRight + 24) } : {})}
       />
 
       {tourMapFocus && (

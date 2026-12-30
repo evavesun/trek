@@ -25,6 +25,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Qeyd əlavə et',
   'dayplan.noteEdit': 'Qeydi redaktə et',
   'dayplan.noteDelete': 'Qeydi sil',
+  'dayplan.stationExit': 'Çıxış',
   'dayplan.noteTitle': 'Qeyd',
   'dayplan.noteSubtitle': 'Günlük qeyd',
   'dayplan.noteIcon': 'İkon',

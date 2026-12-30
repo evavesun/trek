@@ -1,3 +1,4 @@
+import {useStayBooking} from './useStayBooking'
 import React, { useEffect, useRef, useId, type ReactNode } from 'react'
 import { X, CloudRain, Wind, Droplets, Sunrise, Sunset, Hotel, Calendar, MapPin, LogIn, LogOut, Pencil, ChevronsDown, ChevronsUp, ArrowRight, Check, Moon, type LucideIcon } from 'lucide-react'
 import type { WeatherResult } from '@trek/shared'
@@ -61,6 +62,7 @@ interface DayDetailPanelProps {
   /** Name of the place the day's weather is anchored to — captioned above the forecast (#2167). */
   weatherPlaceName?: string | null
   /** Open the stay editor for a new accommodation as soon as the panel is up (the day's "+"). */
+  requestedStay?: Accommodation
   openStayPicker?: boolean
   /** Called once the stay editor is open, so the request is not taken twice. */
   onStayPickerOpened?: () => void
@@ -73,7 +75,7 @@ interface DayDetailPanelProps {
  * head band that folds the card away, then the weather, the bookings of the
  * day and where the night is spent, each under its own label.
  */
-export default function DayDetailPanel({ day, days, places, categories = [], tripId, assignments, reservations = [], lat, lng, onClose, onAccommodationChange, leftWidth = 0, rightWidth = 0, collapsed: collapsedProp = false, onToggleCollapse, mobile = false, onUpdateDayTitle, weatherPlaceName = null, openStayPicker = false, onStayPickerOpened, onOpenBooking }: DayDetailPanelProps) {
+export default function DayDetailPanel({ day, days, places, categories = [], tripId, assignments, reservations = [], lat, lng, onClose, onAccommodationChange, leftWidth = 0, rightWidth = 0, collapsed: collapsedProp = false, onToggleCollapse, mobile = false, onUpdateDayTitle, weatherPlaceName = null, requestedStay, openStayPicker = false, onStayPickerOpened, onOpenBooking }: DayDetailPanelProps) {
   const { t, language } = useTranslation()
   const can = useCanDo()
   const toast = useToast()
@@ -104,9 +106,14 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
   // The day's "+" asked for a new stay: open the editor once and hand the request back.
   useEffect(() => {
     if (!openStayPicker) return
-    if (canEditDays) setShowHotelPicker(true)
+    if(canEditDays && requestedStay){
+      setAccommodation(requestedStay)
+      setHotelForm(stayFormFrom(requestedStay,null))
+      setHotelDayRange({start:requestedStay.start_day_id,end:requestedStay.end_day_id})
+      setShowHotelPicker('edit')
+    } else if (canEditDays) setShowHotelPicker(true)
     onStayPickerOpened?.()
-  }, [openStayPicker, canEditDays, setShowHotelPicker, onStayPickerOpened])
+  }, [openStayPicker, requestedStay, setAccommodation,setHotelForm,setHotelDayRange, canEditDays, setShowHotelPicker, onStayPickerOpened])
   // Plugin-contributed columns/actions for the day view, keyed by day id (#plugins).
   // day can be null (panel closed) and hooks must run before the early return, so guard it.
   const dayContributions = usePluginViewContributions('day', tripId)(day?.id ?? -1)
@@ -147,10 +154,10 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
   // Saving the picker: a new stay or the one being edited. Both say what went
   // wrong when the write fails, otherwise the picker just sits there with the
   // Save button doing nothing; it stays open so nothing typed is lost.
-  const saveHotelPicker = async () => {
+  const saveHotelPicker = async (changes:{notes?:string}) => {
     try {
-      if (showHotelPicker === 'edit' && accommodation) await handleUpdateAccommodation()
-      else await handleSaveAccommodation()
+      if (showHotelPicker === 'edit' && accommodation) await handleUpdateAccommodation(changes)
+      else await handleSaveAccommodation(changes)
     } catch (err: unknown) {
       showError(err)
     }
@@ -167,7 +174,7 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
   return (
     <div className="fixed z-50" style={{ bottom: 'calc(var(--bottom-nav-h) + 20px)', left: mapCard.centre, transform: 'translateX(-50%)', width: mapCard.width, ...(mobile ? { zIndex: 10000 } : null), fontFamily: 'var(--font-system)' }}>
       <div ref={cardRef}
-        className="flex flex-col overflow-hidden rounded-[20px] border border-edge-faint bg-surface-elevated shadow-popover backdrop-blur-[40px] backdrop-saturate-[1.8]"
+        className="flex flex-col overflow-hidden rounded-[20px] border border-edge-faint bg-surface-card shadow-popover"
         style={{ maxHeight: collapsed ? 'none' : '60vh' }}>
         {/* Head band. Clicking it folds the card, but that is a mouse shortcut for
             the chevron button, a real button with a name that does the same thing.
@@ -175,7 +182,7 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
             unlabelled tab stop wrapped around the rename input and the buttons. */}
         <div role="presentation" onClick={() => toggleCollapse()}
           className={`flex flex-none cursor-pointer items-center gap-3 px-4 ${collapsed ? 'py-2.5' : 'border-b border-edge-faint py-3.5'}`}
-          style={{ background: NEUTRAL_TINT }}>
+          style={{ background: 'var(--bg-selected)' }}>
           <span className={`grid flex-none place-items-center rounded-[14px] bg-surface-card text-content shadow-sm transition-all ${collapsed ? 'h-9 w-9' : 'h-[46px] w-[46px]'}`}>
             <Calendar size={collapsed ? 16 : 20} strokeWidth={1.9} />
           </span>
@@ -199,7 +206,7 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
               </div>
             ) : (
               <div className="flex min-w-0 items-center gap-1">
-                <span className="truncate font-bold tracking-[-0.01em] text-content" style={fs(17, 'subtitle')}>{heading.primary}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere] font-bold tracking-[-0.01em] text-content" style={fs(17, 'subtitle')}>{heading.primary}</span>
                 {canEditDays && onUpdateDayTitle && (
                   <Tooltip label={t('common.edit')}>
                     <button type="button" onClick={startRename} aria-label={t('common.edit')}
@@ -263,7 +270,7 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
         </div>
       </div>
 
-      <HotelPickerModal mode={showHotelPicker} onClose={() => setShowHotelPicker(false)} onSave={() => { void saveHotelPicker() }}
+      <HotelPickerModal stay={showHotelPicker==='edit'?accommodation:null} mode={showHotelPicker} onClose={() => setShowHotelPicker(false)} onSave={changes => { void saveHotelPicker(changes) }}
         days={days} categories={categories} places={places}
         hotelDayRange={hotelDayRange} setHotelDayRange={setHotelDayRange}
         hotelForm={hotelForm} setHotelForm={setHotelForm}
@@ -316,7 +323,7 @@ function DayWeather({ weather, loading, isFahrenheit, placeName }: { weather: We
     <section className="flex flex-col gap-2.5">
       {/* Which place the forecast is for — on a roadtrip "the day's weather"
           is ambiguous without it (#2167). */}
-      {placeName && <Eyebrow>{t('day.weatherFor', { name: placeName })}</Eyebrow>}
+      {placeName && <Eyebrow>{weather.type === 'climate' ? placeName : t('day.weatherFor', { name: placeName })}</Eyebrow>}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-surface-card text-content shadow-sm">
           <WIcon main={weather.main} size={20} />
@@ -367,7 +374,7 @@ function DayWeather({ weather, loading, isFahrenheit, placeName }: { weather: We
         </div>
       )}
 
-      {weather.type === 'climate' && <p className="m-0 italic text-content-faint" style={fs(10.5)}>{t('day.climateHint')}</p>}
+      {weather.type === 'climate' && <p className="m-0 italic text-content-faint" style={fs(10.5)}>{t('day.weatherHistory')}</p>}
     </section>
   )
 }
@@ -514,9 +521,10 @@ function AccommodationCard({ acc, day, linked, canEdit, onEdit, onRemove, onOpen
 }
 
 interface HotelPickerModalProps {
+  stay?:Accommodation|null
   mode: HotelPickerMode
   onClose: () => void
-  onSave: () => void
+  onSave: (changes:{notes?:string}) => void
   days: Day[]
   categories: Category[]
   places: Place[]
@@ -530,20 +538,39 @@ interface HotelPickerModalProps {
 }
 
 /** The stay editor: which days, the times, the code, and the place to sleep at. */
-function HotelPickerModal({ mode, onClose, onSave, days, categories, places, hotelDayRange, setHotelDayRange,
+function HotelPickerModal({ stay,mode, onClose, onSave, days, categories, places, hotelDayRange, setHotelDayRange,
   hotelForm, setHotelForm, hotelCategoryFilter, setHotelCategoryFilter, onSelectPlace }: HotelPickerModalProps) {
   const { t, locale } = useTranslation()
   const titleId = useId()
+  const booking=useStayBooking(!!mode,stay?.id,stay?.notes)
   const codeId = useId()
   const startId = useId()
   const endId = useId()
+  const [query, setQuery] = React.useState('')
+  const [hotelsOnly, setHotelsOnly] = React.useState(false)
+  useEffect(() => {
+    setQuery('')
+    setHotelsOnly(false)
+    setHotelCategoryFilter('')
+  }, [mode, stay?.id, setHotelCategoryFilter])
   if (!mode) return null
 
   const dayLabel = (d: Day, i: number) => d.title || t('planner.dayN', { n: i + 1 })
   const dayOptions = stayDayOptions(days, t, locale)
   const position = (id: number | undefined) => days.findIndex(d => d.id === id)
   const allDays = hotelDayRange.start === days[0]?.id && hotelDayRange.end === days[days.length - 1]?.id
+  const terms = query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean)
+  const hotelPattern = /住宿|飯店|酒店|旅館|旅店|民宿|旅舍|公寓|溫泉宿|ホテル|ゲストハウス|hotel|hostel|ryokan|resort|lodging|guest ?house|accommodation|\binn\b/i
+  const hotelCategories = new Set(categories.filter(c => hotelPattern.test(c.name)).map(c => c.id))
+  const rank = (p: Place) => p.id === hotelForm.place_id ? 2 :
+    (p.category_id != null && hotelCategories.has(p.category_id)) || hotelPattern.test(p.name) ? 1 : 0
   const filtered = stayPlaceChoices<Place>(places, hotelForm.place_id, hotelCategoryFilter || null)
+    .filter(p => {
+      if (hotelsOnly && !rank(p)) return false
+      const text = [p.name, p.address].join(' ').normalize('NFKC').toLowerCase()
+      return terms.every(term => text.includes(term))
+    })
+    .sort((a, b) => rank(b) - rank(a))
   const setTime = (field: 'check_in' | 'check_in_end' | 'check_out') => (v: string) => setHotelForm(f => ({ ...f, [field]: v }))
   const picked = places.find(p => p.id === hotelForm.place_id) ?? null
   const startAt = position(hotelDayRange.start)
@@ -594,7 +621,7 @@ function HotelPickerModal({ mode, onClose, onSave, days, categories, places, hot
         <DialogFooter>
           <FooterSpacer />
           <DialogButton onClick={onClose}>{t('common.cancel')}</DialogButton>
-          <DialogButton variant="primary" onClick={onSave} disabled={!hotelForm.place_id}>{t('common.save')}</DialogButton>
+          <DialogButton variant="primary" onClick={()=>onSave(booking.changes)} disabled={!hotelForm.place_id||booking.invalid}>{t('common.save')}</DialogButton>
         </DialogFooter>
       )}
     >
@@ -640,6 +667,7 @@ function HotelPickerModal({ mode, onClose, onSave, days, categories, places, hot
             <BookingCodeInput id={codeId} value={hotelForm.confirmation} onChange={e => setHotelForm(f => ({ ...f, confirmation: e.target.value }))}
               placeholder="ABC-12345" className={INPUT} />
           </EditorField>
+          {booking.fields}
         </div>
       </DialogSection>
 
@@ -648,15 +676,25 @@ function HotelPickerModal({ mode, onClose, onSave, days, categories, places, hot
           <PillSelect<string>
             value={hotelCategoryFilter ? String(hotelCategoryFilter) : ''}
             options={categoryOptions}
-            onChange={v => setHotelCategoryFilter(v ? Number(v) : '')}
+            onChange={v => { setHotelsOnly(false); setHotelCategoryFilter(v ? Number(v) : '') }}
             label={t('places.formCategory')}
             quiet
           />
         ) : undefined}>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <input type="search" className={INPUT + ' min-w-0 flex-1 basis-56'} aria-label="搜尋住宿名稱或地址"
+            placeholder="搜尋住宿名稱或地址" value={query} onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />
+          <button type="button" aria-pressed={hotelsOnly} onClick={() => { setHotelCategoryFilter(''); setHotelsOnly(!hotelsOnly) }}
+            className="min-h-10 rounded-xl bg-surface-secondary px-3 text-sm font-semibold text-content aria-pressed:bg-accent aria-pressed:text-accent-text">只看住宿</button>
+          <span aria-live="polite" className="text-sm text-content-secondary">{filtered.length} 筆</span>
+          {(query || hotelsOnly || hotelCategoryFilter) && <button type="button" className="px-2 py-2 text-sm underline"
+            onClick={() => { setQuery(''); setHotelsOnly(false); setHotelCategoryFilter('') }}>清除篩選</button>}
+        </div>
         {filtered.length === 0 ? (
-          <p className="m-0 rounded-[14px] border border-dashed border-edge px-4 py-6 text-center text-content-faint" style={fs(12, 'body')}>{t('day.noPlacesForHotel')}</p>
+          <p className="m-0 rounded-[14px] border border-dashed border-edge px-4 py-6 text-center text-content-faint" style={fs(12, 'body')}>{query || hotelsOnly || hotelCategoryFilter ? '沒有符合條件的地點，請換個關鍵字或清除篩選。' : t('day.noPlacesForHotel')}</p>
         ) : (
-          <div className="flex max-h-[300px] flex-col gap-1 overflow-y-auto rounded-[14px] border border-edge-faint bg-surface-secondary p-1.5">
+          <div key={JSON.stringify([query, hotelsOnly, hotelCategoryFilter])} className="flex max-h-[300px] flex-col gap-1 overflow-y-auto rounded-[14px] border border-edge-faint bg-surface-secondary p-1.5">
             {filtered.map(p => {
               const on = hotelForm.place_id === p.id
               const cat = categories.find(c => c.id === p.category_id)
