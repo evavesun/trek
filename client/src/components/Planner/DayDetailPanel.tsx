@@ -99,7 +99,7 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
   const {
     weather, loading, accommodation, setAccommodation, dayAccommodations,
     showHotelPicker, setShowHotelPicker,
-    hotelDayRange, setHotelDayRange, hotelCategoryFilter, setHotelCategoryFilter,
+    hotelDayRange, setHotelDayRange,
     hotelForm, setHotelForm, handleSelectPlace, handleSaveAccommodation, handleUpdateAccommodation,
     handleRemoveAccommodation,
   } = useDayDetail(day, days, tripId, lat, lng, language, onAccommodationChange)
@@ -270,11 +270,10 @@ export default function DayDetailPanel({ day, days, places, categories = [], tri
         </div>
       </div>
 
-      <HotelPickerModal stay={showHotelPicker==='edit'?accommodation:null} mode={showHotelPicker} onClose={() => setShowHotelPicker(false)} onSave={changes => { void saveHotelPicker(changes) }}
+      <HotelPickerModal key={showHotelPicker === 'edit' ? accommodation?.id : String(showHotelPicker)} stay={showHotelPicker==='edit'?accommodation:null} mode={showHotelPicker} onClose={() => setShowHotelPicker(false)} onSave={changes => { void saveHotelPicker(changes) }}
         days={days} categories={categories} places={places}
         hotelDayRange={hotelDayRange} setHotelDayRange={setHotelDayRange}
         hotelForm={hotelForm} setHotelForm={setHotelForm}
-        hotelCategoryFilter={hotelCategoryFilter} setHotelCategoryFilter={setHotelCategoryFilter}
         onSelectPlace={handleSelectPlace} />
     </div>
   )
@@ -532,14 +531,12 @@ interface HotelPickerModalProps {
   setHotelDayRange: React.Dispatch<React.SetStateAction<HotelDayRange>>
   hotelForm: HotelForm
   setHotelForm: React.Dispatch<React.SetStateAction<HotelForm>>
-  hotelCategoryFilter: number | ''
-  setHotelCategoryFilter: (id: number | '') => void
   onSelectPlace: (placeId: number) => void
 }
 
 /** The stay editor: which days, the times, the code, and the place to sleep at. */
 function HotelPickerModal({ stay,mode, onClose, onSave, days, categories, places, hotelDayRange, setHotelDayRange,
-  hotelForm, setHotelForm, hotelCategoryFilter, setHotelCategoryFilter, onSelectPlace }: HotelPickerModalProps) {
+  hotelForm, setHotelForm, onSelectPlace }: HotelPickerModalProps) {
   const { t, locale } = useTranslation()
   const titleId = useId()
   const booking=useStayBooking(!!mode,stay?.id,stay?.notes)
@@ -548,11 +545,7 @@ function HotelPickerModal({ stay,mode, onClose, onSave, days, categories, places
   const endId = useId()
   const [query, setQuery] = React.useState('')
   const [hotelsOnly, setHotelsOnly] = React.useState(false)
-  useEffect(() => {
-    setQuery('')
-    setHotelsOnly(false)
-    setHotelCategoryFilter('')
-  }, [mode, stay?.id, setHotelCategoryFilter])
+  const [hotelCategoryFilter, setHotelCategoryFilter] = React.useState<number | ''>('')
   if (!mode) return null
 
   const dayLabel = (d: Day, i: number) => d.title || t('planner.dayN', { n: i + 1 })
@@ -686,9 +679,9 @@ function HotelPickerModal({ stay,mode, onClose, onSave, days, categories, places
             placeholder="搜尋住宿名稱或地址" value={query} onChange={e => setQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />
           <button type="button" aria-pressed={hotelsOnly} onClick={() => { setHotelCategoryFilter(''); setHotelsOnly(!hotelsOnly) }}
-            className="min-h-10 rounded-xl bg-surface-secondary px-3 text-sm font-semibold text-content aria-pressed:bg-accent aria-pressed:text-accent-text">只看住宿</button>
-          <span aria-live="polite" className="text-sm text-content-secondary">{filtered.length} 筆</span>
-          {(query || hotelsOnly || hotelCategoryFilter) && <button type="button" className="px-2 py-2 text-sm underline"
+            className="min-h-10 rounded-xl bg-surface-secondary px-3 text-body font-semibold text-content aria-pressed:bg-accent aria-pressed:text-accent-text">只看住宿</button>
+          <span aria-live="polite" className="text-body text-content-secondary">{filtered.length} 筆</span>
+          {(query || hotelsOnly || hotelCategoryFilter) && <button type="button" className="px-2 py-2 text-body underline"
             onClick={() => { setQuery(''); setHotelsOnly(false); setHotelCategoryFilter('') }}>清除篩選</button>}
         </div>
         {filtered.length === 0 ? (

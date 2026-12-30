@@ -13,7 +13,7 @@ import { movingTimeLabel } from '../Tours/tourFacts';
 import { formatPlannedTourDuration, plannedTotalText, type TourPlannedTimes } from '../Tours/tourPresentation';
 import { WalkProgressPill } from '../Tours/walk/WalkStations';
 import { TimePill } from './planParts';
-import { stopDescription } from './StopGuide';
+import { stopDescription } from './stopNotes';
 
 type DayRowTourTimes = TourPlannedTimes & { tour?: TourListItem };
 

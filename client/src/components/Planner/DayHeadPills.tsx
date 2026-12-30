@@ -14,7 +14,8 @@ export function DayHeadPills({
   pendingStays,
   reservations,
   label,
-  onEditStay, onPlaceClick,
+  onEditStay,
+  onPlaceClick,
   onOpenBooking,
   onOpenRental,
 }: {

@@ -137,11 +137,6 @@
   flex-direction: row !important;
   gap: 4px !important;
 }
-.stop-row .dp-row-actions .reorder-buttons,
-.stop-row .dp-row-actions button {
-  opacity: 1;
-  pointer-events: auto;
-}
 .stop-row .dp-row-actions button {
   display: grid;
   place-items: center;
@@ -206,7 +201,8 @@
   font-size: var(--trip-title, 17px);
 }
 
-.stop-meta, .stop-category {
+.stop-meta,
+.stop-category {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -216,7 +212,9 @@
   margin-bottom: 4px;
   column-gap: 10px;
 }
-.stop-meta .stop-time { margin: 0; }
+.stop-meta .stop-time {
+  margin: 0;
+}
 .stop-category {
   color: var(--text-secondary);
   font-size: calc(13px * var(--fs-scale-body, 1));
@@ -224,11 +222,18 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.stop-category svg { flex: none; }
-.stop-mobile .stop-category { color: var(--m-muted); }
-.stop-main .stop-guide > div, .stop-mobile .stop-guide > div {
+.stop-category svg {
+  flex: none;
+}
+.stop-mobile .stop-category {
+  color: var(--m-muted);
+}
+.stop-main .stop-guide > div,
+.stop-mobile .stop-guide > div {
   background: transparent;
   border: 0;
   padding: 0;
 }
-.stop-guide .stop-reminder .stop-copy { min-width: 0; }
+.stop-guide .stop-reminder .stop-copy {
+  min-width: 0;
+}

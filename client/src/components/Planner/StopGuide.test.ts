@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readGuide, writeGuide } from './StopGuide';
+import { readGuide, writeGuide } from './stopNotes';
 describe('stop directions', () => {
   it('keeps ordinary multiline notes intact', () => {
     for (const text of ['', 'A\nB', 'Exit 4', '🚇 Metro\n↗ North']) expect(writeGuide(readGuide(text))).toBe(text);

@@ -17,7 +17,7 @@ import { LazyPanel } from './LazyPanel'
 import type { useTripPlanner } from './useTripPlanner'
 import type { useTripPlannerPage } from './useTripPlannerPage'
 import TourMapFocusBar from '../../components/Tours/TourMapFocusBar'
-import { tourFocusMapProps } from './useTourMapFocus'
+import { tourFocusMapProps } from '../../components/Tours/useTourMapFocus'
 
 type Planner = ReturnType<typeof useTripPlanner>
 type PageState = ReturnType<typeof useTripPlannerPage>

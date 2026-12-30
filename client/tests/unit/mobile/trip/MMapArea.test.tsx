@@ -20,9 +20,9 @@ import { fireEvent } from '../../../helpers/render'
 
 it('shows only a tour and its stops, with working details and return controls', () => {
   const tourMapFocus = {
-    placeId: 42, name: 'Umeda walk', key: 'tour:42:1', places: [],
+    centerRequest: 0, assignmentId: null, placeId: 42, name: 'Umeda walk', key: 'tour:42:1', places: [],
     route: [[[34.7, 135.5], [34.71, 135.51]]], routeColors: [{ line: 'green', casing: 'green' }],
-    stops: [{ id: 'a', lat: 34.7, lng: 135.5, name: 'Cafe', label: '1', linkedPlaceId: null }],
+    stops: [{ id: 'a', lat: 34.7, lng: 135.5, name: 'Cafe', label: '1', linkedPlaceId: null, hours: null, stay: null }],
     focusPoints: [[34.7, 135.5], [34.71, 135.51]], selectedStop: null, loading: false, failed: false,
   } as NonNullable<TripPlanner['tourMapFocus']>
   const closeTourMap = vi.fn(), openTourMapDetails = vi.fn(), selectTourMapStop = vi.fn()

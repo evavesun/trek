@@ -33,7 +33,7 @@
 .plan-inspector footer button {
   padding-inline: 10px;
 }
-.plan-inspector [data-testid="inspector-scroll"] {
+.plan-inspector [data-testid='inspector-scroll'] {
   flex: 1 1 auto;
   overflow-wrap: anywhere;
 }
@@ -67,7 +67,7 @@
 .plan-rail .plan-day .stop-row {
   border-radius: 8px !important;
 }
-.plan-rail .border-b button.bg-accent[aria-haspopup="dialog"] {
+.plan-rail .border-b button.bg-accent[aria-haspopup='dialog'] {
   background: transparent;
   color: var(--selection-ink);
   box-shadow: none;
@@ -76,6 +76,6 @@
 }
 @media (min-width: 768px) {
   .dark .plan-workspace :is(.maplibregl-canvas, .leaflet-tile-pane) {
-    filter: brightness(.72) saturate(.75);
+    filter: brightness(0.72) saturate(0.75);
   }
 }

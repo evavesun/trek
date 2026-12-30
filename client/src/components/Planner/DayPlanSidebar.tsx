@@ -1,4 +1,6 @@
-import { useTravelPlan, LegSummary } from './TravelPlan'
+import InlineTour from './InlineTour'
+import { useTravelPlan } from './useTravelPlan'
+import { LegSummary } from './TravelPlan'
 import { StopGuide, StopMeta, StopTime } from './StopGuide'
 import { useRoadtripSettings } from '../../hooks/useRoadtripSettings'
 import { isServiceStopType } from '../Roadtrip/roadtripModel'
@@ -10,13 +12,12 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallba
 import { avatarSrc } from '../../utils/avatarSrc'
 import { safeHttpUrl } from '../../utils/safeUrl'
 import { ChevronDown, ChevronRight, ChevronUp, Compass, RotateCcw, ExternalLink, Pencil, GripVertical, Ticket, Plus, FileText, Trash2, Car, Lock, Hotel, Eraser, Route as RouteIcon, RouteOff, Bookmark, TramFront, Zap, MapPin, Globe } from 'lucide-react'
-import type { PlannedTransitLeg } from './transitLeg'
 import { useTransitLegPlanner } from './useTransitLegPlanner'
 import { WalkLateLine } from '../Tours/walk/WalkTransitNote'
 import { TourOverrunLine } from '../Tours/TourDayTimeParts'
 import { dayItemOverrun } from '../Tours/tourDayTime'
 import { optimizeRoute, generateGoogleMapsUrl, generateCoMapsUrl } from '../Map/RouteCalculator'
-import { dayViaLookup, type ViasByDay } from '../../utils/dayRouteVias'
+import { dayViaLookup } from '../../utils/dayRouteVias'
 import { routeLeg, type LegEnd } from '../Map/dayRouteLeg'
 import GoogleMapsIcon from '../shared/GoogleMapsIcon'
 import PlaceAvatar from '../shared/PlaceAvatar'
@@ -39,7 +40,7 @@ import { useTranslation } from '../../i18n'
 import { routeModeIcon, useRouteModeOptions } from './routeModes'
 import { Tooltip } from '../shared/Tooltip'
 import { NEUTRAL_TINT, fs } from '../shared/DialogShell'
-import { BarButton, MoreButton, SoftPill, TimePill, tintOf } from './planParts'
+import { BarButton, MoreButton, SoftPill, tintOf } from './planParts'
 import './dayPlanRows.css'
 
 import { TypeTile } from './bookings/bookingParts'
@@ -72,7 +73,7 @@ import { manualTransitForLeg, manualTransitSegment } from '../../utils/manualTra
 import { resolveLegMode } from './legMode'
 import { useLegModeActions } from './useLegModeActions'
 import { dayExportStops, fillAroundLocked } from './dayRoute'
-import { projectDayItinerary, projectedById, type TourStageStops } from '../Map/dayTourProjection'
+import { projectDayItinerary, projectedById } from '../Map/dayTourProjection'
 import type { DayRoutePoint } from '../Map/dayRoutePlan'
 import { usePluginDaySchedule, usePluginDayTints, dayTintBackground, dayTinted, PluginDayScheduleRow, formatScheduleMinutes } from '../Plugins/PluginDaySchedule'
 import { MobileAddPlaceButton } from './DayPlanSidebarMobileAddPlaceButton'
@@ -83,117 +84,14 @@ import { DayPlanSidebarTimeConfirmModal } from './DayPlanSidebarTimeConfirmModal
 import { DayPlanSidebarTransportDetailModal } from './DayPlanSidebarTransportDetailModal'
 import { TransitTitle, TransitLegChips, TransitItineraryInline } from './transitDisplay'
 import { DayPlanSidebarFooter } from './DayPlanSidebarFooter'
-import type { DayAddControls } from '../../utils/dayAdd'
-import type { DayDeleteQuestion } from '../../utils/dayImpactLines'
-import type { Trip, Day, Place, Category, Assignment, Accommodation, Reservation, AssignmentsMap, RouteResult, RouteSegment, DayNote } from '../../types'
-import type { TourPlannedTimes } from '../Tours/tourPresentation'
-import type { TourMapFocus } from '../../pages/tripPlanner/useTourMapFocus'
-import type { TourListItem } from '@trek/shared'
+import type { Day, Place, Assignment, Accommodation, Reservation, RouteSegment, DayNote } from '../../types'
 import { TourDayRowAvatar } from '../Tours/TourDayRowFacts'
 import { DayPlanPlaceSubline } from './DayPlanPlaceSubline'
 import { DAY_HEAD_DROP, DAY_HEAD_HOVER, DAY_HEAD_SELECTED, LOCKED_ROW, ROUTE_TOOL, ROW_ROUND } from './dayPlanSurfaces'
 
-export interface DayPlanSidebarProps {
-  tripId: number
-  trip: Trip
-  days: Day[]
-  places: Place[]
-  tourPlaceIds?: ReadonlySet<number>
-  plannedTourDurations?: ReadonlyMap<number, TourPlannedTimes & { tour?: TourListItem }>
-  /** MDT-02: where the stages of the trip's multi-day tours run, so a day holding one routes to that stage. */
-  tourStageStops?: TourStageStops
-  categories: Category[]
-  assignments: AssignmentsMap
-  selectedDayId: number | null
-  selectedPlaceId: number | null
-  selectedAssignmentId: number | null
-  onSelectDay: (dayId: number | null, skipFit?: boolean) => void
-  tourFocus?: TourMapFocus | null
-  focusTour?: (id: number, assignmentId: number, stage?: string | null) => void
-  selectStop?: (id: string) => void
-  closeFocus?: () => void
-  onPlaceClick: (placeId: number | null, assignmentId?: number | null) => void
-  onDayDetail: (day: Day | null) => void
-  accommodations?: Accommodation[]
-  onReorder: (dayId: number, orderedIds: number[]) => void
-  onReorderDays?: (orderedIds: number[]) => void
-  onAddDay?: (position?: number) => void
-  /** The planner's add controls, for the second "Add with date" button on a trip with dates. */
-  dayAdd?: DayAddControls
-  /** Asks to delete a day from the reorder dialog; the planner owns the question. */
-  onDeleteDay?: (dayId: number) => void
-  /** The open delete question, which the reorder dialog asks in place of its list. */
-  deleteDayQuestion?: DayDeleteQuestion | null
-  /** Asks to take every place off a day (#2470); the planner owns the question. */
-  onClearDay?: (dayId: number) => void
-  /** Renaming lives in the day-detail panel (#1065); the sidebar only forwards the prop. */
-  onUpdateDayTitle: (dayId: number, title: string) => void
-  /** The day route is computed by the planner page itself; kept for the existing call sites. */
-  onRouteCalculated: (route: RouteResult | null) => void
-  onAssignToDay: (placeId: number, dayId: number, position?: number) => void
-  /**
-   * Moves a stop over from another day, at a row index of that day or at its end, and
-   * keeps the vias drawn on that day on their legs. Without it the list moves the stop
-   * in the store and leaves the vias as they are.
-   */
-  onMoveToDay?: (assignmentId: number, fromDayId: number, toDayId: number, position?: number) => Promise<void>
-  onRemoveAssignment: (dayId: number, assignmentId: number) => void
-  onEditPlace: (place: Place, assignmentId?: number) => void
-  onDeletePlace: (placeId: number) => void
-  reservations?: Reservation[]
-  visibleConnectionIds?: number[]
-  onToggleConnection?: (reservationId: number) => void
-  allConnectionsShown?: boolean
-  onToggleAllConnections?: () => void
-  externalTransportDetail?: Reservation | null
-  onExternalTransportDetailHandled?: () => void
-  onAddReservation: (dayId: number) => void
-  onNavigateToFiles?: () => void
-  routeShown?: boolean
-  routeProfile?: string
-  roadtripViasByDay?: ViasByDay
-  onToggleRoute?: () => void
-  onSetRouteProfile?: (profile: string) => void
-  onAddPlace?: () => void
-  onAddPlaceToDay?: (placeId: number, dayId: number) => void
-  /** Open the place form already pointed at this day, to create a new place there. */
-  onCreatePlaceForDay?: (dayId: number) => void
-  onExpandedDaysChange?: (expandedDayIds: Set<number>) => void
-  /** `dayIds`: the days the step acts on, so deleting one of them drops it. */
-  pushUndo?: (label: string, undoFn: () => Promise<void> | void, dayIds?: number[], placeIds?: number[]) => void
-  canUndo?: boolean
-  lastActionLabel?: string | null
-  onUndo?: () => void
-  onRouteRefresh?: () => void
-  onAddTransport?: (dayId: number) => void
-  /** Opens the day's details with the stay editor up, to add an accommodation from the day's "+". */
-  onAddAccommodation?: (day: Day, stay?: Accommodation) => void
-  /** Opens the public-transit route search for a day (#1065). */
-  onPlanTransit?: (dayId: number) => void
-  /**
-   * Opens the public-transit search pre-filled for a single leg (#1281 follow-up):
-   * the leg's origin and destination endpoints plus the origin's departure time,
-   * so "public transport" becomes an option on any connector, not just the day header.
-   * Between two city walks it carries what the search says of them (CW-08).
-   */
-  onPlanTransitLeg?: (leg: PlannedTransitLeg) => void
-  /** Opens the journey view for a saved transit entry (#1065). */
-  onOpenTransit?: (reservation: Reservation) => void
-  onEditTransport?: (reservation: Reservation) => void
-  onEditReservation?: (reservation: Reservation) => void
-  /**
-   * Shows a booking's detail. Given, a booking row and a rental pill open that
-   * detail for every booking, transit included, and its Edit leads on to the
-   * editor; without it they open what they always opened.
-   */
-  onOpenBooking?: (reservation: Reservation) => void
-  onAddBookingToAssignment?: (dayId: number, assignmentId: number) => void
-  initialScrollTop?: number
-  onScrollTopChange?: (top: number) => void
-  /** Mobile: show the route tools footer (Route toggle / Optimize / travel profile) on expanded days, since selecting a day closes the sheet */
-  showRouteToolsWhenExpanded?: boolean
-  isMobile?: boolean
-}
+import type { DayPlanSidebarProps } from './dayPlanSidebarTypes'
+import { UnroutedLeg } from './UnroutedLeg'
+export type { DayPlanSidebarProps } from './dayPlanSidebarTypes'
 
 /**
  * Day-plan state + behaviour: expand/collapse, inline title edit, route legs +
@@ -404,10 +302,6 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
     }
   }, [draggingId, dropTargetKey, dragOverDayId])
 
-  // Initialize missing transport positions outside of render to avoid setState-during-render
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { days.forEach(day => initTransportPositions(day.id)) }, [days, reservations])
-
   const toggleDay = (dayId, e) => {
     e.stopPropagation()
     setExpandedDays(prev => {
@@ -518,6 +412,10 @@ function useDayPlanSidebar(props: DayPlanSidebarProps) {
       }))
     })
   }
+
+  // Initialize missing transport positions outside of render to avoid setState-during-render
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { days.forEach(day => initTransportPositions(day.id)) }, [days, reservations])
 
   const getMergedItems = (dayId: number): MergedItem[] =>
     _getMergedItems({
@@ -1252,7 +1150,7 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
   const onClearDay = props.onClearDay
   // Below lg plan and places sit in separate tabs; tablets drag by long press (#1616).
   const dragDisabled = isMobile
-  const travel = useTravelPlan(tripId, assignments, (id,day,mode) => setLegMode(id,day,mode))
+
   const ctxMenu = useContextMenu()
   const ai = useAssistantMenu(tripId)
   const timeFormat = useSettingsStore(s => s.settings.time_format) || '24h'
@@ -1376,6 +1274,8 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
     }
     persistLegMode(assignmentId, mode)
   }
+
+  const travel = useTravelPlan(tripId, assignments, setLegMode)
 
   // The whole-day default (the Car/Foot picker). Persisted so it survives a reload,
   // and mirrored into routeProfile so the live map redraws at once. Legs that carry
@@ -1653,7 +1553,7 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                     </time>
                     {hasWeather && (
                       <div className="dp-date-weather whitespace-nowrap" style={fs(13, 'body')}>
-                        <WeatherWidget lat={wLat ?? null} lng={wLng ?? null} date={day.date} compact historyLabel={t('day.weatherHistory')} rainLabel={t('day.precipProb')} locationName={weatherName} />
+                        <WeatherWidget lat={wLat ?? null} lng={wLng ?? null} date={day.date ?? ''} compact historyLabel={t('day.weatherHistory')} rainLabel={t('day.precipProb')} locationName={weatherName} />
                       </div>
                     )}
                   </div>
@@ -1836,10 +1736,11 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                         const tourTimes = isTourPlace ? props.plannedTourDurations?.get(place.id) : undefined
                         const dayRowTour = tourTimes?.tour
                         const customLeg = travel.saved(day.id, assignment.id)
+                        const routeLeg = routeLegs[day.id]?.[assignment.id]
                         const cat = categories.find(c => c.id === place.category_id)
                         const isPlaceSelected = selectedAssignmentId ? assignment.id === selectedAssignmentId : place.id === selectedPlaceId
                         const isDraggingThis = draggingId === assignment.id
-                        const placeIdx = placeItems.findIndex(i => i.data.id === assignment.id)
+
 
                         const arrowMove = (direction: 'up' | 'down') => {
                           const m = getMergedItems(day.id)
@@ -1882,7 +1783,7 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                         }
                         const moveUp = (e) => { e.stopPropagation(); arrowMove('up') }
                         const moveDown = (e) => { e.stopPropagation(); arrowMove('down') }
-                        const tourOpen = !!isTourPlace && props.tourFocus?.assignmentId === assignment.id && props.tourFocus.placeId === place.id
+                        const tourOpen = !!isTourPlace && props.tourFocus?.assignmentId === assignment.id && props.tourFocus?.placeId === place.id
                         const selectPlace = () => {
                           if (isTourPlace) {
                             if (tourOpen) props.closeFocus?.()
@@ -2162,48 +2063,21 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                           </div>
                           {daySchedule.byAssignment[day.id]?.[assignment.id]?.map(si => <PluginDayScheduleRow key={`${si.pluginId}:${si.id}`} item={si} />)}
                           {customLeg && <LegSummary row={customLeg} edit={canEditDays ? e => { if (customLeg.mode === '大眾運輸') travel.openTransit(day.id, assignment.id); else openLegModeMenu(e, assignment.id, day.id) } : undefined} />}
-                          {!customLeg && !isMobile && !routeActive && !routeLegs[day.id]?.[assignment.id] && !assignment.route_excluded && (() => {
-                            const next = merged.slice(idx + 1).find(row => row.type !== 'note')
-                            if (next?.type !== 'place' || next.data.route_excluded || !next.data.place) return null
-                            const dest = next.data.place
-                            const saved = place.lat != null && place.lng != null && dest.lat != null && dest.lng != null
-                              ? manualTransitForLeg(reservations, day.id, { lat: place.lat, lng: place.lng },
-                                  { lat: dest.lat, lng: dest.lng }, { originId: assignment.id, targetId: next.data.id })
-                              : undefined
-                            const mode = assignment.leg_transport_mode ?? day.default_transport_mode ?? routeProfile ?? 'driving'
-                            const segment = saved ? manualTransitSegment(saved, { lat: place.lat!, lng: place.lng! }, { lat: dest.lat!, lng: dest.lng! }) : null
-                            const zh = locale.startsWith('zh')
-                            const duration = segment?.duration
-                              ? (zh ? '約 ' + segment.durationText.replace(' min', ' 分鐘') : segment.durationText)
-                              : (zh ? '車程未設定' : 'Duration not set')
-                            const departure = saved?.reservation_time?.match(/(?:^|T| )(\d{2}:\d{2})/)?.[1]
-                            const Icon = saved ? TramFront : routeModeIcon(mode)
-                            const label = saved ? t('transit.title') : routeProfileOptions.find(p => p.key === mode)?.label ?? mode
-                            return (
-                              <button type="button" disabled={!canEditDays}
-                                className="flex min-h-10 w-full items-center justify-center gap-2 text-content-secondary enabled:hover:text-content"
-                                style={fs(14, 'body')} title={t('dayplan.transportMode.change')}
-                                onClick={e => saved ? (travel.openTransit(day.id, assignment.id, saved) || onEditTransport?.(saved)) : openLegModeMenu(e, assignment.id, day.id)}>
-                                <Icon size={16} />
-                                {saved ? (
-                                  <span className="flex flex-wrap items-center justify-center gap-x-2">
-                                    <span>{label}</span>
-                                    <span className="font-semibold">{duration}</span>
-                                    {departure && <span>{departure}{zh ? ' 出發' : ' departure'}</span>}
-                                  </span>
-                                ) : <>{zh ? '前往下一站 · ' : ''}{label}</>}
-                                {canEditDays && <ChevronDown size={14} />}
-                              </button>
-                            )
-                          })()}
-                          {!customLeg && routeLegs[day.id]?.[assignment.id] && (canEditDays ? (
+                          {!customLeg && !isMobile && !routeActive && !routeLeg && !assignment.route_excluded && (
+                            <UnroutedLeg day={day} assignment={assignment} place={place}
+                              next={merged.slice(idx + 1).find(row => row.type !== 'note')}
+                              reservations={reservations} routeProfile={routeProfile} routeProfileOptions={routeProfileOptions}
+                              canEditDays={canEditDays} onOpen={e => openLegModeMenu(e, assignment.id, day.id)}
+                              onTransit={saved => { if (!travel.openTransit(day.id, assignment.id, saved)) onEditTransport?.(saved) }} />
+                          )}
+                          {!customLeg && routeLeg && (canEditDays ? (
                             <Tooltip label={t('dayplan.transportMode.change')} placement="top">
-                              <div role="button" tabIndex={0}  onClick={e => openLegModeMenu(e, assignment.id, day.id, routeLegs[day.id]![assignment.id])} onKeyDown={e => openLegMenuByKey(e, m => openLegModeMenu(m, assignment.id, day.id, routeLegs[day.id]![assignment.id]))} style={{ cursor: 'pointer' }} aria-label={t('dayplan.transportMode.change')}>
-                                <RouteConnector seg={routeLegs[day.id]![assignment.id]} profile={routeProfile} />
+                              <div role="button" tabIndex={0}  onClick={e => openLegModeMenu(e, assignment.id, day.id, routeLeg)} onKeyDown={e => openLegMenuByKey(e, m => openLegModeMenu(m, assignment.id, day.id, routeLeg))} style={{ cursor: 'pointer' }} aria-label={t('dayplan.transportMode.change')}>
+                                <RouteConnector seg={routeLeg} profile={routeProfile} />
                               </div>
                             </Tooltip>
                           ) : (
-                            <RouteConnector seg={routeLegs[day.id]![assignment.id]} profile={routeProfile} />
+                            <RouteConnector seg={routeLeg} profile={routeProfile} />
                           ))}
                           </React.Fragment>
                         )
@@ -2752,43 +2626,3 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
 })
 
 export default DayPlanSidebar
-
-
-function InlineTour({ focus, places, description, select }: {
-  focus: TourMapFocus; places: Place[]; description?: string | null; select: (id: string) => void
-}) {
-  const { locale } = useTranslation()
-  const zh = locale.startsWith('zh')
-  return (
-    <div className="mt-3 whitespace-normal break-words text-content" style={fs(14, 'body')}>
-      {description && <p className="mb-2 whitespace-pre-wrap">{description}</p>}
-      <ol>
-        {focus.stops.map(stop => {
-          const linked = places.find(p => p.id === stop.linkedPlaceId)
-          const active = focus.selectedStop?.id === stop.id
-          return (
-            <li key={stop.id}>
-              <button type="button" aria-pressed={active}
-                className="flex w-full items-start gap-2 rounded-lg px-1 py-2 text-left hover:bg-surface-secondary"
-                style={{ backgroundColor: active ? 'var(--bg-selected)' : undefined, minHeight: 44 }}
-                onClick={event => { event.stopPropagation(); select(stop.id) }}>
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 font-semibold text-white">{stop.label}</span>
-                <span className="min-w-0 flex-1">
-                  <strong>{stop.name}</strong>
-                  {!!stop.stay && <span className="ml-2">{stop.stay} {zh ? '分鐘' : 'min'}</span>}
-                  {stop.hours && <span className="block">{stop.hours}</span>}
-                  {linked?.address && <span className="block">{linked.address}</span>}
-                  {active && !linked?.address && <span className="block text-content-muted">{stop.lat.toFixed(5)}, {stop.lng.toFixed(5)}</span>}
-                </span>
-                <MapPin size={16} className="mt-1 shrink-0" />
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-      {!focus.stops.length && <p role="status">{focus.loading ? '...' : focus.failed
-        ? (zh ? '讀取失敗，請收合後重試' : 'Reopen to retry')
-        : (zh ? '尚無停靠點' : 'No stops saved')}</p>}
-    </div>
-  )
-}

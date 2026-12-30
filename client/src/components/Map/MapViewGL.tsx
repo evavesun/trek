@@ -56,27 +56,7 @@ import {
   addPlaceClusterLayers, drawClusterBubbles, expandCluster,
 } from './placeClusterLayers'
 
-type PlaceWithCoords = Place & { lat: number; lng: number }
-
-function hasValidCoords(place: Place): place is PlaceWithCoords {
-  return place.lat != null && place.lng != null && Number.isFinite(place.lat) && Number.isFinite(place.lng)
-}
-
-function isValidCoordinate(coord: [number, number] | null | undefined): coord is [number, number] {
-  return !!coord && Number.isFinite(coord[0]) && Number.isFinite(coord[1])
-}
-
-function buildPlaceClusterData(places: Place[]) {
-  return {
-    type: 'FeatureCollection' as const,
-    features: places.filter(hasValidCoords).map(place => ({
-      type: 'Feature' as const,
-      properties: { placeId: place.id },
-      geometry: { type: 'Point' as const, coordinates: [place.lng, place.lat] },
-    })),
-  }
-}
-
+import {type PlaceWithCoords, hasValidCoords, isValidCoordinate, buildPlaceClusterData} from './clusterData'
 
 // Stable identities for the omitted collection props. An inline `= []` / `= {}`
 // default allocates a fresh object on every render, and these props sit in the

@@ -1,25 +1,11 @@
-import { getCategoryIcon } from '../shared/categoryIcons';
 import { Clock3, Route, Signpost, StickyNote } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../../i18n';
+import { getCategoryIcon } from '../shared/categoryIcons';
 import MarkdownText from '../shared/MarkdownText';
 import './StopGuide.css';
 
-// Store optional directions as readable first lines so existing note sync,
-// export, and older clients still show the directions without a schema change.
-export function readGuide(value: string) {
-  const match = /^(?:🚇 → ([^\r\n]*)\r?\n)?(?:↗ → ([^\r\n]*)\r?\n)?/.exec(value + '\n');
-  return { via: match?.[1] ?? '', exit: match?.[2] ?? '', note: value.slice(match?.[0].length ?? 0) };
-}
-export function writeGuide({ via, exit, note }: ReturnType<typeof readGuide>) {
-  return [via && '🚇 → ' + via, exit && '↗ → ' + exit, note].filter(Boolean).join('\n');
-}
-
-export function stopDescription(raw?: string | null, notes?: string | null) {
-  const reminder = readGuide(notes ?? '').note.trim();
-  if (!reminder || !raw) return raw;
-  return raw.startsWith(reminder + ', ') ? raw.slice(reminder.length + 2) : raw === reminder ? null : raw;
-}
+import { readGuide, writeGuide } from './stopNotes';
 
 function useModeName(mode?: string | null) {
   const { t } = useTranslation();
@@ -76,13 +62,13 @@ export function GuideEditor({
       <label className="stop-notes-label">
         {t('places.assignmentNotes')}
         <textarea
-        id={id}
-        aria-label={t('places.assignmentNotes')}
-        className={areaClass}
-        rows={3}
-        placeholder={placeholder}
-        value={guide.note}
-        onChange={(e) => onChange(writeGuide({ ...guide, note: e.target.value }))}
+          id={id}
+          aria-label={t('places.assignmentNotes')}
+          className={areaClass}
+          rows={3}
+          placeholder={placeholder}
+          value={guide.note}
+          onChange={(e) => onChange(writeGuide({ ...guide, note: e.target.value }))}
         />
       </label>
     </div>
@@ -134,7 +120,10 @@ export function StopGuide({ notes, mode }: { notes?: string | null; mode?: strin
   );
 }
 
-export function StopMeta({ children, category }: {
+export function StopMeta({
+  children,
+  category,
+}: {
   children?: ReactNode;
   category?: { name?: unknown; icon?: string | null } | null;
 }) {
@@ -145,10 +134,12 @@ export function StopMeta({ children, category }: {
   return (
     <div className="stop-meta">
       {children}
-      {name && <span className="stop-category">
-        <Icon size={14} aria-hidden />
-        {name === 'Restaurant' ? t('reservations.type.restaurant') : name}
-      </span>}
+      {name && (
+        <span className="stop-category">
+          <Icon size={14} aria-hidden />
+          {name === 'Restaurant' ? t('reservations.type.restaurant') : name}
+        </span>
+      )}
     </div>
   );
 }

@@ -92,7 +92,7 @@ export default function LocationButton({ mode, error, errorCode, onClick, showLa
       }}
     >
       <Icon size={20} strokeWidth={mode === 'follow' ? 2.5 : 2} />
-      {showLabel && <span className="text-[14px] font-semibold">{action}</span>}
+      {showLabel && <span className="text-body font-semibold">{action}</span>}
     </button>
   )
 }

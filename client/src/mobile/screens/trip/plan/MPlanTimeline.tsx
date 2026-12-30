@@ -1,4 +1,5 @@
-import { useTravelPlan, LegSummary } from '../../../../components/Planner/TravelPlan'
+import { useTravelPlan } from '../../../../components/Planner/useTravelPlan'
+import { LegSummary } from '../../../../components/Planner/TravelPlan'
 import { useRef, useState, type MouseEvent } from 'react'
 import { Droplets, ArrowRight, BedDouble, CalendarDays, CalendarRange, ChevronRight, Compass, LogIn, LogOut, MapPin, Pencil, PencilLine, Route, Ticket, TrainFront, Undo2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -50,15 +51,18 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
   }
   const canEditPlaces = can('place_edit', trip)
   // Per-segment travel mode (#1281): tap a connector → pick the leg's mode.
+  const bottomLeg = tl.hotelLegs.bottom
   const legMenu = useContextMenu()
   const openLegMenu = (e: MouseEvent, assignmentId: number, seg?: RouteSegment) => {
     const saved = seg && planner.reservations.find(r => r.id === seg.manualTransitReservationId)
     if (saved) { tl.editTransport(saved); return }
     // Public transit sits under the road profiles, as on the desktop (#2398).
     const transitLeg = seg && tl.transitLegFor(seg)
-    legMenu.open(e, [...travel.options(tl.day!.id, assignmentId, seg?.duration), ...legModeMenuItems(
+    const activeDay = tl.day
+    if (!activeDay) return
+    legMenu.open(e, [...travel.options(activeDay.id, assignmentId, seg?.duration), ...legModeMenuItems(
       tl.routeModeOptions,
-      mode => { if (travel.openRoad(tl.day!.id,assignmentId,mode,seg?.mode === mode ? seg?.duration : undefined)) return; travel.reset(tl.day!.id, assignmentId); tl.setLegMode(assignmentId, mode) },
+      mode => { if (travel.openRoad(activeDay.id,assignmentId,mode,seg?.mode === mode ? seg?.duration : undefined)) return; travel.reset(activeDay.id, assignmentId); tl.setLegMode(assignmentId, mode) },
       t,
       transitLeg ? () => tl.planTransitLeg(transitLeg, assignmentId) : undefined,
     )])
@@ -272,21 +276,23 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
                   onEdit={() => shell.openSheet('note', { dayId: day.id, note: row.note })}
                 />
               )
-            case 'conn':
-              if (day && row.assignmentId != null) {
-                const leg = travel.saved(day.id, row.assignmentId)
-                if (leg) return <LegSummary mobile key={row.key} row={leg} edit={editing ? e => openLegMenu(e,row.assignmentId!,row.seg) : undefined} />
+            case 'conn': {
+              const { assignmentId } = row
+              if (day && assignmentId != null) {
+                const leg = travel.saved(day.id, assignmentId)
+                if (leg) return <LegSummary mobile key={row.key} row={leg} edit={editing ? e => openLegMenu(e,assignmentId,row.seg) : undefined} />
               }
               return <ConnRow key={row.key} seg={row.seg} onTap={editing
-                ? row.assignmentId != null ? e => openLegMenu(e, row.assignmentId!, row.seg) : undefined
+                ? assignmentId != null ? e => openLegMenu(e, assignmentId, row.seg) : undefined
                 : () => inspectLeg(row.seg)} />
+            }
           }
         })}
 
         {dayId != null && daySchedule.byPosition[dayId]?.end.map(si => <PlanScheduleRow key={`${si.pluginId}:${si.id}`} item={si} />)}
-        {tl.hotelLegs.bottom && (
-          <HotelConnRow seg={tl.hotelLegs.bottom.seg} name={tl.hotelLegs.bottom.name} placement="bottom"
-            onTap={() => inspectLeg(tl.hotelLegs.bottom!.seg)} />
+        {bottomLeg && (
+          <HotelConnRow seg={bottomLeg.seg} name={bottomLeg.name} placement="bottom"
+            onTap={() => inspectLeg(bottomLeg.seg)} />
         )}
 
         {tl.rows.length === 0 && !editing && (

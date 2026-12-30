@@ -1,4 +1,5 @@
-import { MobileTourStops, useMobileStopOrder } from './MobileTourStops'
+import { useMobileStopOrder } from './useMobileStopOrder'
+import { MobileTourStops } from './MobileTourStops'
 import { tourFitPadding } from '../../../../utils/tourFitPadding'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { MapViewAuto } from '../../../../components/Map/MapViewAuto'
@@ -21,7 +22,7 @@ import type { MMapAreaProps } from '../MTripShell'
 import type { Poi } from '../../../../components/Map/poiCategories'
 import type { ViewportPadding } from '../../../../utils/mapViewport'
 import TourMapFocusBar from '../../../../components/Tours/TourMapFocusBar'
-import { tourFocusMapProps } from '../../../../pages/tripPlanner/useTourMapFocus'
+import { tourFocusMapProps } from '../../../../components/Tours/useTourMapFocus'
 
 /** One array, so an explore set switched off does not move every pin on the stage. */
 const NO_POIS: Poi[] = []
@@ -451,14 +452,14 @@ export default function MMapArea({ planner, shell }: MMapAreaProps) {
           {destination && (
             <div className="pointer-events-auto mt-2 flex items-center gap-2 rounded-2xl bg-[color:var(--m-sheetop)] p-1 shadow-md">
               <select aria-label={zh ? '導航目的地' : 'Navigation destination'} value={destination.id}
-                className="h-11 min-w-0 flex-1 truncate bg-transparent px-2 text-[16px] font-semibold text-m-ink"
+                className="h-11 min-w-0 flex-1 truncate bg-transparent px-2 text-subtitle font-semibold text-m-ink"
                 onChange={e => planner.selectTourMapStop(e.target.value, false)}>
                 {tourFocus.stops.map(stop => <option className="bg-[color:var(--m-sheetop)]" key={stop.id} value={stop.id}>{stop.label}. {stop.name}</option>)}
               </select>
-              <a className="flex min-h-11 shrink-0 flex-col items-center justify-center rounded-xl bg-m-act px-3 text-[14px] font-bold leading-tight text-m-actfg"
+              <a className="flex min-h-11 shrink-0 flex-col items-center justify-center rounded-xl bg-m-act px-3 text-body font-bold leading-tight text-m-actfg"
                 href={`https://www.google.com/maps/dir/?api=1&destination=${destination.lat}%2C${destination.lng}&travelmode=walking&dir_action=navigate`}
                 target="_blank" rel="noopener noreferrer">
-                {zh ? '步行導航' : 'Walk'}<span className="text-[11px] font-medium">Google Maps</span>
+                {zh ? '步行導航' : 'Walk'}<span className="text-caption font-medium">Google Maps</span>
               </a>
             </div>
           )}

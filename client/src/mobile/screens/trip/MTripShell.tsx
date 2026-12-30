@@ -300,10 +300,12 @@ export default function MTripShell({
   }, [planner.selectedDayId, days, dayRail])
 
   const trTab = planner.activeTab
+  const { handleTabChange } = planner
+  const hasTrip = !!trip
 
   useEffect(() => {
-    if (trTab === 'tour-planner') planner.handleTabChange('plan')
-  }, [trTab, planner.handleTabChange])
+    if (trTab === 'tour-planner') handleTabChange('plan')
+  }, [trTab, handleTabChange])
 
   const setTrTab = (tabId: string) => {
     planner.handleTabChange(tabId)
@@ -438,7 +440,7 @@ export default function MTripShell({
       root.style.removeProperty('--plan-after-nav')
       root.style.removeProperty('--plan-after-dates')
     }
-  }, [trTab, isLoading, planner.splashDone, !!trip, days.length])
+  }, [trTab, isLoading, planner.splashDone, hasTrip, days.length])
 
   // Splash — same gate as the desktop page, in the mobile design language.
   if (planner.isLoading || !planner.splashDone) {
@@ -638,7 +640,7 @@ export default function MTripShell({
             </div>
             <div className="w-11 shrink-0">
               {view === 'plan' && mode !== 'browse' && planner.can('day_edit', trip) && (
-                <button type="button" className="min-h-[42px] w-full rounded-full bg-[color:var(--m-glass)] text-[15px] font-bold text-m-ink"
+                <button type="button" className="min-h-[42px] w-full rounded-full bg-[color:var(--m-glass)] text-body font-bold text-m-ink"
                   onClick={() => setTravelMode(mode === 'edit' ? 'go' : 'edit')}>
                   {mode === 'edit' ? '完成' : '編輯'}
                 </button>

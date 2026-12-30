@@ -83,7 +83,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
     startResizeLeft, startResizeRight, nudgeLeft, nudgeRight, resizeMin, resizeMax,
     selectedPlaceId, selectedAssignmentId, setSelectedPlaceId, selectAssignment,
     showDayDetail, setShowDayDetail, dayDetailCollapsed, setDayDetailCollapsed,
-    stayPickerDayId, setStayPickerDayId,
+    stayPickerDayId, setStayPickerDayId, editStayId, setEditStayId,
     showPlaceForm, setShowPlaceForm, editingPlace, setEditingPlace, setPlaceFormDayId,
     prefillCoords, editingAssignmentId, setEditingAssignmentId, setRoadtripStopKind,
     stopDraft, setStopDraft, saveStopDraft, saveStopDraftAsNight, stopDraftToForm, stopDraftDuplicate, reorderRoadtripStop,
@@ -165,7 +165,6 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
     setMobileSidebarOpen(null)
   } : undefined
 
-  const [editStayId,setEditStayId] = useState<number | undefined>(undefined)
   const [glMap, setGlMap] = useState<CompassMap | null>(null)
   const [tourPlacePreviewId, setTourPlacePreviewId] = useTourPlacePreview(
     JSON.stringify([activeTab, tripId, tourPlanner.mode.type, tourPlanner.editingPlaceId]),

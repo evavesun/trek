@@ -1,232 +1,18 @@
-import { Bus, Clock, TrainFront } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useAuthStore } from '../../store/authStore';
 import { useTripStore } from '../../store/tripStore';
-import { readManualTransit, manualTimeMinutes } from '../../utils/manualTransit';
-import type { Assignment, Reservation } from '../../types';
-
-type Leg = {
-  next?: number;
-  destination?: string;
-  mode: string;
-  minutes: string;
-  configured?: boolean;
-  note: string;
-  links: { name: string; url: string }[];
-  url: string;
-};
-function snapshot({ next, destination, mode, minutes, configured, note, links, url }: Leg): Leg {
-  return { next, destination, mode, minutes, configured, note, links, url };
+import { type Row, calculateDay, mapsLink, modes, read, referenceUrl, roads, updateLeg } from './travelSchedule';
+function useOpenDialog() {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof el.showModal === 'function') el.showModal();
+    else el.setAttribute('open', '');
+    return () => el.close?.();
+  }, []);
+  return ref;
 }
-function hasData(v: Leg) {
-  return Boolean(v.note || v.links?.length || v.minutes || v.url || v.mode);
-}
-function resolveLeg(old: Row | undefined, next: number | undefined, all: Assignment[]) {
-  if (!old || !next) return;
-  const match = [old, ...(old.history ?? [])].find((v) => v.next === next);
-  if (match) return { ...snapshot(match), warning: '' };
-  if (!hasData(old)) return;
-  const name = old.destination || all.find((a) => a.id === old.next)?.place?.name || '原目的地';
-  return { ...snapshot(old), warning: '下一站已變更，以下是前往「' + name + '」的舊資料，請確認後再套用。' };
-}
-type Row = {
-  history?: Leg[];
-  destination?: string;
-  warning?: string;
-  id: number;
-  next?: number;
-  name: string;
-  arrival: string;
-  departure: string;
-  stay: string;
-  configured?: boolean;
-  minutes: string;
-  mode: string;
-  url: string;
-  note: string;
-  links: { name: string; url: string }[];
-  lastArrival?: string;
-  lastDeparture?: string;
-};
-const modes = ['大眾運輸', '巴士', '步行', '開車', '騎自行車'];
-const mins = (v: string) => (v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : null);
-const clock = (n: number | null) =>
-  n == null ? '' : String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
-function referenceUrl(value: string) {
-  try {
-    const u = new URL(value);
-    return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password ? u.href : '';
-  } catch {
-    return '';
-  }
-}
-export function mapsLink(value: string) {
-  try {
-    const u = new URL(value.trim());
-    return u.protocol === 'https:' &&
-      !u.username &&
-      !u.password &&
-      !u.port &&
-      (['maps.app.goo.gl', 'maps.google.com', 'maps.google.com.tw', 'maps.google.co.jp'].includes(u.hostname) ||
-        (u.hostname === 'goo.gl' && u.pathname.startsWith('/maps/')) ||
-        (/^(www\.)?google\.(com|com\.tw|co\.jp)$/.test(u.hostname) && /^\/maps(\/|$)/.test(u.pathname)))
-      ? u.href
-      : '';
-  } catch {
-    return '';
-  }
-}
-export function calculateDay(rows: Pick<Row, 'arrival' | 'departure' | 'stay' | 'minutes'>[]) {
-  let next: number | null = null;
-  return rows.map((r, i) => {
-    const arrival: number | null = mins(r.arrival) ?? next;
-    const departure: number | null = mins(r.departure) ?? (arrival == null ? null : arrival + Number(r.stay));
-    let error = '';
-    if (arrival != null && next != null && arrival < next) error = '抵達時間早於上一段車程結束';
-    if (arrival != null && departure != null && departure < arrival) error = '出發時間早於抵達時間';
-    next = departure != null && r.minutes !== '' && i + 1 < rows.length ? departure + Number(r.minutes) : null;
-    if ([arrival, departure, next].some((n) => n != null && n >= 1440)) error = '已跨日，請改排到隔天';
-    return { arrival: clock(arrival), departure: clock(departure), error };
-  });
-}
-function read(key: string): Row[] {
-  try {
-    const rows = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(rows) ? rows : [];
-  } catch {
-    return [];
-  }
-}
-const roads: Record<string, string> = { driving: '開車', walking: '步行', cycling: '騎自行車' };
-export function useTravelPlan(
-  tripId: number | string,
-  assignments: Record<string, Assignment[]>,
-  applyMode?: (id: number, day: number, mode: string) => void
-) {
-  const user = useAuthStore((s) => s.user?.id);
-  const [draft, setDraft] = useState<{ day: number; id: number; originalMinutes: string; rows: Row[] } | null>(null);
-  const key = (day: number) => ['trek-legs-v1', user, tripId, day].join(':');
-  function list(day: number) {
-    return (assignments?.[String(day)] || [])
-      .filter((a) => a.place && a.accommodation_id == null && !a.route_excluded)
-      .sort((a, b) => a.order_index - b.order_index);
-  }
-  function saved(day: number, id: number) {
-    const row = read(key(day)).find((r) => r.id === id);
-    const all = list(day),
-      i = all.findIndex((a) => a.id === id);
-    if (i < 0 || !row) return;
-    const leg = resolveLeg(row, all[i + 1]?.id, all);
-    if (leg && hasData(leg)) return { ...row, ...leg };
-  }
-  function open(day: number, id: number, estimate: number | undefined, mode: string, source?: Reservation) {
-    const all = list(day);
-    const index = all.findIndex(a => a.id === id);
-    if (index < 0 || (source && !all[index + 1])) return false;
-    const previous = read(key(day));
-    const rows = all.map((a, i) => {
-      const old = previous.find((r) => r.id === a.id);
-      const next = all[i + 1]?.id;
-      const candidate = resolveLeg(old, next, all);
-      const leg = candidate?.warning && id !== a.id ? undefined : candidate;
-      const arrival = a.place?.place_time?.slice(0, 5) || '';
-      const departure = a.place?.end_time?.slice(0, 5) || '';
-      const auto = old && arrival === (old.lastArrival || '') && departure === (old.lastDeparture || '');
-      return {
-        id: a.id,
-        next,
-        destination: all[i + 1]?.place?.name,
-        warning: leg?.warning,
-        name: a.place?.name || '',
-        arrival: auto ? old.arrival : arrival,
-        departure: auto ? old.departure : departure,
-        lastArrival: old?.lastArrival,
-        lastDeparture: old?.lastDeparture,
-        stay: auto ? old.stay : '',
-        mode: (id === a.id && mode) || leg?.mode || '',
-        configured: leg?.configured,
-        minutes:
-          leg?.minutes ||
-          (!leg?.configured && id === a.id && estimate && estimate > 0 ? String(Math.ceil(estimate / 60)) : ''),
-        note: leg?.note ?? '',
-        links: leg?.links ?? [],
-        url: leg?.url || '',
-      };
-    });
-    const active = rows.find((row) => row.id === id)!;
-    if (source) {
-      const data = readManualTransit(source);
-      if (!data || (data.to_assignment_id != null && data.to_assignment_id !== active.next)) return false;
-      const minutes = data.duration_minutes ?? manualTimeMinutes(source.reservation_time, source.reservation_end_time);
-      active.minutes = minutes == null ? '' : String(Math.round(minutes));
-      active.departure = source.reservation_time?.match(/(?:^|T| )(\d{2}:\d{2})/)?.[1] || active.departure;
-      const notes = source.notes || '';
-      const url = notes.match(/https:\/\/www\.google\.com\/maps\/dir\/\?api=1\S*/)?.[0];
-      active.url = url && mapsLink(url) ? url : '';
-      active.note = notes.replace(active.url, '').trim();
-      active.links = [];
-      active.warning = '已帶入交通紀錄。儲存後每日行程會優先使用本機設定，交通頁的原紀錄會保留。';
-    }
-    const originalMinutes = active.warning
-      ? ''
-      : (resolveLeg(
-          previous.find((row) => row.id === id),
-          active.next,
-          all
-        )?.minutes ?? '');
-    setDraft({ day, id, rows, originalMinutes });
-    return true;
-  }
-  function options(day: number, id: number, estimate?: number) {
-    if (!list(day).some((a) => a.id === id)) return [];
-    return [
-      { label: '大眾運輸', icon: TrainFront, onClick: () => open(day, id, estimate, '大眾運輸') },
-      { label: '巴士', icon: Bus, onClick: () => open(day, id, estimate, '巴士') },
-      { label: '交通時間與停留設定', icon: Clock, onClick: () => open(day, id, estimate, '') },
-    ];
-  }
-  function reset(day: number, id: number) {
-    const rows = read(key(day));
-    if (rows.length)
-      localStorage.setItem(
-        key(day),
-        JSON.stringify(
-          rows.map((r) => {
-            const all = list(day),
-              next = all[all.findIndex((a) => a.id === id) + 1]?.id;
-            if (r.id !== id || !next) return r;
-            const clear = (v: Leg) => (v.next === next ? { ...v, mode: '', minutes: '' } : v);
-            return { ...r, ...clear(r), history: r.history?.map(clear) };
-          })
-        )
-      );
-  }
-  return {
-    saved,
-    options,
-    openTransit(day: number, id: number, source?: Reservation) {
-      return open(day, id, undefined, '大眾運輸', source);
-    },
-    openRoad(day: number, id: number, mode: string | null, estimate?: number) {
-      const all = list(day);
-      const index = all.findIndex((a) => a.id === id);
-      if (!mode || !Object.prototype.hasOwnProperty.call(roads, mode) || index < 0 || !all[index + 1]) return false;
-      open(day, id, estimate, roads[mode]);
-      return true;
-    },
-    reset,
-    dialog: draft && (
-      <ScheduleEditor
-        {...draft}
-        applyMode={applyMode}
-        storageKey={key(draft.day)}
-        tripId={tripId}
-        close={() => setDraft(null)}
-      />
-    ),
-  };
-}
-function ScheduleEditor({
+export function ScheduleEditor({
   applyMode,
   day,
   id,
@@ -245,18 +31,11 @@ function ScheduleEditor({
   tripId: number | string;
   close: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useOpenDialog();
   const [rows, setRows] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const times = calculateDay(rows);
-  useEffect(() => {
-    const el = dialog.current!;
-    if (typeof el.showModal === 'function') el.showModal();
-    else el.setAttribute('open', '');
-
-    return () => el.close?.();
-  }, []);
   const i = rows.findIndex((row) => row.id === id);
   const r = rows[i],
     t = times[i];
@@ -297,21 +76,8 @@ function ScheduleEditor({
       for (const [i, r] of rows.entries()) {
         if (!affected(i)) continue;
 
-        const index = updated.findIndex((v) => v.id === r.id);
-        const slot = index < 0 ? updated.length : index;
-        const old = updated[slot];
-        const history = old
-          ? [old, ...(old.history ?? [])]
-              .filter((v) => v.next && v.next !== r.next && (hasData(v) || v.configured))
-              .map(snapshot)
-          : [];
-        const current =
-          i === start
-            ? { ...r, warning: undefined, history, configured: true, links, note: r.note.trim() }
-            : old
-              ? { ...r, ...snapshot(old), history: old.history, warning: undefined }
-              : r;
-        updated[slot] = current;
+        const slot = updateLeg(updated, r, i === start, links);
+        const current = updated[slot];
         const a = all.find((a) => a.id === r.id);
         if (!a || r.id < 0) throw Error();
         const t = times[i];
@@ -330,7 +96,7 @@ function ScheduleEditor({
       setMessage('未全部儲存，部分時間可能已更新。請檢查連線和瀏覽器儲存空間後重試。');
     }
   }
-  const field = 'block w-full min-w-0 rounded-lg bg-surface-secondary px-2 py-2 text-[16px] text-content';
+  const field = 'block w-full min-w-0 rounded-lg bg-surface-secondary px-2 py-2 text-subtitle text-content';
   return (
     <dialog
       ref={dialog}
@@ -338,7 +104,7 @@ function ScheduleEditor({
         e.preventDefault();
         if (!busy) close();
       }}
-      className="m-auto w-[min(94vw,600px)] rounded-2xl bg-surface-card p-0 text-content shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[min(94vw,600px)] rounded-2xl bg-surface-card p-0 text-content shadow-xl backdrop:bg-[var(--overlay)]"
     >
       <form
         className="flex max-h-[88dvh] flex-col"
@@ -348,12 +114,12 @@ function ScheduleEditor({
         }}
       >
         <header className="p-4">
-          <strong className="text-lg">交通與時間安排</strong>
-          <p className="text-sm">時間留空會自動往下排。停留留空視為 0 分鐘，車程留空則停止推算。</p>
+          <strong className="text-subtitle">交通與時間安排</strong>
+          <p className="text-body">時間留空會自動往下排。停留留空視為 0 分鐘，車程留空則停止推算。</p>
         </header>
         <div className="overflow-y-auto px-4">
-          <fieldset disabled={busy} className="min-w-0 border-t border-edge-faint py-4 text-[14px]">
-            <strong className="block text-[16px]">
+          <fieldset disabled={busy} className="min-w-0 border-t border-edge-faint py-4 text-body">
+            <strong className="block text-subtitle">
               {r.name} {rows[i + 1] && ' → ' + rows[i + 1].name}
             </strong>
             {r.warning && (
@@ -521,7 +287,7 @@ function ScheduleEditor({
             )}
           </fieldset>
         </div>
-        <footer className="p-4 text-sm">
+        <footer className="p-4 text-body">
           <p>交通設定、備註和連結只存於此瀏覽器。時間會往後推算。</p>
           {message && <p role="alert">{message}</p>}
           <div className="mt-2 flex justify-end gap-3">
@@ -543,23 +309,17 @@ function formatDuration(total: number) {
   return [hours ? hours + ' 小時' : '', minutes || !hours ? minutes + ' 分鐘' : ''].filter(Boolean).join(' ');
 }
 function NoteReader({ row, close }: { row: Row; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useOpenDialog();
   const [size, setSize] = useState(18);
-  useEffect(() => {
-    const el = ref.current!;
-    if (typeof el.showModal === 'function') el.showModal();
-    else el.setAttribute('open', '');
-    return () => el.close?.();
-  }, []);
   return (
     <dialog
       ref={ref}
       aria-label="交通詳情"
       onCancel={close}
-      className="m-auto w-[min(94vw,520px)] rounded-2xl bg-surface-card p-0 text-content shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[min(94vw,520px)] rounded-2xl bg-surface-card p-0 text-content shadow-xl backdrop:bg-[var(--overlay)]"
     >
       <div className="flex max-h-[85dvh] flex-col">
-        <header className="flex shrink-0 items-center justify-between gap-1 px-3 py-2 text-[16px]">
+        <header className="flex shrink-0 items-center justify-between gap-1 px-3 py-2 text-subtitle">
           <strong>交通詳情</strong>
           <button
             type="button"
@@ -573,7 +333,7 @@ function NoteReader({ row, close }: { row: Row; close: () => void }) {
           <button
             type="button"
             aria-label="放大文字"
-            className="h-11 min-w-11 text-xl disabled:opacity-40"
+            className="h-11 min-w-11 text-title disabled:opacity-40"
             disabled={size >= 32}
             onClick={() => setSize(size + 2)}
           >
@@ -584,7 +344,7 @@ function NoteReader({ row, close }: { row: Row; close: () => void }) {
           </button>
         </header>
         <div
-          className="overflow-y-auto overscroll-contain px-5 pb-6 text-left font-normal"
+          className="overflow-y-auto overscroll-contain px-5 pb-6 text-start font-normal"
           style={{ fontSize: size + 'px', lineHeight: 1.7, overflowWrap: 'anywhere' }}
         >
           <strong>
@@ -623,8 +383,8 @@ export function LegSummary({
 }) {
   const [reading, setReading] = useState(false);
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 py-2 text-[14px] font-semibold">
-      {row.warning && <p className="w-full px-3 text-sm">{row.warning}</p>}
+    <div className="flex flex-wrap items-center justify-center gap-3 py-2 text-body font-semibold">
+      {row.warning && <p className="w-full px-3 text-body">{row.warning}</p>}
       <button type="button" disabled={!edit} onClick={edit}>
         {row.mode || '前往下一站'} {row.minutes && '約 ' + formatDuration(Number(row.minutes))}
         {row.departure && ' · ' + row.departure + ' 出發'}

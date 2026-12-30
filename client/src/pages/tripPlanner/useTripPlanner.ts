@@ -1,5 +1,5 @@
 import { useTourVisitsSync } from '../../components/Tours/walk/useTourVisitsSync'
-import { useTourMapFocus } from './useTourMapFocus'
+import { useTourMapFocus } from '../../components/Tours/useTourMapFocus'
 import { useRoadtripSettings } from '../../hooks/useRoadtripSettings'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router'
@@ -323,6 +323,7 @@ export function useTripPlanner() {
   const [dayDetailCollapsed, setDayDetailCollapsed] = useState(false)
   // The day's "+" can ask for a new stay: the details panel opens on that day and
   // takes the request once, then hands it back so a later opening stays plain.
+  const [editStayId, setEditStayId] = useState<number | undefined>(undefined)
   const [stayPickerDayId, setStayPickerDayId] = useState<number | null>(null)
   const plannerDialogs = usePlannerDialogs({ tripId, tripActions, searchParams, setSearchParams })
   // Only this trip's: the store may still hold the last trip's places for a moment.
@@ -724,7 +725,7 @@ export function useTripPlanner() {
     toursEnabled, toursMode, setToursMode, tours, toursLoading, tourDataReady, tourPlaceIds,
     reloadTourPlaceIds, invalidateTourPlaceIds, upsertTour, selectedTour, tourStageStops, ...tourMap,
     showDayDetail, setShowDayDetail, dayDetailCollapsed, setDayDetailCollapsed,
-    stayPickerDayId, setStayPickerDayId,
+    stayPickerDayId, setStayPickerDayId, editStayId, setEditStayId,
     showPlaceForm, setShowPlaceForm, editingPlace, setEditingPlace,
     prefillCoords, setPrefillCoords, editingAssignmentId, setEditingAssignmentId,
     placeFormDayId, setPlaceFormDayId, reservationModalDayId, setReservationModalDayId,

@@ -115,7 +115,6 @@ export function useDayDetail(day: Day | null, days: Day[], tripId: number, lat: 
     return { start: d?.id, end: stayCheckoutDay(days || [], d?.id) || d?.id }
   }
   const [hotelDayRange, setHotelDayRange] = useState<HotelDayRange>(() => defaultHotelDayRange(day))
-  const [hotelCategoryFilter, setHotelCategoryFilter] = useState<number | ''>('')
   const [hotelForm, setHotelForm] = useState<HotelForm>(EMPTY_HOTEL_FORM)
 
   const isForDay = (a: Accommodation) => day ? isDayInAccommodationRange(day, a.start_day_id, a.end_day_id, days) : false
@@ -223,7 +222,7 @@ export function useDayDetail(day: Day | null, days: Day[], tripId: number, lat: 
   return {
     weather, loading, accommodation, setAccommodation, dayAccommodations, setDayAccommodations,
     accommodations, setAccommodations, showHotelPicker, setShowHotelPicker,
-    hotelDayRange, setHotelDayRange, hotelCategoryFilter, setHotelCategoryFilter,
+    hotelDayRange, setHotelDayRange,
     hotelForm, setHotelForm, handleSelectPlace, handleSaveAccommodation, handleUpdateAccommodation,
     updateAccommodationField, handleRemoveAccommodation,
   }

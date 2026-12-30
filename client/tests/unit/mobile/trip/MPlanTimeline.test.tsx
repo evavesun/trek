@@ -171,7 +171,7 @@ describe('MPlanTimeline', () => {
         expect(screen.queryByText(/時刻表/)).toBeNull()
         view.unmount()
       }
-      const [leg] = JSON.parse(localStorage.getItem(key)!)
+      const [leg] = JSON.parse(localStorage.getItem(key) ?? '[]')
       localStorage.setItem(key, JSON.stringify([{ ...leg, note: '' }]))
       const view = renderTimeline({ rows: ROWS }, planner)
       expect(screen.queryByText(/時刻表/)).toBeNull()
@@ -446,7 +446,9 @@ describe('MPlanTimeline', () => {
   describe('per-segment travel mode', () => {
     it('tapping a saved manual transit connector edits that record instead of opening a new query', () => {
       renderTimeline({ rows: [{ key: 'manual', kind: 'conn', assignmentId: 11, seg: { ...SEG, mode: 'transit', durationText: '35 min', manualTransitReservationId: FLIGHT.id } }] }, { reservations: [FLIGHT] }, { mode: 'edit' })
-      fireEvent.click(screen.getByText('35 min').closest('button')!)
+      const button = screen.getByText('35 min').closest('button')
+      if (!button) throw new Error('Expected the transit duration to be clickable')
+      fireEvent.click(button)
       expect(mocks.tl.editTransport).toHaveBeenCalledWith(FLIGHT)
       expect(mocks.tl.planTransitLeg).not.toHaveBeenCalled()
     })

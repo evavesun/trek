@@ -1,3 +1,4 @@
+import type { FakeMarker, FakePopup } from '../../../tests/helpers/mapGLTypes'
 import React from 'react'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { http, HttpResponse } from 'msw'
@@ -80,27 +81,6 @@ const glBounds = vi.hoisted(() => {
   }
 })
 
-// Markers and popups are created through the mocked GL constructors, so the
-// tests can reach the very instances the component built (their DOM element,
-// the coordinates they were placed at, the popup content they were given).
-interface FakeMarker {
-  element: HTMLElement
-  lngLat: number[] | null
-  setLngLat: (ll: number[]) => FakeMarker
-  getLngLat: () => { lng: number; lat: number }
-  addTo: (map: unknown) => FakeMarker
-  remove: () => void
-  getElement: () => HTMLElement
-}
-
-interface FakePopup {
-  setLngLat: (ll: unknown) => FakePopup
-  setHTML: (html: string) => FakePopup
-  setText: (text: string) => FakePopup
-  setDOMContent: (node: HTMLElement) => FakePopup
-  addTo: (map: unknown) => FakePopup
-  remove: () => void
-}
 
 const glMarkers = vi.hoisted(() => {
   const created: FakeMarker[] = []

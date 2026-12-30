@@ -100,29 +100,9 @@ export function useTripPlannerPage() {
     if (activeTab !== 'tour-planner') closeGpxTour()
   }, [activeTab, closeGpxTour])
 
-  const poi = usePoiExplore()
-  const poiViewportChangeRef = useRef(poi.onViewportChange)
-  poiViewportChangeRef.current = poi.onViewportChange
-  // The place search looks where the plan map looks, and only while it is on screen.
-  const reportViewport = usePlanMapViewport(tripId, activeTab === 'plan')
-  const captureViewport = useCallback((bounds: Bbox) => {
-    lastPlanMapViewportRef.current = bounds
-    poiViewportChangeRef.current(bounds)
-    reportViewport(bounds)
-  }, [lastPlanMapViewportRef, reportViewport])
+  const { poi, captureViewport } = usePlannerViewport(tripId, activeTab, lastPlanMapViewportRef)
 
-  // The place form closes with everything it was opened with cleared.
-  const { setShowPlaceForm, setEditingPlace, setEditingAssignmentId, setPrefillCoords, setServiceStopForm } = planner
-  const closePlaceForm = () => {
-    setShowPlaceForm(false)
-    setEditingPlace(null)
-    setEditingAssignmentId(null)
-    setPrefillCoords(null)
-    setServiceStopForm(false)
-  }
-
-  // Each tour's planned times keyed by its place, for the day plan's tour rows.
-  const plannedTourDurations = new Map(tours.map(tour => [tour.place_id, { ...projectTourPlannedTimes(tour), tour }] as const))
+  const closePlaceForm = () => clearPlaceForm(planner)
 
   const onSelectTour = (tour: (typeof tours)[number] | null, opener?: HTMLElement) => {
     tourDetailOpenerRef.current = tour && opener ? { placeId: tour.place_id, element: opener } : null
@@ -161,15 +141,54 @@ export function useTripPlannerPage() {
     },
     locationSearch,
     // The day plan's tours: which places are tours, their planned times and where their stages run (MDT-02).
-    dayPlanTours: {
-      tourFocus: planner.tourMapFocus,
-      focusTour: (id: number, assignmentId: number, stage?: string | null) => {
-        planner.setShowDayDetail(null)
-        planner.openTourMap(id, assignmentId, stage)
-      },
-      selectStop: planner.selectTourMapStop,
-      closeFocus: planner.closeTourMap,
-      tourPlaceIds: planner.tourPlaceIds, plannedTourDurations, tourStageStops: planner.tourStageStops },
+    dayPlanTours: dayPlanTourActions(planner),
     placeForm: { close: closePlaceForm, ...placeFormContext(planner.editingPlace, planner.assignments, tours) },
   }
+}
+
+type Planner = ReturnType<typeof useTripPlanner>
+
+function usePlannerViewport(
+  tripId: number,
+  activeTab: string,
+  lastPlanMapViewportRef: ReturnType<typeof usePlannerFocusPoints>['lastPlanMapViewportRef'],
+) {
+  const poi = usePoiExplore()
+  const poiViewportChangeRef = useRef(poi.onViewportChange)
+  poiViewportChangeRef.current = poi.onViewportChange
+  // The place search looks where the plan map looks, and only while it is on screen.
+  const reportViewport = usePlanMapViewport(tripId, activeTab === 'plan')
+  const captureViewport = useCallback((bounds: Bbox) => {
+    lastPlanMapViewportRef.current = bounds
+    poiViewportChangeRef.current(bounds)
+    reportViewport(bounds)
+  }, [lastPlanMapViewportRef, reportViewport])
+
+  // The place form closes with everything it was opened with cleared.
+  return { poi, captureViewport }
+}
+
+function clearPlaceForm(planner: Planner) {
+  const { setShowPlaceForm, setEditingPlace, setEditingAssignmentId, setPrefillCoords, setServiceStopForm } = planner
+  setShowPlaceForm(false)
+  setEditingPlace(null)
+  setEditingAssignmentId(null)
+  setPrefillCoords(null)
+  setServiceStopForm(false)
+}
+
+function dayPlanTourActions(planner: Planner) {
+  const { tours } = planner
+  // Each tour's planned times keyed by its place, for the day plan's tour rows.
+  const plannedTourDurations = new Map(tours.map(tour => [tour.place_id, { ...projectTourPlannedTimes(tour), tour }] as const))
+
+  return {
+    tourFocus: planner.tourMapFocus,
+    focusTour: (id: number, assignmentId: number, stage?: string | null) => {
+      planner.setShowDayDetail(null)
+      planner.openTourMap(id, assignmentId, stage)
+    },
+    selectStop: planner.selectTourMapStop,
+    closeFocus: planner.closeTourMap,
+    tourPlaceIds: planner.tourPlaceIds, plannedTourDurations, tourStageStops: planner.tourStageStops }
 }

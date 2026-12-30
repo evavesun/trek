@@ -75,6 +75,7 @@ import { MapLockPill } from './MapLockPill'
 import { computeMapViewport, TILE_SIZE_RASTER, type ViewportPadding } from '../../utils/mapViewport'
 import { parseRenderableRouteGeometry } from '../../utils/routeGeometry'
 
+import MapCameraSnapshot from './MapCameraSnapshot'
 import type { MapViewProps } from './mapViewContract'
 
 // Fix default marker icons for vite. `_getIconUrl` is a Leaflet-internal field
@@ -348,20 +349,6 @@ function ViewportController({ onViewportChange }: { onViewportChange?: MapViewPr
     map.on('zoomend', emit)
     return () => { map.off('moveend', emit); map.off('zoomend', emit) }
   }, [map, onViewportChange])
-  return null
-}
-
-function MapCameraSnapshot({ onChange }: { onChange: (center: [number, number], zoom: number) => void }) {
-  const map = useMap()
-  useEffect(() => {
-    const save = () => {
-      const center = map.getCenter()
-      onChange([center.lat, center.lng], map.getZoom())
-    }
-    map.whenReady(save)
-    map.on('moveend zoomend', save)
-    return () => { map.off('moveend zoomend', save) }
-  }, [map, onChange])
   return null
 }
 

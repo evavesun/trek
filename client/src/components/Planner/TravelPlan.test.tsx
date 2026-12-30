@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { calculateDay, mapsLink } from './TravelPlan';
+import { calculateDay, mapsLink } from './travelSchedule';
 it('cascades stays and travel until a fixed departure', () => {
   const row = { arrival: '', departure: '', stay: '20', minutes: '35' };
   const result = calculateDay([{ ...row, arrival: '14:00' }, row, { ...row, departure: '17:00' }, row]);
@@ -21,7 +21,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { vi } from 'vitest';
 import { useTripStore } from '../../store/tripStore';
 import type { Assignment } from '../../types';
-import { useTravelPlan } from './TravelPlan';
+import { useTravelPlan } from './useTravelPlan';
 it('retains bus travel time and reruns the schedule on reopen', async () => {
   const visits = [1, 2, 3].map((id) => ({
     id,
@@ -36,7 +36,9 @@ it('retains bus travel time and reruns the schedule on reopen', async () => {
       id: number,
       t: { place_time: string | null; end_time: string | null }
     ) => {
-      Object.assign(visits[id - 1].place!, t);
+      const place = visits[id - 1].place;
+      if (!place) throw new Error('Missing visit');
+      Object.assign(place, t);
     }
   );
   useTripStore.setState({ assignments: { 44: visits }, setAssignmentTimes: setTimes });

@@ -130,7 +130,7 @@ export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps
           </span>
           <div className="min-w-0 flex-1 text-[1rem] font-bold">
             {editing ? t('day.editAccommodation') : t('day.addAccommodation')}
-            {editing && <div className="truncate text-sm text-m-muted">{places.find(p => p.id === editing.place_id)?.name || editing.place_name}</div>}
+            {editing && <div className="truncate text-body text-m-muted">{places.find(p => p.id === editing.place_id)?.name || editing.place_name}</div>}
           </div>
           <MIconBtn variant="neutral" size={34} onClick={back} ariaLabel={t('common.close')}>
             <X size={15} strokeWidth={2.2} />

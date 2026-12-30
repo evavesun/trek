@@ -283,7 +283,7 @@ export default function MDaySheet({ planner, shell }: MTripSheetsProps) {
                       <span className="capitalize">{weather.description}</span>
                     </span>
                   </div>
-                  {rain != null && <p className="mt-2 text-[14px] font-semibold text-info">{t('day.precipProb')} {rain}%</p>}
+                  {rain != null && <p className="mt-2 text-body font-semibold text-info">{t('day.precipProb')} {rain}%</p>}
                   {/* Which place the forecast is for — on a roadtrip "the day's
                       weather" is ambiguous without it (#2167). */}
                   {weatherPlaceName && (

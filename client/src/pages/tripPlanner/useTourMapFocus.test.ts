@@ -1,8 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { TourListItem, TourWaypoint } from '@trek/shared';
+import { assert } from 'vitest';
 import { buildPlace } from '../../../tests/helpers/factories';
+import { tourFocusMapProps, useTourMapFocus } from '../../components/Tours/useTourMapFocus';
 import { tourRepo } from '../../repo/tourRepo';
-import { tourFocusMapProps, useTourMapFocus } from './useTourMapFocus';
 
 vi.mock('../../repo/tourRepo', () => ({ tourRepo: { detail: vi.fn() } }));
 const place = buildPlace({ id: 42, name: 'Umeda walk', route_geometry: '[[34.7,135.5,10],[34.71,135.51,15]]' });
@@ -37,7 +38,8 @@ describe('tour map focus', () => {
     act(() => result.current.openTourMap(42));
     expect(result.current.tourMapDetailsOpen).toBe(false);
     await waitFor(() => expect(result.current.tourMapFocus?.loading).toBe(false));
-    const focus = result.current.tourMapFocus!;
+    const focus = result.current.tourMapFocus;
+    assert.ok(focus);
     expect(focus.route).toEqual([
       [
         [34.7, 135.5],
@@ -151,9 +153,11 @@ describe('tour map focus', () => {
     act(() => result.current.selectTourMapStop('b'));
     expect(result.current.tourMapFocus?.route).toBe(route);
     expect(result.current.tourMapFocus?.focusPoints).toBe(frame);
-    const selected = tourFocusMapProps(result.current.tourMapFocus!);
+    assert.ok(result.current.tourMapFocus);
+    const selected = tourFocusMapProps(result.current.tourMapFocus);
     expect(selected.centerFocus).toBe(true);
     act(() => result.current.selectTourMapStop('b'));
-    expect(tourFocusMapProps(result.current.tourMapFocus!).focusKey).not.toBe(selected.focusKey);
+    assert.ok(result.current.tourMapFocus);
+    expect(tourFocusMapProps(result.current.tourMapFocus).focusKey).not.toBe(selected.focusKey);
   });
 });

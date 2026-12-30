@@ -1,7 +1,7 @@
 import { GuideEditor } from './StopGuide'
 import { useState, useEffect, useRef, useMemo, useCallback, useId, type ReactNode } from 'react'
 import type { PlaceClientOrigin, RoadtripStopType, TourListItem } from '@trek/shared'
-import NoteFormatToolbar from '../shared/NoteFormatToolbar'
+import MarkdownField from './MarkdownField'
 import { useAuthStore } from '../../store/authStore'
 import { useAddonStore } from '../../store/addonStore'
 import { useCanDo } from '../../store/permissionsStore'
@@ -38,7 +38,7 @@ import { DEFAULT_SERVICE_KIND, serviceStopChoice, type ServiceStopMode } from '.
 import { STOP_KIND_BY_KEY } from '../Roadtrip/stopKinds'
 import { getCategoryIcon } from '../shared/categoryIcons'
 import {
-  DialogShell, DialogHeader, DialogTile, DialogSection, DialogFooter, FooterSpacer, DialogButton, NEUTRAL_TINT, fs,
+  DialogShell, DialogHeader, DialogTile, DialogFooter, FooterSpacer, DialogButton, NEUTRAL_TINT, fs,
 } from '../shared/DialogShell'
 import { EditorField, GRID_2, INPUT, LABEL, PANEL, TEXTAREA } from '../shared/dialogParts'
 import { SoftPill, tintOf } from './planParts'
@@ -951,35 +951,5 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
         )}
       </div>
     </DialogShell>
-  )
-}
-
-/** A Markdown field: its label, the formatting bar on the same line, the text under both. */
-function MarkdownField({ id, label, value, onChange, placeholder, maxLength }: {
-  id: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder: string
-  maxLength?: number
-}) {
-  const ref = useRef<HTMLTextAreaElement | null>(null)
-  return (
-    <DialogSection
-      className="min-w-0"
-      label={<label htmlFor={id}>{label}</label>}
-      action={<NoteFormatToolbar textareaRef={ref} onChange={onChange} compact customTooltips />}
-    >
-      <textarea
-        id={id}
-        ref={ref}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        rows={3}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        className={`${TEXTAREA} resize-y`}
-      />
-    </DialogSection>
   )
 }

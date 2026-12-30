@@ -157,19 +157,19 @@ function QuickAppearance({ onBack }: { onBack: () => void }) {
   return (
     <div className="trip-appearance overflow-y-auto p-4 text-m-ink">
       <div className="flex items-center justify-between">
-        <h2 className="text-[18px] font-bold">{t('settings.tabs.appearance')}</h2>
+        <h2 className="text-title font-bold">{t('settings.tabs.appearance')}</h2>
         <button type="button" className="px-3 font-semibold" onClick={onBack}>{t('common.back')}</button>
       </div>
-      <h3 className="my-2 text-[14px] font-semibold">{t('settings.colorMode')}</h3>
-      <MSetSegments value={mode} onChange={setMode} options={[
+      <h3 className="my-2 text-body font-semibold">{t('settings.colorMode')}</h3>
+      <MSetSegments value={mode} onChange={value => void setMode(value)} options={[
         { value: 'light', label: t('settings.light') },
         { value: 'dark', label: t('settings.dark') },
         { value: 'auto', label: t('settings.auto') },
       ]} />
-      <h3 className="my-2 text-[14px] font-semibold">{t('settings.appearance.textSize')} · {Math.round(cfg.fontScale * 100)}%</h3>
+      <h3 className="my-2 text-body font-semibold">{t('settings.appearance.textSize')} · {Math.round(cfg.fontScale * 100)}%</h3>
       <MSetSegments value={String(cfg.fontScale)} onChange={value => update({ fontScale: Number(value) })}
         options={[0.9, 1, 1.1, 1.2].map(n => ({ value: String(n), label: Math.round(n * 100) + '%' }))} />
-      <h3 className="my-2 text-[14px] font-semibold">{t('settings.appearance.scheme')}</h3>
+      <h3 className="my-2 text-body font-semibold">{t('settings.appearance.scheme')}</h3>
       <div className="grid grid-cols-2 gap-2">
         {APPEARANCE_SCHEMES.map(s => (
           <button key={s.id} type="button" aria-pressed={cfg.schemeId === s.id} onClick={() => update({ schemeId: s.id })}

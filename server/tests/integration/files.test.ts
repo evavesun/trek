@@ -34,8 +34,15 @@ let orm: FactoryOrm;
 const FIXTURE_PDF = path.join(__dirname, '../fixtures/test.pdf');
 const FIXTURE_IMG = path.join(__dirname, '../fixtures/small-image.jpg');
 
-// Ensure uploads/files dir exists
+// Parallel suites share uploads/files, including files/assistant. Only remove files this suite created.
 const uploadsDir = path.join(__dirname, '../../uploads/files');
+
+const ownedFiles = new Set<string>();
+
+function rememberUpload(response: request.Response) {
+  const name = response.body.file?.filename;
+  if (typeof name === 'string' && name && path.basename(name) === name) ownedFiles.add(name);
+}
 
 beforeAll(async () => {
   nestApp = await buildApp();
@@ -56,7 +63,7 @@ beforeEach(async () => {
 afterAll(async () => {
   await nestApp.close();
   testDb.close();
-  fs.rmSync(uploadsDir, { recursive: true, force: true });
+  for (const name of ownedFiles) fs.rmSync(path.join(uploadsDir, name), { force: true });
 });
 
 // Helper to upload a file and return the file object
@@ -65,6 +72,7 @@ async function uploadFile(tripId: number, userId: number, fixturePath = FIXTURE_
     .post(`/api/trips/${tripId}/files`)
     .set('Cookie', authCookie(userId))
     .attach('file', fixturePath);
+  rememberUpload(res);
   return res;
 }
 
@@ -155,6 +163,7 @@ describe('Upload file', () => {
       .post(`/api/trips/${trip.id}/files`)
       .set('Cookie', authCookie(user.id))
       .attach('file', Buffer.from('utf8 name test'), { filename: 'résumé.pdf', contentType: 'application/pdf' });
+    rememberUpload(res);
     expect(res.status).toBe(201);
     expect(res.body.file.original_name).toBe('résumé.pdf');
   });
@@ -477,6 +486,7 @@ describe('Cross-trip link isolation', () => {
       .set('Cookie', authCookie(user.id))
       .field('reservation_id', String(resv.id))
       .attach('file', FIXTURE_PDF);
+    rememberUpload(upload);
     expect(upload.status).toBe(201);
     const fileId = upload.body.file.id;
 
@@ -568,6 +578,7 @@ describe('File download', () => {
         .post(`/api/trips/${trip.id}/files`)
         .set('Cookie', authCookie(user.id))
         .attach('file', Buffer.from('PK-wallet-bytes'), `pass.${ext}`);
+      rememberUpload(upload);
       expect(upload.status).toBe(201);
 
       const dl = await request(app)

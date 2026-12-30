@@ -19,6 +19,6 @@ export function weatherIconFor(main: string | undefined): LucideIcon {
 }
 
 export function forecastRain(weather?: { type?: string; precipitation_probability_max?: number | null } | null) {
-  const chance = weather?.precipitation_probability_max
-  return weather?.type === 'forecast' && typeof chance === 'number' && chance >= 0 && chance <= 100 ? chance : null
+  const chance = weather?.precipitation_probability_max;
+  return weather?.type === 'forecast' && typeof chance === 'number' && chance >= 0 && chance <= 100 ? chance : null;
 }

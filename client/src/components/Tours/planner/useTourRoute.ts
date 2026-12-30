@@ -341,6 +341,34 @@ function scheduleRoute(run: RouteRun): () => void {
  * counts as far as its routing lays the legs by it (nothing while they are
  * drawn straight).
  */
+function useSavedWalkSeed() {
+  // Use the stored walk only on opening. A change of stops still requires a fresh route.
+  const walkSeed = useRef<{ key: string; line: [number, number, number][]; seconds: number; meters: number } | null>(
+    null
+  );
+  const openSavedWalk = useCallback(
+    (points: TourPlannerWaypoint[], raw?: string | null, minutes?: number | null, km?: number | null) => {
+      walkSeed.current = null;
+      if (!raw || minutes == null || km == null || minutes <= 0 || km <= 0) return;
+      try {
+        const line = JSON.parse(raw);
+        if (
+          Array.isArray(line) &&
+          line.length >= 2 &&
+          line.every((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))
+        ) {
+          walkSeed.current = { key: tourWaypointKey(points), line, seconds: minutes * 60, meters: km * 1000 };
+        }
+      } catch {
+        /* Use the normal planner for an unreadable line. */
+      }
+    },
+    []
+  );
+
+  return { walkSeed, openSavedWalk };
+}
+
 function plannedKeyOf(waypointKey: string, inputs: TourRouteInputs): string {
   const choices = [
     inputs.tourType,
@@ -390,19 +418,7 @@ export function useTourRoute(inputs: TourRouteInputs) {
   const abortRef = useRef<AbortController | null>(null);
   const generationRef = useRef(0);
   const { openSavedSkiRoute, takeSavedSki } = useSavedSkiSeed();
-  // Use the stored walk only on opening. A change of stops still requires a fresh route.
-  const walkSeed = useRef<{key:string; line:[number,number,number][]; seconds:number; meters:number}|null>(null)
-  const openSavedWalk = useCallback((points:TourPlannerWaypoint[], raw?:string|null, minutes?:number|null, km?:number|null) => {
-    walkSeed.current = null
-    if (!raw || minutes == null || km == null || minutes <= 0 || km <= 0) return
-    try {
-      const line = JSON.parse(raw)
-      if (Array.isArray(line) && line.length >= 2 && line.every(p => Array.isArray(p) && p.length===3 && p.every(Number.isFinite))) {
-        walkSeed.current = {key:tourWaypointKey(points), line, seconds:minutes*60, meters:km*1000}
-      }
-    } catch { /* Use the normal planner for an unreadable line. */ }
-  }, [])
-
+  const { walkSeed, openSavedWalk } = useSavedWalkSeed();
 
   /** Any answer still on its way is stale from here on. */
   const interruptRouting = useCallback(() => void interruptRuns([generationRef, abortRef]), []);
@@ -441,16 +457,23 @@ export function useTourRoute(inputs: TourRouteInputs) {
       setError(null);
       return;
     }
-    const walk = walkSeed.current
-    walkSeed.current = null
+    const walk = walkSeed.current;
+    walkSeed.current = null;
     if (takeSavedSkiRoute()) return;
     if (walk && tourType === 'walk' && walk.key === waypointKey) {
-      setUnreachable(null)
-      setPlanned({...NO_ROUTE, route:walk.line.map(([lat,lng])=>[lat,lng]), enrichedGeometry:walk.line,
-        durationSeconds:walk.seconds, distanceMeters:walk.meters, forKey:plannedKey,forRun:runKey})
-      setStatus('ready')
-      setError(null)
-      return
+      setUnreachable(null);
+      setPlanned({
+        ...NO_ROUTE,
+        route: walk.line.map(([lat, lng]) => [lat, lng]),
+        enrichedGeometry: walk.line,
+        durationSeconds: walk.seconds,
+        distanceMeters: walk.meters,
+        forKey: plannedKey,
+        forRun: runKey,
+      });
+      setStatus('ready');
+      setError(null);
+      return;
     }
     if (routeStands()) {
       setStatus((current) => (current === 'dirty' ? 'ready' : current));
@@ -500,6 +523,8 @@ export function useTourRoute(inputs: TourRouteInputs) {
     plannedKey,
     retryToken,
     routeInputs,
+    waypointKey,
+    walkSeed,
     runKey,
     runProfile,
     setError,
@@ -519,7 +544,8 @@ export function useTourRoute(inputs: TourRouteInputs) {
     walkGap: error === 'walk-gap' && unreachable && 'gap' in unreachable ? unreachable.gap : null,
     interruptRouting,
     clearRoute,
-    openSavedSkiRoute, openSavedWalk,
+    openSavedSkiRoute,
+    openSavedWalk,
   };
 }
 

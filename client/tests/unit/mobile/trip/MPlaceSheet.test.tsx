@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { assert, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '../../../helpers/msw/server'
 import { assignmentsApi, mapsApi } from '../../../../src/api/client'
@@ -164,10 +164,12 @@ describe('MPlaceSheet', () => {
     const planner = makePlanner({ selectedPlace: { ...PLACE, address: '', lat: 34.51, lng: 135.4 } })
     const view = renderSheet(planner)
     expect(await screen.findByText('Resolved street')).toBeInTheDocument()
-    expect(screen.getByText(PLACE.description!)).toBeInTheDocument()
+    assert.ok(PLACE.description)
+    expect(screen.getByText(PLACE.description)).toBeInTheDocument()
     view.unmount()
     renderSheet(makePlanner({ selectedPlace: { ...PLACE, lat: 34.51, lng: 135.4 } }))
-    expect(screen.getByText(PLACE.address!)).toBeInTheDocument()
+    assert.ok(PLACE.address)
+    expect(screen.getByText(PLACE.address)).toBeInTheDocument()
     expect(reverse).toHaveBeenCalledTimes(1)
   })
 

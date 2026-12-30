@@ -5,50 +5,17 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../tests/helpers/msw/server';
 import { useAuthStore } from '../../store/authStore';
-import { useTripStore } from '../../store/tripStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { usePermissionsStore } from '../../store/permissionsStore';
 import { usePluginStore } from '../../store/pluginStore';
-import { resetAllStores, seedStore } from '../../../tests/helpers/store';
-import { buildUser, buildAdmin, buildTrip, buildDay, buildPlace, buildReservation } from '../../../tests/helpers/factories';
+import { seedStore } from '../../../tests/helpers/store';
+import { buildUser, buildAdmin, buildDay, buildPlace, buildReservation } from '../../../tests/helpers/factories';
 import DayDetailPanel from './DayDetailPanel';
 import { isBlurred } from '../../../tests/helpers/bookingCodeBlur';
 
-const day = buildDay({ id: 1, trip_id: 1, date: '2025-06-15', title: 'Day in Paris' });
+import { day, defaultProps, pickStayCategory, setupDayDetails } from '../../../tests/helpers/dayDetails';
 
-const defaultProps = {
-  day,
-  days: [day],
-  places: [],
-  categories: [],
-  tripId: 1,
-  assignments: {},
-  reservations: [],
-  lat: null,
-  lng: null,
-  onClose: vi.fn(),
-  onAccommodationChange: vi.fn(),
-};
-
-beforeEach(() => {
-  resetAllStores();
-  vi.clearAllMocks();
-  server.use(
-    http.get('/api/weather/detailed', () => HttpResponse.json({ error: true })),
-    http.get('/api/trips/1/accommodations', () => HttpResponse.json({ accommodations: [] })),
-  );
-  seedStore(useAuthStore, { user: buildAdmin(), isAuthenticated: true });
-  seedStore(useTripStore, { trip: buildTrip({ id: 1 }) });
-  seedStore(useSettingsStore, {
-    settings: { time_format: '24h', temperature_unit: 'celsius', blur_booking_codes: false },
-  });
-});
-
-/** The stay picker filters by category through a pill that opens its list; this picks one entry of it. */
-async function pickStayCategory(user: ReturnType<typeof userEvent.setup> | typeof userEvent, name: string) {
-  await user.click(screen.getByRole('button', { name: /^Category:/ }))
-  await user.click(within(screen.getByRole('group', { name: 'Category' })).getByRole('button', { name }))
-}
+beforeEach(setupDayDetails);
 
 describe('DayDetailPanel', () => {
   // ── Rendering ────────────────────────────────────────────────────────────────
