@@ -84,7 +84,7 @@ import { DayPlanSidebarTimeConfirmModal } from './DayPlanSidebarTimeConfirmModal
 import { DayPlanSidebarTransportDetailModal } from './DayPlanSidebarTransportDetailModal'
 import { TransitTitle, TransitLegChips, TransitItineraryInline } from './transitDisplay'
 import { DayPlanSidebarFooter } from './DayPlanSidebarFooter'
-import type { Day, Place, Assignment, Accommodation, Reservation, RouteSegment, DayNote } from '../../types'
+import type { Assignment, Accommodation, Reservation, RouteSegment, DayNote } from '../../types'
 import { TourDayRowAvatar } from '../Tours/TourDayRowFacts'
 import { DayPlanPlaceSubline } from './DayPlanPlaceSubline'
 import { DAY_HEAD_DROP, DAY_HEAD_HOVER, DAY_HEAD_SELECTED, LOCKED_ROW, ROUTE_TOOL, ROW_ROUND } from './dayPlanSurfaces'
@@ -1641,6 +1641,19 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                     e.preventDefault()
                     e.stopPropagation()
                     const { placeId, assignmentId, noteId, reservationId: fromReservationId, fromDayId, phase } = getDragData(e)
+                    // The payload is local now. Release the shared drag data for every drop target.
+                    window.__dragData = null
+                    if (placeId) {
+                      onAssignToDay(Number.parseInt(placeId), day.id)
+                      setDraggingId(null); setDropTargetKey(null); dragDataRef.current = null
+                      return
+                    }
+                    if (fromReservationId && fromDayId !== day.id) {
+                      const r = reservations.find(x => x.id === Number(fromReservationId))
+                      if (r) { const update = computeMultiDayMove(r, day.id, phase); tripActions.updateReservation(tripId, r.id, update).catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('common.unknownError'))) }
+                      setDraggingId(null); setDropTargetKey(null); dragDataRef.current = null; return
+                    }
+                    if (moveInFromOtherDay(day.id, { assignmentId, noteId, fromDayId })) return
                     // Drop on transport card (detected via dropTargetRef for sync accuracy)
                     if (dropTargetRef.current?.startsWith('transport-')) {
                       const isAfter = dropTargetRef.current.startsWith('transport-after-')
@@ -1649,37 +1662,17 @@ const DayPlanSidebar = React.memo(function DayPlanSidebar(props: DayPlanSidebarP
                       const legPart = parts.find(p => /^leg\d+$/.test(p))
                       const toLegIndex = legPart ? Number(legPart.slice(3)) : null
 
-                      if (placeId) {
-                        onAssignToDay?.(Number.parseInt(placeId), day.id)
-                      } else if (fromReservationId && fromDayId !== day.id) {
-                        const r = reservations.find(x => x.id === Number(fromReservationId))
-                        if (r) { const update = computeMultiDayMove(r, day.id, phase); tripActions.updateReservation(tripId, r.id, update).catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('common.unknownError'))) }
-                      } else if (fromReservationId) {
+                      if (fromReservationId) {
                         void handleMergedDrop(day.id, 'transport', Number(fromReservationId), 'transport', transportId, isAfter, toLegIndex)
-                      } else if (assignmentId && fromDayId !== day.id) {
-                        moveToDay(Number(assignmentId), fromDayId, day.id).catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('common.unknownError')))
                       } else if (assignmentId) {
                         void handleMergedDrop(day.id, 'place', Number(assignmentId), 'transport', transportId, isAfter, toLegIndex)
-                      } else if (noteId && fromDayId !== day.id) {
-                        tripActions.moveDayNote(tripId, fromDayId, day.id, Number(noteId)).catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('common.unknownError')))
                       } else if (noteId) {
                         void handleMergedDrop(day.id, 'note', Number(noteId), 'transport', transportId, isAfter, toLegIndex)
                       }
-                      setDraggingId(null); setDropTargetKey(null); dragDataRef.current = null; window.__dragData = null
+                      setDraggingId(null); setDropTargetKey(null); dragDataRef.current = null
                       return
                     }
-
-                    if (fromReservationId && fromDayId !== day.id) {
-                      const r = reservations.find(x => x.id === Number(fromReservationId))
-                      if (r) { const update = computeMultiDayMove(r, day.id, phase); tripActions.updateReservation(tripId, r.id, update).catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('common.unknownError'))) }
-                      setDraggingId(null); setDropTargetKey(null); window.__dragData = dragDataRef.current = null; return
-                    }
-                    if (!assignmentId && !noteId && !placeId) { window.__dragData = dragDataRef.current = null; return }
-                    if (placeId) {
-                      onAssignToDay?.(Number.parseInt(placeId), day.id)
-                      setDropTargetKey(null); window.__dragData = null; return
-                    }
-                    if (moveInFromOtherDay(day.id, { assignmentId, noteId, fromDayId })) return
+                    if (!assignmentId && !noteId) { dragDataRef.current = null; return }
                     dropAfterLastItem(day.id, { assignmentId, noteId })
                   }}
                 >

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTripStore } from '../../store/tripStore';
+import type { Assignment } from '../../types';
 import { type Row, calculateDay, mapsLink, modes, read, referenceUrl, roads, updateLeg } from './travelSchedule';
 function useOpenDialog() {
   const ref = useRef<HTMLDialogElement>(null);
@@ -12,6 +13,14 @@ function useOpenDialog() {
   }, []);
   return ref;
 }
+function visitUpdate(a: Assignment, r: Row, t: ReturnType<typeof calculateDay>[number]) {
+  const end = r.departure || Number(r.stay) > 0 ? t.departure : '';
+  if (!t.arrival && !end && !r.lastArrival && !r.lastDeparture) return null;
+  const changed =
+    (a.place?.place_time?.slice(0, 5) || '') !== t.arrival || (a.place?.end_time?.slice(0, 5) || '') !== end;
+  return { changed, arrival: t.arrival, end };
+}
+
 export function ScheduleEditor({
   applyMode,
   day,
@@ -80,12 +89,14 @@ export function ScheduleEditor({
         const current = updated[slot];
         const a = all.find((a) => a.id === r.id);
         if (!a || r.id < 0) throw Error();
-        const t = times[i];
-        const end = r.departure || Number(r.stay) > 0 ? t.departure : '';
-        if (!t.arrival && !end && !r.lastArrival && !r.lastDeparture) continue;
-        if ((a.place?.place_time?.slice(0, 5) || '') !== t.arrival || (a.place?.end_time?.slice(0, 5) || '') !== end)
-          await store.setAssignmentTimes(tripId, day, r.id, { place_time: t.arrival || null, end_time: end || null });
-        updated[slot] = { ...current, lastArrival: t.arrival, lastDeparture: end };
+        const change = visitUpdate(a, r, times[i]);
+        if (!change) continue;
+        if (change.changed)
+          await store.setAssignmentTimes(tripId, day, r.id, {
+            place_time: change.arrival || null,
+            end_time: change.end || null,
+          });
+        updated[slot] = { ...current, lastArrival: change.arrival, lastDeparture: change.end };
       }
       localStorage.setItem(storageKey, JSON.stringify(updated));
       const profile = Object.keys(roads).find((key) => roads[key] === r.mode);

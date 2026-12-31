@@ -35,6 +35,16 @@ interface HotelForm {
 
 const EMPTY_FORM: HotelForm = { check_in: '', check_in_end: '', check_out: '', confirmation: '', place_id: '' }
 
+function accommodationSheetState(planner: MTripSheetsProps['planner'], shell: MTripSheetsProps['shell']) {
+  const open = shell.sheet?.id === 'accommodation'
+  const payload = (shell.sheet?.payload ?? {}) as AccommodationPayload
+
+  const editing = payload.accId != null
+    ? planner.tripAccommodations.find(a => a.id === payload.accId) ?? null
+    : null
+  return { open, payload, editing }
+}
+
 /**
  * Add/edit accommodation sheet — the mobile counterpart of the desktop
  * HotelPickerModal (day-plan panel). Marks one of the trip's places as a stay
@@ -44,13 +54,8 @@ const EMPTY_FORM: HotelForm = { check_in: '', check_in_end: '', check_out: '', c
  */
 export default function MAccommodationSheet({ planner, shell }: MTripSheetsProps) {
   const { t, locale } = useTranslation()
-  const open = shell.sheet?.id === 'accommodation'
-  const payload = (shell.sheet?.payload ?? {}) as AccommodationPayload
+  const { open, payload, editing } = accommodationSheetState(planner, shell)
   const { days, places, categories, tripId } = planner
-
-  const editing = payload.accId != null
-    ? planner.tripAccommodations.find(a => a.id === payload.accId) ?? null
-    : null
 
   const [range, setRange] = useState<{ start: number; end: number }>(() => ({
     start: days[0]?.id ?? 0,

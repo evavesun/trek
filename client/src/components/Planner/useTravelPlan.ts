@@ -7,13 +7,13 @@ import { ScheduleEditor } from './TravelPlan';
 import {
   hasData,
   type Leg,
-  legMinutes,
+  legFields,
   mapsLink,
   read,
   resolveLeg,
   roads,
   type Row,
-  visitTimes,
+  visitFields,
 } from './travelSchedule';
 export function useTravelPlan(
   tripId: number | string,
@@ -46,24 +46,14 @@ export function useTravelPlan(
       const next = all[i + 1]?.id;
       const candidate = resolveLeg(old, next, all);
       const leg = candidate?.warning && id !== a.id ? undefined : candidate;
-      const { arrival, departure, auto } = visitTimes(a, old);
       return {
         id: a.id,
         next,
         destination: all[i + 1]?.place?.name,
         warning: leg?.warning,
         name: a.place?.name || '',
-        arrival: auto && old ? old.arrival : arrival,
-        departure: auto && old ? old.departure : departure,
-        lastArrival: old?.lastArrival,
-        lastDeparture: old?.lastDeparture,
-        stay: auto && old ? old.stay : '',
-        mode: (id === a.id && mode) || leg?.mode || '',
-        configured: leg?.configured,
-        minutes: legMinutes(leg, id === a.id ? estimate : undefined),
-        note: leg?.note ?? '',
-        links: leg?.links ?? [],
-        url: leg?.url || '',
+        ...visitFields(a, old),
+        ...legFields(leg, id === a.id ? mode : '', id === a.id ? estimate : undefined),
       };
     });
     const active = rows[index];

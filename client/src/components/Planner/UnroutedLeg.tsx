@@ -1,5 +1,5 @@
 import { ChevronDown, TramFront } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import { createElement, type MouseEvent } from 'react';
 import { useTranslation } from '../../i18n';
 import type { Assignment, Day, Place, Reservation } from '../../types';
 import type { MergedItem } from '../../utils/dayMerge';
@@ -28,6 +28,16 @@ function savedLeg({ place, day, reservations, assignment }: Props, dest: Place, 
   return { saved, segment: saved ? manualTransitSegment(saved, from, to) : null };
 }
 
+function transitDuration(segment: ReturnType<typeof savedLeg>['segment'], zh: boolean) {
+  return segment?.duration
+    ? zh
+      ? '約 ' + (segment.durationText ?? String(segment.duration) + ' min').replace(' min', ' 分鐘')
+      : segment.durationText
+    : zh
+      ? '車程未設定'
+      : 'Duration not set';
+}
+
 export function UnroutedLeg(props: Props) {
   const { next, day, assignment, routeProfile, routeProfileOptions, canEditDays, onTransit, onOpen } = props;
   const { t, locale } = useTranslation();
@@ -35,15 +45,8 @@ export function UnroutedLeg(props: Props) {
   const { saved, segment } = savedLeg(props, next.data.place, next.data.id);
   const mode = assignment.leg_transport_mode ?? day.default_transport_mode ?? routeProfile ?? 'driving';
   const zh = locale.startsWith('zh');
-  const duration = segment?.duration
-    ? zh
-      ? '約 ' + (segment.durationText ?? String(segment.duration) + ' min').replace(' min', ' 分鐘')
-      : segment.durationText
-    : zh
-      ? '車程未設定'
-      : 'Duration not set';
+  const duration = transitDuration(segment, zh);
   const departure = saved?.reservation_time?.match(/(?:^|T| )(\d{2}:\d{2})/)?.[1];
-  const Icon = saved ? TramFront : routeModeIcon(mode);
   const label = saved ? t('transit.title') : (routeProfileOptions.find((p) => p.key === mode)?.label ?? mode);
   return (
     <button
@@ -54,7 +57,7 @@ export function UnroutedLeg(props: Props) {
       title={t('dayplan.transportMode.change')}
       onClick={(e) => (saved ? onTransit(saved) : onOpen(e))}
     >
-      <Icon size={16} />
+      {saved ? <TramFront size={16} /> : createElement(routeModeIcon(mode), { size: 16 })}
       {saved ? (
         <span className="flex flex-wrap items-center justify-center gap-x-2">
           <span>{label}</span>

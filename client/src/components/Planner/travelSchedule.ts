@@ -93,13 +93,30 @@ export function read(key: string): Row[] {
 }
 export const roads: Record<string, string> = { driving: '開車', walking: '步行', cycling: '騎自行車' };
 
-export function visitTimes(a: Assignment, old?: Row) {
+export function visitFields(a: Assignment, old?: Row) {
   const arrival = a.place?.place_time?.slice(0, 5) || '';
   const departure = a.place?.end_time?.slice(0, 5) || '';
   const auto = old && arrival === (old.lastArrival || '') && departure === (old.lastDeparture || '');
-  return { arrival, departure, auto };
+  return {
+    arrival: auto && old ? old.arrival : arrival,
+    departure: auto && old ? old.departure : departure,
+    lastArrival: old?.lastArrival,
+    lastDeparture: old?.lastDeparture,
+    stay: auto && old ? old.stay : '',
+  };
 }
-export function legMinutes(leg: Leg | undefined, estimate?: number) {
+export function legFields(leg: Leg | undefined, mode: string, estimate?: number) {
+  return {
+    mode: mode || leg?.mode || '',
+    configured: leg?.configured,
+    minutes: legMinutes(leg, estimate),
+    note: leg?.note ?? '',
+    links: leg?.links ?? [],
+    url: leg?.url || '',
+  };
+}
+
+function legMinutes(leg: Leg | undefined, estimate?: number) {
   return leg?.minutes || (!leg?.configured && estimate && estimate > 0 ? String(Math.ceil(estimate / 60)) : '');
 }
 

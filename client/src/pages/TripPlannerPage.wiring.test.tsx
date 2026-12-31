@@ -1,4 +1,4 @@
-// FE-PAGE-TPW-001 to FE-PAGE-TPW-074
+// FE-PAGE-TPW-001 to FE-PAGE-TPW-075
 //
 // The planner page is a wiring container: everything stateful lives in
 // useTripPlanner (covered in src/pages/tripPlanner/useTripPlanner.test.tsx).
@@ -1756,8 +1756,10 @@ describe('TripPlannerPage — modals', () => {
 
   it('FE-PAGE-TPW-073: adding a stay from a day opens its panel with the stay picker, which reports back once open', () => {
     const setStayPickerDayId = vi.fn()
-    renderPage({ stayPickerDayId: null, setStayPickerDayId })
+    const setEditStayId = vi.fn()
+    renderPage({ stayPickerDayId: null, setStayPickerDayId, setEditStayId })
     act(() => { props('dayPlan').onAddAccommodation(day) })
+    expect(setEditStayId).toHaveBeenCalledWith(undefined)
     expect(hookState.handleSelectDay).toHaveBeenCalledWith(7)
     expect(hookState.setShowDayDetail).toHaveBeenCalledWith(day)
     expect(hookState.selectAssignment).toHaveBeenCalledWith(null)
@@ -1767,6 +1769,24 @@ describe('TripPlannerPage — modals', () => {
     renderPage({ showDayDetail: day, stayPickerDayId: 7, setStayPickerDayId })
     expect(props('dayDetail').openStayPicker).toBe(true)
     act(() => { props('dayDetail').onStayPickerOpened() })
+    expect(setStayPickerDayId).toHaveBeenLastCalledWith(null)
+    expect(setEditStayId).toHaveBeenCalledTimes(2)
+  })
+
+  it('FE-PAGE-TPW-075: editing a stay opens the selected booking and clears the request once opened', () => {
+    const setEditStayId = vi.fn()
+    const setStayPickerDayId = vi.fn()
+    const stay = { id: 42, start_day_id: day.id, end_day_id: day.id }
+    renderPage({ setEditStayId, setStayPickerDayId, tripAccommodations: [{ id: 11 }, stay] })
+    act(() => { props('dayPlan').onAddAccommodation(day, stay) })
+    expect(setEditStayId).toHaveBeenCalledWith(stay.id)
+    expect(setStayPickerDayId).toHaveBeenCalledWith(day.id)
+    cleanup()
+
+    renderPage({ showDayDetail: day, editStayId: stay.id, stayPickerDayId: day.id })
+    expect(props('dayDetail').requestedStay).toBe(stay)
+    act(() => { props('dayDetail').onStayPickerOpened() })
+    expect(setEditStayId).toHaveBeenLastCalledWith(undefined)
     expect(setStayPickerDayId).toHaveBeenLastCalledWith(null)
   })
 
