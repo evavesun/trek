@@ -33,9 +33,9 @@ describe('useResizablePanels', () => {
     window.matchMedia = realMatchMedia;
   });
 
-  it('FE-HOOK-PANELS-001: default leftWidth is 340 when localStorage is empty', () => {
+  it('FE-HOOK-PANELS-001: default leftWidth is 400 when localStorage is empty', () => {
     const { result } = renderHook(() => useResizablePanels());
-    expect(result.current.leftWidth).toBe(340);
+    expect(result.current.leftWidth).toBe(400);
   });
 
   it('FE-HOOK-PANELS-002: default rightWidth is 300 when localStorage is empty', () => {

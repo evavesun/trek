@@ -71,6 +71,7 @@ function parsedWebsiteOrNull(value: string) {
 }
 
 export interface UseTourPlannerOptions extends TourPermissionProps {
+  savedWalkLine?: (tour: TourListItem) => string | null | undefined
   tripId: number | string
   active?: boolean
   onSaved?: (result: TourCreateResponse) => void | Promise<void>
@@ -95,7 +96,7 @@ export function selectTourPlannerMode(state: {
   return { type: 'neutral' }
 }
 
-export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPermission, canAssign: assignPermission }: UseTourPlannerOptions) {
+export function useTourPlanner({ savedWalkLine, tripId, active = true, onSaved, canEdit: editPermission, canAssign: assignPermission }: UseTourPlannerOptions) {
   const { canEdit, canAssign } = useTourPermissions({ tripId, canEdit: editPermission, canAssign: assignPermission })
   const editPermissionRef = useRef(canEdit)
   editPermissionRef.current = canEdit
@@ -135,6 +136,11 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
   const [routeProfileFocus, setRouteProfileFocus] = useState<RouteProfileFocus | null>(null)
   const [newDraftGeneration, setNewDraftGeneration] = useState(0)
   const [mapFocusKey, setMapFocusKey] = useState(0)
+  const [pointFocus, setPointFocus] = useState<{id:string; key:number; request:number} | null>(null)
+  const selectPoint = useCallback((id:string|null) => {
+    setSelectedWaypointId(id)
+    setPointFocus(prev => id ? {id, key: mapFocusKey, request: (prev?.request ?? 0)+1} : null)
+  }, [mapFocusKey])
   // Asked once while the planner lives, not each time its rail mounts again (a tab switch).
   const [alpineAcknowledged, setAlpineAcknowledged] = useState(false)
   const acknowledgeAlpine = useCallback(() => setAlpineAcknowledged(true), [])
@@ -227,7 +233,7 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
     error, setStatus, setError, onCleared: forgetFocus, patchWaypoints,
   })
   const { route, routeParts, paddleRoute, skiRoute, enrichedGeometry, routeCurrent, distanceMeters, durationSeconds,
-    unreachable, interruptRouting, clearRoute, openSavedSkiRoute } = routing
+    unreachable, interruptRouting, clearRoute, openSavedSkiRoute, openSavedWalk } = routing
 
   const commitWaypoints = useCallback((nextValue: TourPlannerWaypoint[] | ((current: TourPlannerWaypoint[]) => TourPlannerWaypoint[])) => {
     if (!editPermissionRef.current) return
@@ -652,6 +658,9 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
       setStageLoss(0)
       setStatus('dirty')
       clearRoute()
+      if (opened.tourType === 'walk' && !result.tour.route_pending && !nextWaypoints.some(p => p.fixedLeg)) {
+        openSavedWalk(nextWaypoints, savedWalkLine?.(result.tour), result.tour.duration, result.tour.distance)
+      }
       openSavedSkiRoute(savedSkiSeed(result.tour, skiLine, nextWaypoints, opened.ski))
       // CW-11: a walk without its way yet is planned on opening and can be saved with it at once.
       const pending = result.tour.route_pending === true
@@ -676,7 +685,7 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
         setOpeningTourId(null)
       }
     }
-  }, [adoptRevision, clearHistory, clearRoute, interruptRouting, loadChoices, loadPaddle, loadRunPace, loadSki, forgetDraft, openSavedSkiRoute,
+  }, [adoptRevision, clearHistory, clearRoute, interruptRouting, loadChoices, loadPaddle, loadRunPace, loadSki, forgetDraft, openSavedSkiRoute, savedWalkLine, openSavedWalk,
     tripId])
 
   const retry = useCallback(() => {
@@ -833,7 +842,8 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
     plannedDurationMinutes, setPlannedDurationMinutes, plannedDurationInvalid,
     breakAdditionalMinutes, setBreakAdditionalMinutes, breakAdditionalInvalid,
     walkingDurationMinutes, plannedTotalMinutes, plannedTotalInvalid, stationStays,
-    waypoints, selectedWaypointId, setSelectedWaypointId,
+    waypoints, selectedWaypointId, setSelectedWaypointId: selectPoint,
+    pointFocus: pointFocus?.key === mapFocusKey && pointFocus.id === selectedWaypointId ? pointFocus : null,
     addWaypoint, appendFixedLeg, setWaypointPosition, removeWaypoint, moveWaypoint, reorderWaypoint, editWaypoints: commitWaypoints,
     reverse, returnToStart, isLoop: isClosedLoop(waypoints), toggleWaypointFreeLeg, editPaddlePoints, amendWaypoints, paddleEstimate,
     ...shaping, legVariants, roundHikes, paddleRoute, skiRoute, routeCurrent, stages, walkFerries,

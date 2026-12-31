@@ -153,6 +153,39 @@ describe('MAccommodationSheet', () => {
     expect(range()).toEqual(['0', '0'])
   })
 
+  it('saves multiple stay links, reopens them and removes one', async () => {
+    const update = vi.spyOn(accommodationsApi, 'update').mockResolvedValue({})
+    const open = (notes: string) => setup(makePlanner({ tripAccommodations: [{ ...EXISTING, notes }] }), makeShell({ accId: 77 }))
+    const first = open('早餐券\n訂房網站：Agoda')
+    for (const i of [1, 2]) {
+      fireEvent.click(screen.getByText('＋ 新增參考連結'))
+      fireEvent.change(screen.getByLabelText('連結名稱 ' + i), { target: { value: '飯店' + i } })
+      fireEvent.change(screen.getByLabelText('連結網址 ' + i), { target: { value: 'javascript:void(0)' } })
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+      fireEvent.change(screen.getByLabelText('連結網址 ' + i), { target: { value: 'https://example.org/' + i } })
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(first.planner.loadAccommodations).toHaveBeenCalled())
+    first.unmount()
+    open((update.mock.calls[0][2] as { notes: string }).notes)
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    fireEvent.click(screen.getByLabelText('移除連結 1'))
+    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://example.org/2')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(update).toHaveBeenLastCalledWith(5, 77, expect.objectContaining({ notes: '早餐券\n訂房網站：Agoda\n住宿參考：飯店2 ｜ https://example.org/2' })))
+  })
+
+  it('edits the booking site without replacing existing stay notes', async () => {
+    const update = vi.spyOn(accommodationsApi, 'update').mockResolvedValue({})
+    setup(makePlanner({ tripAccommodations: [{ ...EXISTING, notes: '早餐券\n訂房網站：Agoda' }] }), makeShell({ accId: 77 }))
+    expect(screen.queryByText('Hotel Sacher')).toBeNull()
+    expect(screen.getByText('Agoda')).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByText('＋ 自訂'))
+    fireEvent.change(screen.getByLabelText('自訂訂房網站'), { target: { value: '飯店官網' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(update).toHaveBeenCalledWith(5, 77, expect.objectContaining({ notes: '早餐券\n訂房網站：飯店官網' })))
+  })
+
   it('FE-MOB-ACCSH-008: edit mode seeds range, times, code and the linked place', () => {
     setup(makePlanner(), makeShell({ dayId: 12, accId: 77 }))
     expect(screen.getByRole('dialog', { name: 'Edit accommodation' })).toBeInTheDocument()
@@ -406,6 +439,6 @@ describe('MAccommodationSheet', () => {
   it('FE-MOB-ACCSH-031: a stay already at a track still lists that track', () => {
     const track = { id: 103, name: 'Donauradweg', address: null, category_id: null, image_url: null, route_geometry: '[[48.2,16.3],[48.3,16.4]]' }
     setup(makePlanner({ places: [...PLACES, track], tripAccommodations: [{ ...EXISTING, place_id: 103 }] }), makeShell({ dayId: 12, accId: 77 }))
-    expect(placeRow('Donauradweg')).toBeInTheDocument()
+    expect(screen.getByText('Donauradweg')).toBeInTheDocument()
   })
 })

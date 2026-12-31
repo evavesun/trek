@@ -65,7 +65,7 @@ export default function MSettings() {
   const active = tabs.find((tab) => tab.id === activeTab) || tabs[0]
 
   return (
-    <div className="px-4 pb-[calc(var(--bottom-nav-h,84px)+16px)] pt-[var(--m-safe-top,12px)]">
+    <div className="reading-mobile px-4 pb-[calc(var(--bottom-nav-h,84px)+16px)] pt-[var(--m-safe-top,12px)]">
       {/* Header: back + section switcher pill */}
       <div className="mb-3 flex items-center gap-2">
         <button

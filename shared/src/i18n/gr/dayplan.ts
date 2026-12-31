@@ -20,6 +20,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Προσθήκη Σημείωσης',
   'dayplan.noteEdit': 'Επεξεργασία Σημείωσης',
   'dayplan.noteDelete': 'Διαγραφή σημείωσης',
+  'dayplan.stationExit': 'Έξοδος',
   'dayplan.noteTitle': 'Σημείωση',
   'dayplan.noteSubtitle': 'Ημερήσια Σημείωση',
   'dayplan.noteIcon': 'Εικονίδιο',

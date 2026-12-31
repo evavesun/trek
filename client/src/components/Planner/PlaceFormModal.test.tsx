@@ -2471,8 +2471,8 @@ describe('PlaceFormModal on the dialog frame', () => {
     withCollections();
     render(<PlaceFormModal {...defaultProps} />);
     expect(screen.getByRole('dialog')).toHaveClass('max-w-[1280px]');
-    // Details on the left, the form, saved places on the right.
-    const [details, form, saved] = Array.from(document.querySelector('form')!.parentElement!.children);
+    // The editable fields come before the details and saved places.
+    const [form, details, saved] = Array.from(document.querySelector('form')!.parentElement!.children);
     expect(details).toHaveTextContent('Place details');
     expect(form.tagName).toBe('FORM');
     expect(saved).toContainElement(screen.getByPlaceholderText(/Search your saved places/i));

@@ -13,9 +13,7 @@ export const ROUTE_TOOL = 'bg-surface-card shadow-sm ring-1 ring-edge-faint';
 // The day head's tones: hovered, open, and a drop landing on it. Mixed from the
 // accent so they follow the user's scheme in both themes.
 export const DAY_HEAD_HOVER = 'color-mix(in srgb, var(--accent) 10%, transparent)';
-export const DAY_HEAD_SELECTED = 'color-mix(in srgb, var(--accent) 12%, transparent)';
+export const DAY_HEAD_SELECTED = 'var(--bg-selected)';
 export const DAY_HEAD_DROP = 'color-mix(in srgb, var(--accent) 9%, transparent)';
-// A stop pinned in place: a whisper of the danger tone on the row, a stronger one over its avatar.
+// A stop pinned in place uses the danger tone on its row.
 export const LOCKED_ROW = 'color-mix(in srgb, var(--danger) 7%, transparent)';
-export const LOCK_OVERLAY = 'color-mix(in srgb, var(--danger) 62%, transparent)';
-export const LOCK_OVERLAY_HOVER = 'color-mix(in srgb, var(--danger) 42%, transparent)';

@@ -1,5 +1,5 @@
 import { useTourVisitsSync } from '../../components/Tours/walk/useTourVisitsSync'
-import { useTourMapFocus } from './useTourMapFocus'
+import { useTourMapFocus } from '../../components/Tours/useTourMapFocus'
 import { useRoadtripSettings } from '../../hooks/useRoadtripSettings'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router'
@@ -321,21 +321,9 @@ export function useTripPlanner() {
   // the panel along instead of leaving it on a day that is gone.
   const showDayDetail = dayDetail && days.some(d => d.id === dayDetail.id) ? dayDetail : null
   const [dayDetailCollapsed, setDayDetailCollapsed] = useState(false)
-  // Opening a place closes the day details; they come back when the place card closes, unless the traveller
-  // opened another panel in between. The place handler reads the open day from a ref synced after commit.
-  const stashedDayDetailRef = useRef<Day | null>(null)
-  const showDayDetailRef = useRef<Day | null>(null)
-  useEffect(() => {
-    showDayDetailRef.current = showDayDetail
-    if (showDayDetail) stashedDayDetailRef.current = null
-    else if (!selectedPlaceId && stashedDayDetailRef.current) {
-      const stashed = stashedDayDetailRef.current
-      stashedDayDetailRef.current = null
-      if (days.some(d => d.id === stashed.id)) setShowDayDetail(stashed)
-    }
-  }, [showDayDetail, selectedPlaceId, days])
   // The day's "+" can ask for a new stay: the details panel opens on that day and
   // takes the request once, then hands it back so a later opening stays plain.
+  const [editStayId, setEditStayId] = useState<number | undefined>(undefined)
   const [stayPickerDayId, setStayPickerDayId] = useState<number | null>(null)
   const plannerDialogs = usePlannerDialogs({ tripId, tripActions, searchParams, setSearchParams })
   // Only this trip's: the store may still hold the last trip's places for a moment.
@@ -507,6 +495,7 @@ export function useTripPlanner() {
     refit: () => setFitKey(key => key + 1),
   })
   const handlePlaceClick = useCallback((placeId: number | null, assignmentId?: number | null) => {
+    if (placeId != null) setShowDayDetail(null)
     if (placeId != null && activeTab === 'plan' && toursEnabled && tourPlaceIds.has(placeId)) {
       tourMap.openTourMap(placeId, assignmentId)
       return
@@ -516,10 +505,11 @@ export function useTripPlanner() {
     } else {
       setSelectedPlaceId(placeId)
     }
-    if (placeId) { if (showDayDetailRef.current) stashedDayDetailRef.current = showDayDetailRef.current; setShowDayDetail(null); setLeftCollapsed(false); setRightCollapsed(false) }
+    if (placeId) { setLeftCollapsed(false); setRightCollapsed(false) }
   }, [selectAssignment, setSelectedPlaceId, activeTab, toursEnabled, tourPlaceIds, tourMap.openTourMap])
 
   const handleMarkerClick = useCallback((placeId?: number) => {
+    if (placeId != null) setShowDayDetail(null)
     if (placeId != null && activeTab === 'plan' && toursEnabled && tourPlaceIds.has(placeId)) {
       tourMap.openTourMap(placeId)
       return
@@ -735,7 +725,7 @@ export function useTripPlanner() {
     toursEnabled, toursMode, setToursMode, tours, toursLoading, tourDataReady, tourPlaceIds,
     reloadTourPlaceIds, invalidateTourPlaceIds, upsertTour, selectedTour, tourStageStops, ...tourMap,
     showDayDetail, setShowDayDetail, dayDetailCollapsed, setDayDetailCollapsed,
-    stayPickerDayId, setStayPickerDayId,
+    stayPickerDayId, setStayPickerDayId, editStayId, setEditStayId,
     showPlaceForm, setShowPlaceForm, editingPlace, setEditingPlace,
     prefillCoords, setPrefillCoords, editingAssignmentId, setEditingAssignmentId,
     placeFormDayId, setPlaceFormDayId, reservationModalDayId, setReservationModalDayId,

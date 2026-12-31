@@ -1,6 +1,7 @@
+import { GuideEditor } from './StopGuide'
 import { useState, useEffect, useRef, useMemo, useCallback, useId, type ReactNode } from 'react'
 import type { PlaceClientOrigin, RoadtripStopType, TourListItem } from '@trek/shared'
-import NoteFormatToolbar from '../shared/NoteFormatToolbar'
+import MarkdownField from './MarkdownField'
 import { useAuthStore } from '../../store/authStore'
 import { useAddonStore } from '../../store/addonStore'
 import { useCanDo } from '../../store/permissionsStore'
@@ -37,7 +38,7 @@ import { DEFAULT_SERVICE_KIND, serviceStopChoice, type ServiceStopMode } from '.
 import { STOP_KIND_BY_KEY } from '../Roadtrip/stopKinds'
 import { getCategoryIcon } from '../shared/categoryIcons'
 import {
-  DialogShell, DialogHeader, DialogTile, DialogSection, DialogFooter, FooterSpacer, DialogButton, NEUTRAL_TINT, fs,
+  DialogShell, DialogHeader, DialogTile, DialogFooter, FooterSpacer, DialogButton, NEUTRAL_TINT, fs,
 } from '../shared/DialogShell'
 import { EditorField, GRID_2, INPUT, LABEL, PANEL, TEXTAREA } from '../shared/dialogParts'
 import { SoftPill, tintOf } from './planParts'
@@ -504,8 +505,8 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
   // Desktop + Collections addon → the saved-place picker on the right. Mobile
   // always keeps the original single-column form untouched.
   const twoColumn = !isMobile && collectionsEnabled
-  // The detail column sits on the left on desktop whenever enrichment is on; on
-  // mobile it stacks above the form. It stays mounted with the selection null
+  // The detail column follows the fields on desktop whenever enrichment is on; on
+  // mobile it stacks below the form. It stays mounted with the selection null
   // rather than appearing on the first pick — otherwise the dialog would jump
   // sideways mid-typing.
   const showDetails = placesEnrichEnabled
@@ -536,6 +537,23 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
     headerSub = `${t('places.formName')} *`
   }
 
+  const addressField = (
+    <EditorField label={t('places.formAddress')} htmlFor={`${fieldId}-address`}>
+      <input
+        id={`${fieldId}-address`}
+        type="text"
+        autoComplete="off"
+        onPaste={event => {
+          // Rich clipboard entries can also contain an image. Prefer address text.
+          if (event.clipboardData.getData('text/plain')) event.stopPropagation()
+        }}
+        value={form.address ?? ''}
+        onChange={e => handleChange('address', e.target.value)}
+        placeholder={t('places.formAddressPlaceholder')}
+        className={INPUT}
+      />
+    </EditorField>
+  )
   const header = (
     <DialogHeader
       tile={<DialogTile><TileIcon size={20} strokeWidth={1.9} style={{ color: tone || 'var(--text-muted)' }} /></DialogTile>}
@@ -607,25 +625,35 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
       footer={footer}
     >
       <div className={inRow ? ROW : STACK}>
-        {showDetails && (
-          <PlaceDetailsColumn
-            selection={detailsSelection}
-            selectedImageUrl={form.image_url}
-            onPickImage={S.pickImage}
-            image={S.image}
-            onAdoptDescription={S.adoptDescription}
-            onHours={(hours) => S.setDetailsHours(weekFromPeriods(hours.periods))}
-            hasDescription={!!form.description.trim()}
-            language={language}
-            timeFormat={S.timeFormat}
-            locale={S.locale}
-            variant="dialog"
-            // Stacked above the form in a narrow window, it takes the form's width.
-            fluid={isMobile}
-            t={t}
-          />
-        )}
         <form onSubmit={handleSubmit} className={FORM_COLUMN}>
+          {place && addressField}
+
+          {/* The day in context: its times and its own note. Both live on the
+              day-assignment, not on the pool place (#2163), so they are only shown
+              when a single assignment is in context (itinerary edit, or a
+              single-assignment pool edit). Hidden when creating, and for unassigned
+              or multi-day pool edits where a single time is ambiguous and would not
+              persist. */}
+          {!!(place && S.assignmentId) && (
+            <div className={PANEL}>
+              <TimeSection
+                form={form}
+                handleChange={handleChange}
+                assignmentId={S.assignmentId}
+                dayAssignments={S.dayAssignments}
+                hasTimeError={hasTimeError}
+                endIsLeave={!!props.roadtripActive}
+                tour={props.tour}
+                t={t}
+              />
+                <GuideEditor placeholder={t('places.assignmentNotesPlaceholder')}
+                  id={`${fieldId}-day-notes`}
+                  value={form.assignment_notes ?? ''}
+                  onChange={value => handleChange('assignment_notes', value)}
+                  areaClass={`${TEXTAREA} resize-y`}
+                />
+            </div>
+          )}
 
           {/* Place search: typed-ahead suggestions, a full search, and a pasted map link. */}
           <div className={PANEL}>
@@ -772,16 +800,7 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
 
           {/* Where it is: what a pick, a pasted link or the map filled in, or typed by hand. */}
           <div className={PANEL}>
-            <EditorField label={t('places.formAddress')} htmlFor={`${fieldId}-address`}>
-              <input
-                id={`${fieldId}-address`}
-                type="text"
-                value={form.address}
-                onChange={e => handleChange('address', e.target.value)}
-                placeholder={t('places.formAddressPlaceholder')}
-                className={INPUT}
-              />
-            </EditorField>
+            {!place && addressField}
             <div role="group" aria-label={t('collections.coordinates')} className={GRID_2}>
               <EditorField label={t('places.formLatLabel')} htmlFor={`${fieldId}-lat`}>
                 <NumericInput
@@ -835,37 +854,6 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
             </div>
           )}
 
-
-          {/* The day in context: its times and its own note. Both live on the
-              day-assignment, not on the pool place (#2163), so they are only shown
-              when a single assignment is in context (itinerary edit, or a
-              single-assignment pool edit). Hidden when creating, and for unassigned
-              or multi-day pool edits where a single time is ambiguous and would not
-              persist. */}
-          {!!(place && S.assignmentId) && (
-            <div className={PANEL}>
-              <TimeSection
-                form={form}
-                handleChange={handleChange}
-                assignmentId={S.assignmentId}
-                dayAssignments={S.dayAssignments}
-                hasTimeError={hasTimeError}
-                endIsLeave={!!props.roadtripActive}
-                tour={props.tour}
-                t={t}
-              />
-              <EditorField label={t('places.assignmentNotes')} htmlFor={`${fieldId}-day-notes`}>
-                <textarea
-                  id={`${fieldId}-day-notes`}
-                  value={form.assignment_notes ?? ''}
-                  onChange={e => handleChange('assignment_notes', e.target.value)}
-                  rows={2}
-                  placeholder={t('places.assignmentNotesPlaceholder')}
-                  className={`${TEXTAREA} resize-y`}
-                />
-              </EditorField>
-            </div>
-          )}
 
           <MarkdownField
             id={`${fieldId}-description`}
@@ -940,40 +928,28 @@ export default function PlaceFormModal(props: PlaceFormModalProps) {
             />
           )}
         </form>
+        {showDetails && (
+          <PlaceDetailsColumn
+            selection={detailsSelection}
+            selectedImageUrl={form.image_url}
+            onPickImage={S.pickImage}
+            image={S.image}
+            onAdoptDescription={S.adoptDescription}
+            onHours={(hours) => S.setDetailsHours(weekFromPeriods(hours.periods))}
+            hasDescription={!!form.description.trim()}
+            language={language}
+            timeFormat={S.timeFormat}
+            locale={S.locale}
+            variant="dialog"
+            // Stacked after the form in a narrow window, it takes the form's width.
+            fluid={isMobile}
+            t={t}
+          />
+        )}
         {twoColumn && (
           <CollectionPicker bias={S.locationBias} onSelect={handleSelectMapsResult} t={t} />
         )}
       </div>
     </DialogShell>
-  )
-}
-
-/** A Markdown field: its label, the formatting bar on the same line, the text under both. */
-function MarkdownField({ id, label, value, onChange, placeholder, maxLength }: {
-  id: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder: string
-  maxLength?: number
-}) {
-  const ref = useRef<HTMLTextAreaElement | null>(null)
-  return (
-    <DialogSection
-      className="min-w-0"
-      label={<label htmlFor={id}>{label}</label>}
-      action={<NoteFormatToolbar textareaRef={ref} onChange={onChange} compact customTooltips />}
-    >
-      <textarea
-        id={id}
-        ref={ref}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        rows={3}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        className={`${TEXTAREA} resize-y`}
-      />
-    </DialogSection>
   )
 }

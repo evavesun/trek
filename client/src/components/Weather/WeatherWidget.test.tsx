@@ -10,6 +10,7 @@ vi.mock('../../api/client', async (importOriginal) => {
     ...original,
     weatherApi: {
       get: vi.fn(),
+      getDetailed: vi.fn(),
     },
   }
 })
@@ -276,4 +277,27 @@ describe('WeatherWidget', () => {
     fireEvent.mouseEnter(screen.getByText('18°').parentElement!)
     expect(await screen.findByRole('tooltip')).toHaveTextContent('clear sky, Rome')
   })
+})
+
+it.each([0, 75])('shows the detailed forecast probability of %i percent', async probability => {
+  vi.mocked(weatherApi.getDetailed).mockResolvedValue(buildWeather({ precipitation_probability_max: probability }))
+  render(<WeatherWidget lat={48.86} lng={2.35} date="2027-05-25" compact historyLabel="History" rainLabel="Rain" />)
+  expect(await screen.findByText(probability + '%')).toBeInTheDocument()
+})
+
+it('marks archived conditions without treating them as forecast probabilities', async () => {
+  vi.mocked(weatherApi.getDetailed).mockResolvedValue(buildWeather({ type: 'climate', precipitation_probability_max: 80 }))
+  render(<WeatherWidget lat={48.86} lng={2.35} date="2027-05-25" compact historyLabel="History" rainLabel="Rain" />)
+  expect(await screen.findByTitle('History')).toBeInTheDocument()
+  expect(screen.queryByText('History')).toBeNull()
+  expect(screen.queryByText('80%')).toBeNull()
+})
+
+it('refreshes an older desktop climate icon with the detailed day reading', async () => {
+  sessionStorage.setItem('detailed_weather_48.86_2.35_2027-05-25_en', JSON.stringify({
+    data: buildWeather({ main: 'Rain', type: 'climate', temp: 12 }), fetchedAt: Date.now()
+  }))
+  vi.mocked(weatherApi.getDetailed).mockResolvedValue(buildWeather({ main: 'Clouds', type: 'climate', temp: 22 }))
+  render(<WeatherWidget lat={48.86} lng={2.35} date="2027-05-25" compact historyLabel="History" />)
+  expect(await screen.findByText(/22/)).toBeInTheDocument()
 })

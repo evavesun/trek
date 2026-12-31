@@ -1,8 +1,8 @@
-import React from 'react'
-import { Eye, LayoutDashboard, Paintbrush, RotateCcw, Smartphone } from 'lucide-react'
+import { ReadingControls } from '../../../components/Settings/ReadingControls'
+import { Type, Eye, LayoutDashboard, Paintbrush, RotateCcw, Smartphone } from 'lucide-react'
 import { useTranslation } from '../../../i18n'
 import { APPEARANCE_SCHEMES, CUSTOM_ACCENT_PRESETS } from '../../../theme/schemes'
-import { APPEARANCE_SCALE_MIN, APPEARANCE_SCALE_MAX, type AppearanceConfig } from '@trek/shared'
+import { type AppearanceConfig } from '@trek/shared'
 import { DESKTOP_GROUPS, MOBILE_GROUPS, isHex } from '../../../components/Settings/appearanceModel'
 import { useAppearanceEditor } from '../../../components/Settings/useAppearanceEditor'
 import MToggle from '../../components/MToggle'
@@ -10,30 +10,6 @@ import { MSetCard, MSetEyebrow, MSetSegments, MSetRow } from './MSettingsUi'
 import MMobileNavCustomizer from './MMobileNavCustomizer'
 import MMobileDashOrder from './MMobileDashOrder'
 import FaintTextColorFields from '../../../components/Settings/FaintTextColorFields'
-
-function SliderRow({ label, sub, value, onChange }: { label: string; sub?: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <div className="py-[6px]">
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <span className="text-[0.78125rem] font-bold text-m-ink">{label}</span>
-          {sub && <span className="ms-[6px] font-geist text-[0.625rem] text-m-muted">{sub}</span>}
-        </div>
-        <span className="font-geist text-[0.6875rem] tabular-nums text-m-muted">{Math.round(value * 100)}%</span>
-      </div>
-      <input
-        type="range"
-        min={APPEARANCE_SCALE_MIN}
-        max={APPEARANCE_SCALE_MAX}
-        step={0.05}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="m-range"
-        style={{ '--fill': `${((value - APPEARANCE_SCALE_MIN) / (APPEARANCE_SCALE_MAX - APPEARANCE_SCALE_MIN)) * 100}%` } as React.CSSProperties}
-      />
-    </div>
-  )
-}
 
 /**
  * "Appearance" section — full parity with the desktop AppearanceSettingsTab:
@@ -57,7 +33,10 @@ export default function MSettingsAppearance() {
 
   return (
     <>
-      <MSetCard title={t('settings.appearance.theme')} icon={Paintbrush}>
+      <MSetCard title={t('settings.appearance.textSize')} icon={Type}>
+        <ReadingControls cfg={cfg} update={update} />
+      </MSetCard>
+      <MSetCard className="mt-3" title={t('settings.appearance.theme')} icon={Paintbrush}>
         <MSetEyebrow className="mb-[6px]">{t('settings.colorMode')}</MSetEyebrow>
         <MSetSegments
           value={modeValue}
@@ -70,13 +49,13 @@ export default function MSettingsAppearance() {
         />
 
         <MSetEyebrow className="mb-[6px] mt-[14px]">{t('settings.appearance.scheme')}</MSetEyebrow>
-        <div className="grid grid-cols-2 gap-[6px]">
+        <div className="reading-swatches">
           {APPEARANCE_SCHEMES.map((s) => {
             const active = cfg.schemeId === s.id
             const dot = isDark ? s.swatch.dark : s.swatch.light
             return (
               <button
-                key={s.id}
+                key={s.id} aria-pressed={active}
                 type="button"
                 onClick={() => update({ schemeId: s.id })}
                 className={`flex items-center gap-2 rounded-xl px-3 py-[9px] text-start text-[0.78125rem] ${
@@ -92,6 +71,7 @@ export default function MSettingsAppearance() {
           })}
           <button
             type="button"
+            aria-pressed={cfg.schemeId === 'custom'}
             onClick={() => update({ schemeId: 'custom', accent: cfg.accent ?? { light: accentLight, dark: accentDark } })}
             className={`flex items-center gap-2 rounded-xl px-3 py-[9px] text-start text-[0.78125rem] ${
               cfg.schemeId === 'custom'
@@ -204,34 +184,6 @@ export default function MSettingsAppearance() {
           ]}
         />
 
-        <MSetEyebrow className="mb-[2px] mt-[14px]">{t('settings.appearance.textSize')}</MSetEyebrow>
-        <SliderRow label={t('settings.appearance.textSizeAll')} value={cfg.fontScale} onChange={(v) => update({ fontScale: v })} />
-        <div className="mt-1 border-t border-[color:var(--m-rowbr)] pt-2">
-          <SliderRow
-            label={t('settings.appearance.size.large')}
-            sub={t('settings.appearance.example.large')}
-            value={cfg.typeScale.title}
-            onChange={(v) => update({ typeScale: { ...cfg.typeScale, title: v } })}
-          />
-          <SliderRow
-            label={t('settings.appearance.size.medium')}
-            sub={t('settings.appearance.example.medium')}
-            value={cfg.typeScale.subtitle}
-            onChange={(v) => update({ typeScale: { ...cfg.typeScale, subtitle: v } })}
-          />
-          <SliderRow
-            label={t('settings.appearance.size.normal')}
-            sub={t('settings.appearance.example.normal')}
-            value={cfg.typeScale.body}
-            onChange={(v) => update({ typeScale: { ...cfg.typeScale, body: v } })}
-          />
-          <SliderRow
-            label={t('settings.appearance.size.small')}
-            sub={t('settings.appearance.example.small')}
-            value={cfg.typeScale.caption}
-            onChange={(v) => update({ typeScale: { ...cfg.typeScale, caption: v } })}
-          />
-        </div>
       </MSetCard>
 
       <MSetCard title={t('settings.appearance.dashboardWidgets')} icon={LayoutDashboard} className="mt-3">

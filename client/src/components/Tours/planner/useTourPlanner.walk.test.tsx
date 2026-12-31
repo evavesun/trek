@@ -310,6 +310,35 @@ describe('useTourPlanner, city walks (CW-02)', () => {
     ],
   });
 
+  it('edits the second stored city walk independently with routing unavailable', async () => {
+    detailTour.mockImplementation(async (_trip, id) => {
+      const saved = savedWalk(false);
+      return { ...saved, tour: { ...saved.tour, place_id: id, duration: 21, distance: 1.6 } };
+    });
+    updateTour.mockImplementation(async (_trip: number, _place: number, body: TourCreateRequest) => answered(body));
+    const line = enriched.map(([lat, lng, h]) => [lat, lng, h + 2]);
+    const { result } = renderHook(() =>
+      useTourPlanner({ tripId: 31, savedWalkLine: (t) => JSON.stringify(t.place_id === 42 ? enriched : line) })
+    );
+    for (const id of [42, 43]) {
+      await act(async () => {
+        expect(await result.current.openTour({ place_id: id })).toBe(true);
+      });
+      await settle();
+    }
+    expect(routeCityWalk).not.toHaveBeenCalled();
+    act(() => result.current.setName('Second walk'));
+    expect(result.current.canSave).toBe(true);
+    await act(async () => {
+      await result.current.save();
+    });
+    expect(updateTour).toHaveBeenCalledWith(
+      31,
+      43,
+      expect.objectContaining({ name: 'Second walk', route_geometry: line })
+    );
+  });
+
   it('FE-TOUR-WALK-PLANNER-009: a walk saved with its stops only is planned on opening and can be saved with its way at once', async () => {
     detailTour.mockResolvedValue(savedWalk(true));
     updateTour.mockImplementation(async (_trip: number, _place: number, body: TourCreateRequest) => answered(body));

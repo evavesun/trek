@@ -786,8 +786,10 @@ export function TourPlannerToursRail({ planner, tours, days, loading, onAssignTo
                 {filters.filtered.map(tour => (
                   <TourListRow
                     key={tour.place_id}
-                    tour={tour}
-                days={days}
+                    tour={planner.mode.type === 'edit-saved' && planner.mode.placeId === tour.place_id && planner.hasUnsavedChanges
+                      ? { ...tour, tour_type: planner.tourType, max_hiking_difficulty: planner.tourType === 'hike' ? planner.maxHikingDifficulty : null }
+                      : tour}
+                    days={days}
                     disabled={isSaving}
                     selected={(planner.mode.type === 'edit-saved' || planner.mode.type === 'view-gpx') && planner.mode.placeId === tour.place_id}
                     onSelect={requestOpenTour}

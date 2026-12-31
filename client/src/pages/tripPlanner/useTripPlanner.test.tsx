@@ -3044,7 +3044,7 @@ describe('useTripPlanner: deleting a day', () => {
     expect(result.current.showDayDetail).toBeNull()
   })
 
-  it('FE-TP-HOOK-130a: the day details come back when the place card closes, not after another panel opened', async () => {
+  it('FE-TP-HOOK-130a: closing a place keeps old day details dismissed and preserves a newly opened day', async () => {
     seedDays({ places: [buildPlace({ id: 70 })] } as Partial<TripStoreState>)
     const { result } = await renderPlanner()
     const [first, second] = useTripStore.getState().days
@@ -3053,7 +3053,7 @@ describe('useTripPlanner: deleting a day', () => {
     act(() => { result.current.handlePlaceClick(70) })
     expect(result.current.showDayDetail).toBeNull()
     act(() => { result.current.handlePlaceClick(null) })
-    expect(result.current.showDayDetail?.id).toBe(first.id)
+    expect(result.current.showDayDetail).toBeNull()
 
     act(() => { result.current.handlePlaceClick(70) })
     act(() => { result.current.setShowDayDetail(second) })

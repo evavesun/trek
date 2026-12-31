@@ -1,3 +1,4 @@
+import './tripPlanner/PlanWorkspace.css'
 import { PanelTab } from './tripPlanner/PanelTab'
 import { useTourPlacePreview } from './tripPlanner/useTourPlacePreview'
 import React, { useState, Suspense } from 'react'
@@ -50,7 +51,6 @@ import { PlanMapStage } from './tripPlanner/PlanMapStage'
 import { TourPlannerMapStage } from './tripPlanner/TourPlannerMapStage'
 import { useMergedMapPois } from '../components/Map/useMergedMapPois'
 import { useTouchDragBridge } from '../hooks/useTouchDragBridge'
-import { useElementSize } from '../hooks/useElementSize'
 import PanelResizeHandle from '../components/Planner/PanelResizeHandle'
 import TourGpxDropZone from '../components/Tours/TourGpxDropZone'
 import { tripHelpScreen } from './tripPlanner/tripHelpScreen'
@@ -83,7 +83,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
     startResizeLeft, startResizeRight, nudgeLeft, nudgeRight, resizeMin, resizeMax,
     selectedPlaceId, selectedAssignmentId, setSelectedPlaceId, selectAssignment,
     showDayDetail, setShowDayDetail, dayDetailCollapsed, setDayDetailCollapsed,
-    stayPickerDayId, setStayPickerDayId,
+    stayPickerDayId, setStayPickerDayId, editStayId, setEditStayId,
     showPlaceForm, setShowPlaceForm, editingPlace, setEditingPlace, setPlaceFormDayId,
     prefillCoords, editingAssignmentId, setEditingAssignmentId, setRoadtripStopKind,
     stopDraft, setStopDraft, saveStopDraft, saveStopDraftAsNight, stopDraftToForm, stopDraftDuplicate, reorderRoadtripStop,
@@ -165,7 +165,6 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
     setMobileSidebarOpen(null)
   } : undefined
 
-  const { ref: inspectorRef, height: inspectorHeight } = useElementSize<HTMLDivElement>()
   const [glMap, setGlMap] = useState<CompassMap | null>(null)
   const [tourPlacePreviewId, setTourPlacePreviewId] = useTourPlacePreview(
     JSON.stringify([activeTab, tripId, tourPlanner.mode.type, tourPlanner.editingPlaceId]),
@@ -205,12 +204,13 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
   if (!trip) return null
 
   // What each panel actually occupies right now, and where that leaves the
-  // strip of map between them. The panels float 10px inside the map, so the
-  // corridor starts past that margin.
+  // strip of map between them. Place details reuse the desktop places rail.
   const leftPanelPx = leftHidden ? 0 : leftWidth
-  const rightPanelPx = rightHidden ? 0 : rightWidth
-  const mapInsetLeft = leftPanelPx ? leftPanelPx + 10 : 0
-  const mapInsetRight = rightPanelPx ? rightPanelPx + 10 : 0
+  const dockedPlace = activeTab === 'plan' && !isMobile && (!toursEnabled || tourDataReady) && !selectedTour ? selectedPlace : null
+  const railHidden = rightHidden && !dockedPlace
+  const rightPanelPx = railHidden ? 0 : rightWidth
+  const mapInsetLeft = activeTab === 'plan' || !leftPanelPx ? leftPanelPx : leftPanelPx + 10
+  const mapInsetRight = activeTab === 'plan' || !rightPanelPx ? rightPanelPx : rightPanelPx + 10
 
   // The place inspector and the tour dialog open on the selected place, beside
   // the panels or in the phone-width sheet. What every one of them gets; each
@@ -273,7 +273,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
         <TripWarningsBanner tripId={tripId} onOpenPluginTab={(pid) => handleTabChange(`plugin:${pid}`)} />
 
         {activeTab === 'plan' && (
-          <div style={{ position: 'absolute', inset: 0 }}>
+          <div className="plan-workspace" style={{ position: 'absolute', inset: 0 }}>
             <PlanMapStage
               tripId={tripId} trip={trip} can={can} days={days} places={places} assignments={assignments} tripAccommodations={tripAccommodations} reservations={reservations} isMobile={isMobile}
               selectedDayId={selectedDayId} selectedPlaceId={selectedPlaceId} selectedPlace={selectedPlace} showDayDetail={showDayDetail} handleSelectDay={handleSelectDay}
@@ -290,19 +290,14 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
               dawarichEnabled={dawarichEnabled} dawarichTrail={dawarichTrail} dawarichHiddenDates={dawarichHiddenDates} dawarichTrailShown={dawarichTrailShown} toggleDawarichTrail={toggleDawarichTrail}
               mobileSidebarOpen={mobileSidebarOpen} showPlaceForm={showPlaceForm} showMembersModal={showMembersModal} showReservationModal={showReservationModal}
               poi={poi} tourMap={tourMap} leftPanelPx={leftPanelPx} rightPanelPx={rightPanelPx} mapInsetLeft={mapInsetLeft} mapInsetRight={mapInsetRight}
-              glMap={glMap} setGlMap={setGlMap} inspectorHeight={inspectorHeight} poiPillEnabled={poiPillEnabled} mapPois={mapPois} distanceUnit={distanceUnit}
+              glMap={glMap} setGlMap={setGlMap} inspectorHeight={0} poiPillEnabled={poiPillEnabled} mapPois={mapPois} distanceUnit={distanceUnit}
             />
 
-            <div className="hidden md:block" style={{ position: 'absolute', left: 10, top: 10, bottom: 10, zIndex: 20 }}>
+            <div className="hidden md:block" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, zIndex: 20 }}>
               <PanelTab hidden={leftHidden} label={leftHidden ? t('trip.mobilePlan') : t('common.collapse')} onToggle={toggleLeft} />
 
-              <div style={{
-                width: leftHidden ? 0 : leftWidth, height: '100%',
-                background: 'var(--sidebar-bg)',
-                backdropFilter: 'blur(24px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                boxShadow: leftHidden ? 'none' : 'var(--sidebar-shadow)',
-                borderRadius: 16,
+              <div className="plan-rail" style={{
+                width: leftPanelPx, height: '100%',
                 overflow: 'hidden', display: 'flex', flexDirection: 'column',
                 transition: 'width 0.25s ease',
                 opacity: leftHidden ? 0 : 1,
@@ -385,7 +380,7 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
                   // The narrow layout keeps what a booking row opened before.
                   onOpenBooking={isMobile ? undefined : openBookingFromDayList}
                   onDayDetail={(day) => { setShowDayDetail(day); setSelectedPlaceId(null); selectAssignment(null) }}
-                  onAddAccommodation={can('day_edit', trip) ? (day) => { handleSelectDay(day.id); setShowDayDetail(day); setSelectedPlaceId(null); selectAssignment(null); setStayPickerDayId(day.id) } : undefined}
+                  onAddAccommodation={can('day_edit', trip) ? (day, stay) => { setEditStayId(stay?.id); handleSelectDay(day.id); setShowDayDetail(day); setSelectedPlaceId(null); selectAssignment(null); setStayPickerDayId(day.id) } : undefined}
                   onRemoveAssignment={handleRemoveAssignment}
                   onEditPlace={(place, assignmentId) => {
                     // The day is cleared on the way in: the form assigns to whatever
@@ -417,24 +412,33 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
               </div>
             </div>
 
-            <div className="hidden md:block" style={{ position: 'absolute', right: 10, top: 10, bottom: 10, zIndex: 20 }}>
-              <PanelTab side="right" hidden={rightHidden} label={rightHidden ? t('trip.mobilePlaces') : t('common.collapse')} onToggle={toggleRight} />
+            <div className="hidden md:block" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, zIndex: 20 }}>
+              <PanelTab side="right" hidden={railHidden} label={railHidden ? t('trip.mobilePlaces') : t('common.collapse')} onToggle={dockedPlace ? selectedPlaceProps.onClose : toggleRight} />
 
-              <div style={{
-                width: rightHidden ? 0 : rightWidth, height: '100%',
-                background: 'var(--sidebar-bg)',
-                backdropFilter: 'blur(24px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                boxShadow: rightHidden ? 'none' : 'var(--sidebar-shadow)',
-                borderRadius: 16,
+              <div className="plan-rail" style={{
+                width: rightPanelPx, height: '100%',
                 overflow: 'hidden', display: 'flex', flexDirection: 'column',
                 transition: 'width 0.25s ease',
-                opacity: rightHidden ? 0 : 1,
+                opacity: railHidden ? 0 : 1,
               }}>
                 {!rightHidden && (
                   <PanelResizeHandle side="right" width={rightWidth} min={resizeMin} max={resizeMax} onStart={startResizeRight} onNudge={nudgeRight} />
                 )}
-                <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                {dockedPlace && (
+                  <div className="plan-inspector">
+                    <PlaceInspector
+                      {...placeInspectorProps}
+                      key={dockedPlace.id}
+                      onOpenBooking={openBookingDetail}
+                      place={dockedPlace}
+                      onEdit={() => openPlaceEditor(dockedPlace, selectedAssignmentId)}
+                      onDelete={() => handleDeletePlace(dockedPlace.id)}
+                      leftWidth={0}
+                      rightWidth={0}
+                    />
+                  </div>
+                )}
+                <div style={{ flex: 1, overflow: 'hidden', display: dockedPlace ? 'none' : 'flex', flexDirection: 'column' }}>
                   {roadtripActive ? (
                     <LazyPanel id="roadtrip-corridor">
                       {/* No Add button for someone who may not add: openAddPlaceFromPoi
@@ -541,26 +545,12 @@ function TripPlannerPageDesktop(): React.ReactElement | null {
                   onToggleCollapse={() => setDayDetailCollapsed(c => !c)}
                   mobile={isMobile}
                   onUpdateDayTitle={handleUpdateDayTitle}
-                  openStayPicker={stayPickerDayId === currentDay.id}
-                  onStayPickerOpened={() => setStayPickerDayId(null)}
+                  requestedStay={tripAccommodations.find(a=>a.id===editStayId)} openStayPicker={stayPickerDayId === currentDay.id}
+                  onStayPickerOpened={() => { setStayPickerDayId(null); setEditStayId(undefined) }}
                   onOpenBooking={isMobile ? undefined : openBookingDetail}
                 />
               )
             })()}
-
-            {selectedPlace && (!toursEnabled || tourDataReady) && !selectedTour && !isMobile && (
-              <PlaceInspector
-                {...placeInspectorProps}
-                mapCardRef={inspectorRef}
-                onOpenBooking={openBookingDetail}
-                place={selectedPlace}
-                onEdit={() => openPlaceEditor(selectedPlace, selectedAssignmentId)}
-                onDelete={() => handleDeletePlace(selectedPlace.id)}
-                leftWidth={isMobile ? 0 : leftPanelPx}
-                rightWidth={isMobile ? 0 : rightPanelPx}
-                clearMapPill
-              />
-            )}
 
             {selectedPlace && (!toursEnabled || tourDataReady) && !selectedTour && isMobile && createPortal(
               <div className="bg-[rgba(0,0,0,0.3)]" style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 'var(--bottom-nav-h)' }} role="presentation" onClick={() => setSelectedPlaceId(null)}>

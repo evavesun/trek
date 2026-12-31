@@ -1,3 +1,8 @@
+import { useState } from 'react'
+import { Palette } from 'lucide-react'
+import { useAppearanceEditor } from '../../../../components/Settings/useAppearanceEditor'
+import { APPEARANCE_SCHEMES } from '../../../../theme/schemes'
+import { MSetSegments } from '../../settings/MSettingsUi'
 import { ChevronRight, FileDown, Settings, Settings2, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import MSheet from '../../../components/MSheet'
@@ -26,6 +31,7 @@ const TILE_COLORS: Record<string, string> = {
  */
 export default function MMehrSheet({ planner, shell }: MTripSheetsProps) {
   const { t } = useTranslation()
+  const [appearance, setAppearance] = useState(false)
   const open = shell.sheet?.id === 'mehr'
   const canEditTrip = planner.can('trip_edit', planner.trip)
   const assistant = useAssistantAsk(planner.tripId)
@@ -54,12 +60,19 @@ export default function MMehrSheet({ planner, shell }: MTripSheetsProps) {
   }
 
   const actions: { id: string; icon: LucideIcon; label: string; go: () => void }[] = [
+    { id: 'appearance', icon: Palette, label: t('settings.tabs.appearance'), go: () => setAppearance(true) },
     { id: 'members', icon: Settings2, label: t('trip.settings.title'), go: () => shell.openSheet('members') },
     { id: 'export', icon: FileDown, label: t('mobileTrip.export'), go: () => shell.openSheet('export') },
     ...(canEditTrip
       ? [{ id: 'tripedit', icon: Settings, label: t('dashboard.editTrip'), go: () => shell.openSheet('tripedit') }]
       : []),
   ]
+
+  if (appearance && open) return (
+    <MSheet open material="opaque" onClose={() => { setAppearance(false); shell.closeSheet() }} variant="bottom" ariaLabel={t('settings.tabs.appearance')}>
+      <QuickAppearance onBack={() => setAppearance(false)} />
+    </MSheet>
+  )
 
   return (
     <MSheet open={open} onClose={shell.closeSheet} variant="bottom" dimTransparent ariaLabel={t('mobileTrip.more')}>
@@ -134,5 +147,39 @@ export default function MMehrSheet({ planner, shell }: MTripSheetsProps) {
         </div>
       </div>
     </MSheet>
+  )
+}
+
+function QuickAppearance({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation()
+  const { cfg, update, darkMode, setMode, isDark } = useAppearanceEditor()
+  const mode = darkMode === true || darkMode === 'dark' ? 'dark' : darkMode === 'auto' ? 'auto' : 'light'
+  return (
+    <div className="trip-appearance overflow-y-auto p-4 text-m-ink">
+      <div className="flex items-center justify-between">
+        <h2 className="text-title font-bold">{t('settings.tabs.appearance')}</h2>
+        <button type="button" className="px-3 font-semibold" onClick={onBack}>{t('common.back')}</button>
+      </div>
+      <h3 className="my-2 text-body font-semibold">{t('settings.colorMode')}</h3>
+      <MSetSegments value={mode} onChange={value => void setMode(value)} options={[
+        { value: 'light', label: t('settings.light') },
+        { value: 'dark', label: t('settings.dark') },
+        { value: 'auto', label: t('settings.auto') },
+      ]} />
+      <h3 className="my-2 text-body font-semibold">{t('settings.appearance.textSize')} · {Math.round(cfg.fontScale * 100)}%</h3>
+      <MSetSegments value={String(cfg.fontScale)} onChange={value => update({ fontScale: Number(value) })}
+        options={[0.9, 1, 1.1, 1.2].map(n => ({ value: String(n), label: Math.round(n * 100) + '%' }))} />
+      <h3 className="my-2 text-body font-semibold">{t('settings.appearance.scheme')}</h3>
+      <div className="grid grid-cols-2 gap-2">
+        {APPEARANCE_SCHEMES.map(s => (
+          <button key={s.id} type="button" aria-pressed={cfg.schemeId === s.id} onClick={() => update({ schemeId: s.id })}
+            className={cfg.schemeId === s.id ? 'flex items-center gap-2 rounded-xl bg-m-act px-3 font-bold text-m-actfg' : 'flex items-center gap-2 rounded-xl bg-[color:var(--m-ic)] px-3'}>
+            <span aria-hidden="true" className="h-4 w-4 rounded-full" style={{ background: isDark ? s.swatch.dark : s.swatch.light }} />
+            {t('settings.appearance.scheme.' + s.id)}
+            {cfg.schemeId === s.id && <span aria-hidden="true">✓</span>}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

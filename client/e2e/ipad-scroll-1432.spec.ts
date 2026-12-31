@@ -78,8 +78,9 @@ test('#1432 iPad: the places list scrolls under a swipe', async ({ page }) => {
   // from the row above: the first draggable on the page can be another panel's.
   const scroller = row.locator('xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " trek-stagger ")]')
   const before = await scroller.evaluate(el => el.scrollTop)
-  const box = (await scroller.boundingBox())!
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + 40)
+  // Tapping a place now opens its details in this rail and hides the list.
+  // Exercise the visible list before testing a tap.
+  await expect(scroller).toBeVisible()
   await scroller.evaluate(el => el.scrollBy(0, 200))
   const after = await scroller.evaluate(el => el.scrollTop)
   expect(after, 'places list scrolled').toBeGreaterThan(before)
@@ -92,4 +93,11 @@ test('#1432 iPad: the places list scrolls under a swipe', async ({ page }) => {
   // The top tab bar has a button named Plan as well; the way back is the panel's
   // own tab, which is accented while its panel is closed.
   await expect(page.locator('button[aria-label="Plan"].bg-accent')).toBeVisible()
+
+  await row.tap()
+  const inspector = page.locator('.plan-inspector')
+  await expect(inspector).toBeVisible()
+  await expect(scroller).toBeHidden()
+  await inspector.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(scroller).toBeVisible()
 })

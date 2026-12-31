@@ -1,5 +1,7 @@
+import { useTravelPlan } from '../../../../components/Planner/useTravelPlan'
+import { LegSummary } from '../../../../components/Planner/TravelPlan'
 import { useRef, useState, type MouseEvent } from 'react'
-import { ArrowRight, BedDouble, CalendarDays, CalendarRange, ChevronRight, Compass, LogIn, LogOut, MapPin, Pencil, PencilLine, Route, Ticket, TrainFront, Undo2 } from 'lucide-react'
+import { Droplets, ArrowRight, BedDouble, CalendarDays, CalendarRange, ChevronRight, Compass, LogIn, LogOut, MapPin, Pencil, PencilLine, Route, Ticket, TrainFront, Undo2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useContextMenu, ContextMenu } from '../../../../components/shared/ContextMenu'
 import MarkdownText from '../../../../components/shared/MarkdownText'
@@ -8,7 +10,7 @@ import { legModeMenuItems } from '../../../../components/Planner/useLegModeActio
 import { formatTime } from '../../../../utils/formatters'
 import { useMPlanTimeline, type MPlanTimelineController } from './useMPlanTimeline'
 import { cityPillsForDay } from './planTimelineModel'
-import { weatherIconFor } from '../../../../components/Weather/weatherIcons'
+import { forecastRain, weatherIconFor } from '../../../../components/Weather/weatherIcons'
 import type { HotelChip, PlanRow } from './planTimelineModel'
 import { useMPlanDragReorder } from './useMPlanDragReorder'
 import { useTouchDragBridge } from '../../../../hooks/useTouchDragBridge'
@@ -38,6 +40,7 @@ const GLASS_PILL = 'rounded-full border border-[color:var(--m-gbr)] bg-[color:va
 
 export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
   const tl = useMPlanTimeline(planner)
+  const travel = useTravelPlan(planner.tripId, planner.assignments, (id,_day,mode) => tl.setLegMode(id,mode))
   const { t, trip, can } = planner
   const canEdit = can('day_edit', trip)
   const editing = shell.mode === 'edit' && canEdit
@@ -48,18 +51,21 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
   }
   const canEditPlaces = can('place_edit', trip)
   // Per-segment travel mode (#1281): tap a connector → pick the leg's mode.
+  const bottomLeg = tl.hotelLegs.bottom
   const legMenu = useContextMenu()
-  const openLegMenu = (e: MouseEvent, assignmentId: number, seg: RouteSegment) => {
-    const saved = planner.reservations.find(r => r.id === seg.manualTransitReservationId)
+  const openLegMenu = (e: MouseEvent, assignmentId: number, seg?: RouteSegment) => {
+    const saved = seg && planner.reservations.find(r => r.id === seg.manualTransitReservationId)
     if (saved) { tl.editTransport(saved); return }
     // Public transit sits under the road profiles, as on the desktop (#2398).
-    const transitLeg = tl.transitLegFor(seg)
-    legMenu.open(e, legModeMenuItems(
+    const transitLeg = seg && tl.transitLegFor(seg)
+    const activeDay = tl.day
+    if (!activeDay) return
+    legMenu.open(e, [...travel.options(activeDay.id, assignmentId, seg?.duration), ...legModeMenuItems(
       tl.routeModeOptions,
-      mode => tl.setLegMode(assignmentId, mode),
+      mode => { if (travel.openRoad(activeDay.id,assignmentId,mode,seg?.mode === mode ? seg?.duration : undefined)) return; travel.reset(activeDay.id, assignmentId); tl.setLegMode(assignmentId, mode) },
       t,
       transitLeg ? () => tl.planTransitLeg(transitLeg, assignmentId) : undefined,
-    ))
+    )])
   }
   // Plugin time contributions in the day plan (dayScheduleProvider hook) —
   // slotted under their anchor rows, same as the desktop sidebar.
@@ -153,7 +159,8 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
   const chrome = { editing, t, language: tl.language, timeFormat: tl.timeFormat }
 
   return (
-    <div ref={panelRef} className="absolute inset-0" {...daySwipe.handlers}>
+    <div ref={panelRef} className="absolute inset-x-3 top-[calc(var(--m-safe-top,12px)+var(--plan-after-dates,102px))] bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] flex min-h-0 flex-col gap-2" {...daySwipe.handlers}>
+      {travel.dialog}
       <ContextMenu menu={legMenu.menu} onClose={legMenu.close} />
       {/* Swipe-committed day changes only — a chip tap already speaks its own
           button label plus the aria-current flip, so announcing there would say
@@ -162,14 +169,11 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
       {!editing && <UpNextCard tl={tl} t={t} onOpen={openPlace} />}
       {editing && <EditHeader tl={tl} planner={planner} shell={shell} />}
 
-      {/* Timeline card — go mode leaves room for the UP-NEXT card above, but
-          collapses that reserved space up to the day chips when the day has no
-          up-next (no places), so an empty day shows no gap. */}
+
       <div
         ref={cardRef}
         data-touch-drag={editing ? '' : undefined}
-        className="absolute inset-x-4 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border border-[color:var(--m-cbr)] bg-[color:var(--m-card)] px-3.5 pb-2 pt-1 backdrop-blur-[24px] backdrop-saturate-[1.6] bottom-[calc(env(safe-area-inset-bottom,0px)+90px)]"
-        style={{ top: `calc(var(--m-safe-top, 12px) + ${editing ? 140 : tl.upNext ? 216 : 102}px)` }}
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border border-[color:var(--m-cbr)] bg-[color:var(--m-card)] px-3.5 pb-2 pt-1 backdrop-blur-[24px] backdrop-saturate-[1.6]"
       >
         {planner.toursEnabled && tl.rows.some(row => row.kind === 'place' && row.invalidTour) && (
           <div role="status" className="border-b border-[color:var(--warning)] p-2 text-sm text-[color:var(--warning)]">
@@ -194,15 +198,14 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
           />
         )}
 
-        {tl.hotelLegs.top && (
-          <HotelConnRow seg={tl.hotelLegs.top.seg} name={tl.hotelLegs.top.name} placement="top"
-            onTap={() => inspectLeg(tl.hotelLegs.top!.seg)} />
-        )}
         {dayId != null && daySchedule.byPosition[dayId]?.start.map(si => <PlanScheduleRow key={`${si.pluginId}:${si.id}`} item={si} />)}
 
         {day && tl.rows.map(row => {
           switch (row.kind) {
-            case 'place':
+            case 'place': {
+              const origin = row.assignment.id
+              const manual = travel.saved(day.id, origin)
+              const hasConnector = tl.rows.some(other => other.kind === 'conn' && other.assignmentId === origin)
               return (
                 <Fragment key={row.key}>
                   <PlaceRow
@@ -219,8 +222,14 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
                     overrun={planner.toursEnabled ? tl.tourOverrun(row.item) : null}
                   />
                   {dayScheduleFor('assignment', row.assignment.id)}
+                  {manual && !hasConnector && (
+                    <LegSummary mobile row={manual} edit={editing
+                      ? e => openLegMenu(e, origin)
+                      : undefined} />
+                  )}
                 </Fragment>
               )
+            }
             case 'transport':
               return (
                 <Fragment key={row.key}>
@@ -267,17 +276,23 @@ export default function MPlanTimeline({ planner, shell }: MPlanTimelineProps) {
                   onEdit={() => shell.openSheet('note', { dayId: day.id, note: row.note })}
                 />
               )
-            case 'conn':
+            case 'conn': {
+              const { assignmentId } = row
+              if (day && assignmentId != null) {
+                const leg = travel.saved(day.id, assignmentId)
+                if (leg) return <LegSummary mobile key={row.key} row={leg} edit={editing ? e => openLegMenu(e,assignmentId,row.seg) : undefined} />
+              }
               return <ConnRow key={row.key} seg={row.seg} onTap={editing
-                ? row.assignmentId != null ? e => openLegMenu(e, row.assignmentId!, row.seg) : undefined
+                ? assignmentId != null ? e => openLegMenu(e, assignmentId, row.seg) : undefined
                 : () => inspectLeg(row.seg)} />
+            }
           }
         })}
 
         {dayId != null && daySchedule.byPosition[dayId]?.end.map(si => <PlanScheduleRow key={`${si.pluginId}:${si.id}`} item={si} />)}
-        {tl.hotelLegs.bottom && (
-          <HotelConnRow seg={tl.hotelLegs.bottom.seg} name={tl.hotelLegs.bottom.name} placement="bottom"
-            onTap={() => inspectLeg(tl.hotelLegs.bottom!.seg)} />
+        {bottomLeg && (
+          <HotelConnRow seg={bottomLeg.seg} name={bottomLeg.name} placement="bottom"
+            onTap={() => inspectLeg(bottomLeg.seg)} />
         )}
 
         {tl.rows.length === 0 && !editing && (
@@ -327,14 +342,14 @@ function UpNextCard({ tl, t, onOpen }: {
     <button
       type="button"
       onClick={() => onOpen(upNext.assignment)}
-      className="absolute inset-x-4 cursor-pointer rounded-[22px] border border-[color:var(--m-inbr)] bg-[color:var(--m-inner)] px-4 py-3.5 text-start shadow-[0_18px_44px_-18px_rgba(0,0,0,.3)] backdrop-blur-[28px] backdrop-saturate-[1.8] top-[calc(var(--m-safe-top,12px)+102px)]"
+      className="shrink-0 cursor-pointer rounded-[22px] border border-[color:var(--m-inbr)] bg-[color:var(--m-inner)] px-4 py-3.5 text-start shadow-[0_18px_44px_-18px_rgba(0,0,0,.3)] backdrop-blur-[28px] backdrop-saturate-[1.8]"
     >
       <div className="flex items-center justify-between">
-        <span className="whitespace-nowrap font-geist text-[0.65625rem] font-bold uppercase tracking-[.08em] text-m-muted">
+        <span className="whitespace-nowrap font-geist trip-label font-bold uppercase tracking-[.08em] text-m-muted">
           {t('mobileTrip.upNext')}
         </span>
         {upNext.minutesUntil != null && (
-          <span className="whitespace-nowrap rounded-full bg-[color:var(--m-ic)] px-2 py-[2px] text-[0.6875rem] font-semibold">
+          <span className="whitespace-nowrap rounded-full bg-[color:var(--m-ic)] px-2 py-[2px] trip-label font-semibold">
             {t('mobileTrip.inCountdown', { time: fmtTransitDuration(upNext.minutesUntil * 60, t) })}
           </span>
         )}
@@ -343,11 +358,11 @@ function UpNextCard({ tl, t, onOpen }: {
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
             {time && (
-              <span className="flex-none whitespace-nowrap rounded-[6px] bg-[color:var(--m-ic)] px-[7px] py-[2px] font-geist text-[0.71875rem] font-semibold">
+              <span className="flex-none whitespace-nowrap rounded-[6px] bg-[color:var(--m-ic)] px-[7px] py-[2px] font-geist trip-clock font-semibold">
                 {time}
               </span>
             )}
-            <span className="min-w-0 truncate text-[1.125rem] font-bold">{place?.name}</span>
+            <span className="min-w-0 truncate trip-title font-bold">{place?.name}</span>
           </div>
           {sub && <MarkdownText clamp className="mt-[2px] font-geist text-[0.75rem] text-m-muted">{sub}</MarkdownText>}
         </div>
@@ -376,7 +391,7 @@ function EditHeader({ tl, planner, shell }: {
   }
 
   return (
-    <div className="absolute inset-x-4 flex items-center gap-2 top-[calc(var(--m-safe-top,12px)+102px)]">
+    <div className="flex shrink-0 items-center gap-2">
       {renaming ? (
         <input
           autoFocus
@@ -395,7 +410,7 @@ function EditHeader({ tl, planner, shell }: {
           <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
             {pills.map((pill, i) => (
               <span key={`${pill}-${i}`} className="flex min-w-0 items-center gap-1.5">
-                {i > 0 && <ArrowRight size={13} strokeWidth={2.2} className="flex-none text-m-faint" />}
+                {i > 0 && <ArrowRight size={13} strokeWidth={2.2} className="grid h-10 w-10 shrink-0 place-items-center text-m-ink" />}
                 <span className={`inline-flex min-w-0 items-center truncate px-[11px] py-1 text-[0.75rem] font-semibold ${GLASS_PILL}`}>
                   {pill}
                 </span>
@@ -406,7 +421,7 @@ function EditHeader({ tl, planner, shell }: {
             type="button"
             aria-label={t('mobileTrip.renameDay')}
             onClick={() => { setDraft(tl.day?.title ?? ''); setRenaming(true) }}
-            className="flex-none text-m-faint"
+            className="grid h-10 w-10 shrink-0 place-items-center text-m-ink"
           >
             <Pencil size={14} strokeWidth={2} />
           </button>
@@ -414,7 +429,7 @@ function EditHeader({ tl, planner, shell }: {
             type="button"
             aria-label={t('dayplan.reorderDays')}
             onClick={() => shell.openSheet('days')}
-            className="flex-none text-m-faint"
+            className="grid h-10 w-10 shrink-0 place-items-center text-m-ink"
           >
             <CalendarRange size={14} strokeWidth={2} />
           </button>
@@ -455,6 +470,7 @@ function TimelineHeader({ tl, dayLabel, openLabel, weatherLabel, onOpenDay, onOp
   stayLabel: (chip: HotelChip) => string
 }) {
   const WeatherIcon = weatherIconFor(tl.weather?.main)
+  const rain = forecastRain(tl.weather)
   return (
     <div className="flex items-center gap-1.5 border-b border-[color:var(--m-rowbr)] px-0.5 py-[9px]">
       {/* The one horizontal scroller inside the swipe zone, marked so a swipe
@@ -465,7 +481,7 @@ function TimelineHeader({ tl, dayLabel, openLabel, weatherLabel, onOpenDay, onOp
           type="button"
           onClick={onOpenDay}
           aria-label={openLabel}
-          className="flex flex-none items-center gap-[5px] whitespace-nowrap rounded-full bg-[color:var(--m-ic)] px-2.5 py-1 font-geist text-[0.6875rem] font-semibold"
+          className="flex flex-none items-center gap-[5px] whitespace-nowrap rounded-full bg-[color:var(--m-ic)] px-2.5 py-1 font-geist trip-label font-semibold"
         >
           <CalendarDays size={12} strokeWidth={2.2} className="text-m-muted" />
           {dayLabel}
@@ -477,7 +493,7 @@ function TimelineHeader({ tl, dayLabel, openLabel, weatherLabel, onOpenDay, onOp
             type="button"
             onClick={() => onOpenStay(chip)}
             aria-label={stayLabel(chip)}
-            className="flex flex-none items-center gap-[5px] whitespace-nowrap rounded-full bg-[color:var(--m-ic)] px-2.5 py-1 font-geist text-[0.6875rem] font-semibold"
+            className="flex flex-none items-center gap-[5px] whitespace-nowrap rounded-full bg-[color:var(--m-ic)] px-2.5 py-1 font-geist trip-label font-semibold"
           >
             <HotelChipIcon variant={chip.variant} />
             {chip.name}
@@ -489,12 +505,12 @@ function TimelineHeader({ tl, dayLabel, openLabel, weatherLabel, onOpenDay, onOp
         <button
           type="button"
           onClick={onOpenDay}
-          aria-label={weatherLabel || openLabel}
+          aria-label={rain == null ? weatherLabel || openLabel : (weatherLabel || openLabel) + ' ' + rain + '%'}
           title={tl.weatherPlaceName || undefined}
-          className="ms-auto flex flex-none items-center gap-1 whitespace-nowrap px-1.5 py-1 text-[0.71875rem] font-semibold"
+          className="ms-auto flex flex-none flex-col items-center gap-0.5 whitespace-nowrap px-1.5 py-1 trip-label font-semibold"
         >
-          <WeatherIcon size={13} strokeWidth={2} />
-          {tl.weatherTemp}°
+          <span className="inline-flex items-center gap-1"><WeatherIcon size={16} strokeWidth={2} />{tl.weatherTemp}°{tl.weatherUnit}</span>
+          {rain != null && <span className="inline-flex items-center gap-1 text-info"><Droplets size={14} />{rain}%</span>}
         </button>
       )}
     </div>
@@ -522,7 +538,7 @@ function PlanAction({ icon: Icon, label, onClick }: {
       className="flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[color:var(--m-rowbr)] bg-[color:var(--m-ic)] px-1 py-2.5 transition-transform active:scale-[.97]"
     >
       <Icon size={17} strokeWidth={2} className="text-m-muted" />
-      <span className="max-w-full text-center font-geist text-[0.625rem] font-semibold leading-tight text-m-ink">{label}</span>
+      <span className="max-w-full text-center font-geist trip-label font-semibold leading-tight text-m-ink">{label}</span>
     </button>
   )
 }

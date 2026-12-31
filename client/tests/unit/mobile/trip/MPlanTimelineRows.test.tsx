@@ -32,7 +32,7 @@ function assignment(over: Record<string, unknown> = {}): Assignment {
       address: 'Museum Rd 1',
       lat: 35.71,
       lng: 139.79,
-      category: { icon: 'Landmark', color: '#a855f7' },
+      category: { name: 'Culture', icon: 'Landmark', color: '#a855f7' },
     },
     ...over,
   } as unknown as Assignment
@@ -92,21 +92,23 @@ describe('PlaceRow', () => {
     onRemove: vi.fn(),
   }
 
-  it('FE-MOB-PLROW-004: shows name, formatted time and the address subtitle', () => {
+  it('FE-MOB-PLROW-004: shows the category with the time and keeps the address in details', () => {
     render(<PlaceRow {...props} onOpen={vi.fn()} />)
 
     expect(screen.getByText('Museum')).toBeInTheDocument()
     expect(screen.getByText('09:30')).toBeInTheDocument()
-    expect(screen.getByText('Museum Rd 1')).toBeInTheDocument()
+    expect(screen.getByText('Culture').parentElement).toContainElement(screen.getByText('09:30'))
+    expect(screen.queryByText('Museum Rd 1')).toBeNull()
   })
 
-  it('FE-MOB-PLROW-005: falls back to the description when there is no address', () => {
+  it('FE-MOB-PLROW-005: keeps descriptions in details even when the address is missing', () => {
     const a = assignment({
       place: { id: 101, name: 'Museum', address: null, description: 'Ukiyo-e wing' },
     })
     render(<PlaceRow {...props} assignment={a} />)
 
-    expect(screen.getByText('Ukiyo-e wing')).toBeInTheDocument()
+    expect(screen.getByText('Museum')).toBeInTheDocument()
+    expect(screen.queryByText('Ukiyo-e wing')).toBeNull()
   })
 
   it('FE-MOB-PLROW-006: drops the meta line entirely when there is neither time nor subtitle', () => {

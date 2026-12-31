@@ -68,18 +68,28 @@
   }
 }
 
-/* An open day shows its full heading without a timer or a separate hover state.
-   Closed days reveal it on pointer/keyboard interaction or selection as well. */
-.dp-day-header:is([data-expanded='true'], [data-selected='true'], :hover, :focus-within) .dp-day-heading {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-.dp-day-header:is([data-expanded='true'], [data-selected='true'], :hover, :focus-within)
-  :is(.dp-day-heading-primary, .dp-day-heading-secondary) {
-  max-width: 100%;
-  overflow: visible;
-  white-space: normal;
+/* Keep the same readable title and date even when folded. */
+.dp-day-header .dp-day-heading {
+  line-height: 1.4;
   overflow-wrap: anywhere;
-  text-overflow: clip;
+}
+.dp-day-heading-primary {
+  text-wrap: pretty;
+}
+.dp-day-header[data-selected='true'] {
+  box-shadow: none;
+}
+.dp-day-count {
+  color: var(--selection-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dp-day-header [data-dp='day-pill'] {
+  min-height: 24px;
+}
+
+.dp-date-weather > span,
+.dp-date-weather > span > span:first-child {
+  font-size: inherit !important;
+  color: inherit !important;
 }

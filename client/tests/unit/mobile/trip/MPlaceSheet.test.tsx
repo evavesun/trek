@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { assert, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '../../../helpers/msw/server'
-import { assignmentsApi } from '../../../../src/api/client'
+import { assignmentsApi, mapsApi } from '../../../../src/api/client'
 import MPlaceSheet from '../../../../src/mobile/screens/trip/sheets/MPlaceSheet'
 import type { MTripShellApi, TripPlanner } from '../../../../src/mobile/screens/trip/MTripShell'
 import { useAddonStore } from '../../../../src/store/addonStore'
@@ -157,6 +157,26 @@ describe('MPlaceSheet', () => {
   it('FE-MOB-PLSH-001: stays closed without a selected place', () => {
     renderSheet(makePlanner({ selectedPlace: null }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows a resolved address separately from the description and prefers a saved address', async () => {
+    const reverse = vi.spyOn(mapsApi, 'reverse').mockResolvedValue({ name: null, address: 'Resolved street' })
+    const planner = makePlanner({ selectedPlace: { ...PLACE, address: '', lat: 34.51, lng: 135.4 } })
+    const view = renderSheet(planner)
+    expect(await screen.findByText('Resolved street')).toBeInTheDocument()
+    assert.ok(PLACE.description)
+    expect(screen.getByText(PLACE.description)).toBeInTheDocument()
+    view.unmount()
+    renderSheet(makePlanner({ selectedPlace: { ...PLACE, lat: 34.51, lng: 135.4 } }))
+    assert.ok(PLACE.address)
+    expect(screen.getByText(PLACE.address)).toBeInTheDocument()
+    expect(reverse).toHaveBeenCalledTimes(1)
+  })
+
+  it('falls back to coordinates when the address service is offline', async () => {
+    vi.spyOn(mapsApi, 'reverse').mockRejectedValue(new Error('offline'))
+    renderSheet(makePlanner({ selectedPlace: { ...PLACE, address: '', lat: 34.52, lng: 135.4 } }))
+    expect(await screen.findByText('34.520000, 135.400000')).toBeInTheDocument()
   })
 
   it('FE-MOB-PLSH-002: renders name, address, phone link, category and image', () => {

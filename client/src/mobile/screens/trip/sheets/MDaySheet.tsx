@@ -1,3 +1,5 @@
+import { useRoadtripSettings } from '../../../../hooks/useRoadtripSettings'
+import { isServiceStopType } from '../../../../components/Roadtrip/roadtripModel'
 import { useEffect, useMemo } from 'react'
 import { CalendarDays, Compass, Eraser, Hotel, MapPin, Pencil, Plus, RotateCcw, Route as RouteIcon, TramFront } from 'lucide-react'
 import MSheet from '../../../components/MSheet'
@@ -18,7 +20,7 @@ import { dayCoMapsUrl, dayGoogleMapsUrl, optimizeDayOrder } from '../../../../co
 import GoogleMapsIcon from '../../../../components/shared/GoogleMapsIcon'
 import { BlurredCode } from '../../../../components/shared/BookingCode'
 import { splitNoteTime } from '../lib/dayNotes'
-import { weatherIconFor } from '../../../../components/Weather/weatherIcons'
+import { forecastRain, weatherIconFor } from '../../../../components/Weather/weatherIcons'
 import { dayWeatherAnchor } from '../../../../utils/dayWeather'
 import type { Assignment, DayNote, Reservation } from '../../../../types'
 import { Eyebrow, INNER_CLS, StatBox, TileHeader, displayTime } from './MTripSheetUi'
@@ -53,6 +55,7 @@ export default function MDaySheet({ planner, shell }: MTripSheetsProps) {
   const optimizeFromAccommodation = useSettingsStore(s => s.settings.optimize_from_accommodation)
   const dateFirst = useSettingsStore(s => s.settings.day_date_first === true)
 
+  const mirrorStops = useRoadtripSettings(s => s.roadtrip_service_stops_in_days !== false)
   const dayAssignments = useMemo<Assignment[]>(() => {
     if (!day) return []
     return [...(planner.assignments[String(day.id)] || [])].sort((a, b) => a.order_index - b.order_index)
@@ -63,7 +66,7 @@ export default function MDaySheet({ planner, shell }: MTripSheetsProps) {
   // Never a place from another day — on a roadtrip that silently showed another
   // city's weather with nothing naming the place.
   const { lat, lng, name: weatherPlaceName } = dayWeatherAnchor(
-    dayAssignments,
+    dayAssignments.filter(a => a.accommodation_id == null && (mirrorStops || !isServiceStopType(a.place?.stop_type))),
     () => (day ? getDayBookendHotels(day, planner.days, planner.tripAccommodations).morning : undefined),
   )
 
@@ -211,6 +214,7 @@ export default function MDaySheet({ planner, shell }: MTripSheetsProps) {
   const dayLabel = day?.title || t('planner.dayN', { n: day ? day.day_number || dayIndex + 1 : '?' })
   const heading = dayHeadingParts(dayLabel, formattedDate, dateFirst)
   const WeatherIcon = weatherIconFor(weather?.main)
+  const rain = forecastRain(weather)
 
   const stayBadge = (acc: (typeof dayAccommodations)[number]) => {
     const label = stayDayLabel(acc, day?.id, t)
@@ -279,6 +283,7 @@ export default function MDaySheet({ planner, shell }: MTripSheetsProps) {
                       <span className="capitalize">{weather.description}</span>
                     </span>
                   </div>
+                  {rain != null && <p className="mt-2 text-body font-semibold text-info">{t('day.precipProb')} {rain}%</p>}
                   {/* Which place the forecast is for — on a roadtrip "the day's
                       weather" is ambiguous without it (#2167). */}
                   {weatherPlaceName && (

@@ -222,6 +222,19 @@ describe('AppearanceSettingsTab – custom accent and sliders', () => {
     );
   });
 
+  it('steps the global size without changing the four individual sizes', async () => {
+    const updateSetting = seedAppearance();
+    render(<AppearanceSettingsTab />);
+    const [all, ...tiers] = screen.getAllByRole('slider') as HTMLInputElement[];
+    const initial = tiers.map((input) => input.value);
+    fireEvent.click(screen.getByRole('button', { name: 'Everything +5%' }));
+    expect(all.value).toBe('1.05');
+    expect(tiers.map((input) => input.value)).toEqual(initial);
+    await waitFor(() => expect(lastAppearance(updateSetting).fontScale).toBe(1.05), PERSIST);
+    fireEvent.click(screen.getByRole('button', { name: 'Everything −5%' }));
+    expect(all.value).toBe('1');
+  });
+
   it('FE-COMP-APPEARANCE-017: the global text-size slider persists fontScale', async () => {
     const updateSetting = seedAppearance();
     render(<AppearanceSettingsTab />);

@@ -300,10 +300,12 @@ export default function MTripShell({
   }, [planner.selectedDayId, days, dayRail])
 
   const trTab = planner.activeTab
+  const { handleTabChange } = planner
+  const hasTrip = !!trip
 
   useEffect(() => {
-    if (trTab === 'tour-planner') planner.handleTabChange('plan')
-  }, [trTab, planner.handleTabChange])
+    if (trTab === 'tour-planner') handleTabChange('plan')
+  }, [trTab, handleTabChange])
 
   const setTrTab = (tabId: string) => {
     planner.handleTabChange(tabId)
@@ -414,6 +416,32 @@ export default function MTripShell({
     openDocSyncSignal,
   }
 
+  // The user's font scale changes both rows independently. Reserve their
+  // rendered heights, including the glass padding around the navigation.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const datesRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    const root = header?.parentElement
+    if (!header || !root || trTab !== 'plan') return
+    const dates = datesRef.current
+    const measure = () => {
+      const top = Math.ceil(header.getBoundingClientRect().height) || 44
+      const rail = dates ? Math.ceil(dates.getBoundingClientRect().height) || 42 : 0
+      root.style.setProperty('--plan-after-nav', (top + 8) + 'px')
+      root.style.setProperty('--plan-after-dates', (top + 8 + (dates ? rail + 8 : 0)) + 'px')
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(header)
+    if (dates) observer?.observe(dates)
+    return () => {
+      observer?.disconnect()
+      root.style.removeProperty('--plan-after-nav')
+      root.style.removeProperty('--plan-after-dates')
+    }
+  }, [trTab, isLoading, planner.splashDone, hasTrip, days.length])
+
   // Splash — same gate as the desktop page, in the mobile design language.
   if (planner.isLoading || !planner.splashDone) {
     return <MTripLoadingSplash title={trip?.title || ''} />
@@ -423,6 +451,10 @@ export default function MTripShell({
   const mobileTabs = planner.TRIP_TABS.filter(tab => !tab.desktopOnly)
   const enabledTabIds = new Set(mobileTabs.map(tab => tab.id))
   const dockTabs = pickDockTabs(enabledTabIds)
+  const dockLabels: Record<string, string> = { plan: '行程', roadtrip: '自駕', transports: '交通', buchungen: '預訂', finanzplan: '費用', listen: '清單' }
+  const dockButton = language === 'zh-TW'
+    ? 'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 h-[52px] rounded-2xl text-[13px] font-bold leading-none'
+    : 'flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full'
   const tabLabel = (id: string) => mobileTabs.find(tab => tab.id === id)?.label ?? id
 
   // While the trip runs, today's chip carries a ring and a button jumps back to it
@@ -508,7 +540,7 @@ export default function MTripShell({
 
       {/* ── Day chips (z-25 — covered by non-plan tab overlays, stays mounted) ── */}
       {days.length > 0 && (
-        <div className="absolute inset-x-4 z-[25] flex gap-[6px] top-[calc(var(--m-safe-top,12px)+50px)]">
+        <div ref={datesRef} className="absolute inset-x-4 z-[25] flex gap-[6px] top-[calc(var(--m-safe-top,12px)+var(--plan-after-nav,50px))]">
           <div ref={setDayRail} className="flex flex-1 items-center gap-[2px] overflow-x-auto rounded-full border border-[color:var(--m-gbr)] bg-[color:var(--m-glass)] p-[3px] backdrop-blur-[24px] backdrop-saturate-[1.7]">
             {days.map((day, idx) => {
               const active = day.id === planner.selectedDayId
@@ -527,7 +559,7 @@ export default function MTripShell({
                   // the active chip's bg-m-act class.
                   style={active ? undefined : { background: dayTintBackground(tint, 'badge', '--day-tint-chip') }}
                   data-today={isToday || undefined}
-                  className={`flex flex-1 items-center justify-center gap-[3px] whitespace-nowrap rounded-full px-3 py-[5px] text-center text-[0.75rem] font-semibold ${
+                  className={`flex flex-1 items-center justify-center gap-[3px] whitespace-nowrap rounded-full px-3 py-[5px] text-center trip-label font-semibold ${
                     active ? 'bg-m-act text-m-actfg shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]' : 'text-m-ink'
                   } ${isToday && !active ? 'ring-[1.5px] ring-inset ring-[color:var(--m-st-info)]' : ''}`}
                 >
@@ -582,12 +614,42 @@ export default function MTripShell({
       )}
 
       {/* ── Top controls (z-42 — above every layer incl. tab overlays) ── */}
-      <div className="absolute inset-x-4 z-[42] flex h-10 items-center justify-between top-[var(--m-safe-top,12px)]">
+      <div ref={headerRef} className={`absolute inset-x-4 z-[42] flex items-center justify-between top-[var(--m-safe-top,12px)] ${trTab === 'plan' ? 'min-h-[44px]' : 'h-10'}`}>
         <MIconBtn ariaLabel={t('common.back')} onClick={() => navigate('/dashboard')} className="backdrop-blur-[24px] backdrop-saturate-[1.7]">
           <ChevronLeft size={19} strokeWidth={2.2} />
         </MIconBtn>
 
-        {trTab === 'plan' && (
+        {trTab === 'plan' && language === 'zh-TW' && (
+          <div className="flex min-w-0 flex-1 items-center gap-1 ps-1">
+            <div className="grid min-w-0 flex-1 grid-cols-[1fr_1fr_0.7fr] rounded-full bg-[color:var(--m-glass)] p-0.5 backdrop-blur-xl">
+              {(['day', 'places', 'map'] as const).map(tab => {
+                const active = view === 'map' ? tab === 'map' : mode === 'browse' ? tab === 'places' : tab === 'day'
+                return (
+                  <button type="button" key={tab} aria-pressed={active}
+                    className={`min-h-[42px] min-w-0 whitespace-nowrap rounded-full text-[clamp(12px,3.8vw,16px)] font-bold ${active ? 'bg-m-act text-m-actfg' : 'text-m-ink'}`}
+                    onClick={() => {
+                      if (active) return
+                      if (tab === 'map') { toggleView(); return }
+                      if (view === 'map') toggleView()
+                      setTravelMode(tab === 'places' ? 'browse' : 'go')
+                    }}>
+                    {tab === 'day' ? '每日行程' : tab === 'places' ? '地點收藏' : '地圖'}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="w-11 shrink-0">
+              {view === 'plan' && mode !== 'browse' && planner.can('day_edit', trip) && (
+                <button type="button" className="min-h-[42px] w-full rounded-full bg-[color:var(--m-glass)] text-body font-bold text-m-ink"
+                  onClick={() => setTravelMode(mode === 'edit' ? 'go' : 'edit')}>
+                  {mode === 'edit' ? '完成' : '編輯'}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {trTab === 'plan' && language !== 'zh-TW' && (
           <GlassSegment>
             {([
               { value: 'go' as const, label: t('mobileTrip.travel') },
@@ -597,9 +659,10 @@ export default function MTripShell({
               <button
                 key={seg.value}
                 type="button"
+                aria-pressed={mode === seg.value && view !== 'map'}
                 onClick={() => setTravelMode(seg.value)}
                 className={`whitespace-nowrap rounded-full px-4 py-2 text-[0.8125rem] ${
-                  mode === seg.value && view !== 'map' ? 'bg-m-act font-semibold text-m-actfg' : 'font-medium text-m-ink'
+                  mode === seg.value && view !== 'map' ? 'bg-m-act font-bold text-m-actfg' : 'font-semibold text-m-ink'
                 }`}
               >
                 {seg.label}
@@ -765,7 +828,7 @@ export default function MTripShell({
         {/* Same slot, same markup, same icons in both map tabs, so the switch does
             not move or change shape when the tab does. The two views stay separate
             states: coupling them would drag one tab into the other's half. */}
-        {MAP_TABS.has(trTab) ? (
+        {trTab === 'plan' && language === 'zh-TW' ? null : MAP_TABS.has(trTab) ? (
           <MIconBtn
             ariaLabel={mapFront ? t('mobileTrip.listView') : t('mobileTrip.mapView')}
             onClick={trTab === 'roadtrip' ? toggleRtView : toggleView}
@@ -779,21 +842,23 @@ export default function MTripShell({
       </div>
 
       {/* ── Bottom dock (replaces the global bottom nav on this screen) ── */}
-      <nav className="absolute inset-x-4 z-40 flex h-[62px] items-center justify-around rounded-[31px] border border-[color:var(--m-gbr)] bg-[color:var(--m-glass)] px-[14px] shadow-[0_16px_44px_-14px_rgba(0,0,0,.35)] backdrop-blur-[30px] backdrop-saturate-[1.8] bottom-[calc(env(safe-area-inset-bottom,0px)+12px)]">
+      <nav className="absolute inset-x-2 z-40 flex h-[62px] items-center justify-around rounded-[31px] border border-[color:var(--m-gbr)] bg-[color:var(--m-glass)] px-1 shadow-[0_16px_44px_-14px_rgba(0,0,0,.35)] backdrop-blur-[30px] backdrop-saturate-[1.8] bottom-[calc(env(safe-area-inset-bottom,0px)+12px)]">
         {dockTabs.map(({ id, icon: Icon }) => {
           const active = trTab === id
+          const caption = language === 'zh-TW' ? dockLabels[id] : undefined
           return (
             <button
               key={id}
               type="button"
               onClick={() => setTrTab(id)}
-              aria-label={tabLabel(id)}
+              aria-label={caption ?? tabLabel(id)}
               aria-current={active ? 'page' : undefined}
-              className={`flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full ${
+              className={`${dockButton} ${
                 active ? 'bg-m-act text-m-actfg' : 'text-m-muted'
               }`}
             >
               <Icon size={19} strokeWidth={2} />
+              {caption && <span>{caption}</span>}
             </button>
           )
         })}
@@ -801,9 +866,10 @@ export default function MTripShell({
           type="button"
           onClick={() => openSheet('mehr')}
           aria-label={t('mobileTrip.more')}
-          className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full text-m-muted"
+          className={`${dockButton} text-m-muted`}
         >
           <MoreHorizontal size={19} strokeWidth={2.2} />
+          {language === 'zh-TW' && <span>更多</span>}
         </button>
       </nav>
 

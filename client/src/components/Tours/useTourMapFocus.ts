@@ -1,10 +1,42 @@
 import { walkStationsOf, type TourListItem, type TourWaypoint } from '@trek/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { MapViewProps } from '../../components/Map/mapViewContract';
-import { resolveTrackColor } from '../../components/Map/trackColors';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { tourRepo } from '../../repo/tourRepo';
 import type { Place } from '../../types';
 import { parseRenderableRouteGeometry } from '../../utils/routeGeometry';
+import type { MapViewProps } from '../Map/mapViewContract';
+import { resolveTrackColor } from '../Map/trackColors';
+
+function useWaypoints(
+  tripId: number,
+  placeId: number | undefined,
+  revision: number | undefined,
+  entry: number | undefined
+) {
+  const [answer, setAnswer] = useState<{
+    placeId: number;
+    revision?: number;
+    entry?: number;
+    points: TourWaypoint[];
+    failed: boolean;
+  } | null>(null);
+  useEffect(() => {
+    if (placeId == null) return;
+    const controller = new AbortController();
+    void tourRepo
+      .detail(tripId, placeId, controller.signal)
+      .then((detail) => {
+        if (!controller.signal.aborted)
+          setAnswer({ placeId, revision, entry, points: detail.waypoints, failed: false });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setAnswer({ placeId, revision, entry, points: [], failed: true });
+      });
+    return () => controller.abort();
+  }, [tripId, placeId, revision, entry]);
+  const currentAnswer =
+    answer?.placeId === placeId && answer?.revision === revision && answer?.entry === entry ? answer : null;
+  return currentAnswer;
+}
 
 interface Options {
   tripId: number;
@@ -27,16 +59,12 @@ export function useTourMapFocus(options: Options) {
     dayId: number | null;
     placeId: number;
     assignmentId?: number | null;
+    stageKey?: string | null;
     entry: number;
   } | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [centerRequest, requestCenter] = useState(0);
   const [selectedStop, setSelectedStop] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<{
-    placeId: number;
-    revision?: number;
-    points: TourWaypoint[];
-    failed: boolean;
-  } | null>(null);
   const tour =
     toursEnabled && context?.tripId === tripId && context.dayId === selectedDayId && activeTab === 'plan'
       ? tours.find((item) => item.place_id === context.placeId)
@@ -51,25 +79,16 @@ export function useTourMapFocus(options: Options) {
       setSelectedPlaceId(null);
     }
   }, [context, tour, setSelectedPlaceId]);
-  useEffect(() => {
-    if (placeId == null) return;
-    const controller = new AbortController();
-    void tourRepo
-      .detail(tripId, placeId, controller.signal)
-      .then((detail) => {
-        if (!controller.signal.aborted) setAnswer({ placeId, revision, points: detail.waypoints, failed: false });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setAnswer({ placeId, revision, points: [], failed: true });
-      });
-    return () => controller.abort();
-  }, [tripId, placeId, revision, context?.entry]);
-  const currentAnswer = answer?.placeId === placeId && answer?.revision === revision ? answer : null;
+  const currentAnswer = useWaypoints(tripId, placeId, revision, context?.entry);
   const mapData = useMemo(() => {
     if (!tour || !place || !context) return null;
-    const { line, stops } = tourGeometry(place, places, currentAnswer?.points ?? []);
+    const all = [...(currentAnswer?.points ?? [])].sort((a, b) => a.sequence - b.sequence);
+    const start = context.stageKey ? all.findIndex((p) => p.key === context.stageKey) : -1;
+    const end = start < 0 ? -1 : all.findIndex((p, i) => i > start && p.stage_end);
+    const { line, stops } = tourGeometry(place, places, all.slice(Math.max(start, 0), end < 0 ? undefined : end + 1));
     const color = resolveTrackColor(place);
     return {
+      assignmentId: context.assignmentId,
       placeId: place.id,
       name: place.name,
       key: `tour:${tripId}:${place.id}:${context.entry}`,
@@ -87,23 +106,25 @@ export function useTourMapFocus(options: Options) {
       mapData
         ? {
             ...mapData,
+            centerRequest,
             selectedStop: mapData.stops.find((stop) => stop.id === selectedStop) ?? null,
           }
         : null,
-    [mapData, selectedStop]
+    [mapData, selectedStop, centerRequest]
   );
+  const entryCounter = useRef(0);
   const openTourMap = useCallback(
-    (id: number, assignmentId?: number | null) => {
-      setContext((prev) => ({
+    (id: number, assignmentId?: number | null, stageKey?: string | null) => {
+      setContext({
         tripId,
         dayId: selectedDayId,
         placeId: id,
         assignmentId,
-        entry: (prev?.entry ?? 0) + 1,
-      }));
+        stageKey,
+        entry: ++entryCounter.current,
+      });
       setDetailsOpen(false);
       setSelectedStop(null);
-      setAnswer(null);
       if (assignmentId != null) selectAssignment(assignmentId, id);
       else setSelectedPlaceId(id);
     },
@@ -130,9 +151,15 @@ export function useTourMapFocus(options: Options) {
       setDetailsOpen(false);
       setSelectedPlaceId(null);
     },
-    selectTourMapStop: (id: string) => {
+    selectTourMapStop: (id: string, inspect = true) => {
       setSelectedStop(id);
+      requestCenter((n) => n + 1);
+      if (!inspect) {
+        setSelectedPlaceId(null);
+        return;
+      }
       const stop = tourMapFocus?.stops.find((item) => item.id === id);
+      if (stop && !stop.linkedPlaceId) setSelectedPlaceId(null);
       if (stop?.linkedPlaceId && places.some((item) => item.id === stop.linkedPlaceId))
         setSelectedPlaceId(stop.linkedPlaceId);
     },
@@ -170,8 +197,11 @@ export function tourFocusMapProps(focus: TourMapFocus) {
     onPlannerWaypointMove: undefined,
     plannerWaypoints: focus.stops,
     selectedPlannerWaypointId: focus.selectedStop?.id ?? null,
-    focusPoints: focus.focusPoints,
-    focusKey: `${focus.key}:${focus.stops.length}:${focus.route.length}`,
+    focusPoints: focus.selectedStop
+      ? [[focus.selectedStop.lat, focus.selectedStop.lng] as [number, number]]
+      : focus.focusPoints,
+    centerFocus: !!focus.selectedStop,
+    focusKey: `${focus.key}:${focus.stops.length}:${focus.route.length}:${focus.selectedStop?.id ?? ''}:${focus.centerRequest}`,
     assistantGhosts: [],
     assistantRouteLines: [],
     assistantCamera: null,
@@ -202,6 +232,8 @@ function tourGeometry(place: Place, places: Place[], waypoints: TourWaypoint[]) 
     name: point.name || byId.get(point.linked_place_id ?? 0)?.name || `${index + 1}`,
     label: String(index + 1),
     linkedPlaceId: point.linked_place_id,
+    stay: point.stay_minutes,
+    hours: point.opening_hours,
   }));
   return { line, stops };
 }

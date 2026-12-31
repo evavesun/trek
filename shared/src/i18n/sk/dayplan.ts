@@ -20,6 +20,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Pridať poznámku',
   'dayplan.noteEdit': 'Upraviť poznámku',
   'dayplan.noteDelete': 'Odstrániť poznámku',
+  'dayplan.stationExit': 'Východ',
   'dayplan.noteTitle': 'Poznámka',
   'dayplan.noteSubtitle': 'Poznámka ku dňu',
   'dayplan.noteIcon': 'Ikona',

@@ -1,0 +1,239 @@
+.stop-time,
+.stop-guide > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.stop-time {
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 8px;
+  margin-bottom: 5px;
+  background: color-mix(in srgb, #0d9488 13%, transparent);
+  color: color-mix(in srgb, #089788 44%, currentColor);
+  font-weight: 750;
+  font-size: calc(15px * var(--fs-scale-body, 1));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  border-radius: 7px;
+  flex-wrap: wrap;
+}
+.stop-guide {
+  display: grid;
+  gap: 5px;
+  margin-block: 6px 2px;
+  font-size: calc(14px * var(--fs-scale-body, 1));
+  line-height: 1.55;
+  min-width: 0;
+}
+.stop-guide > div {
+  align-items: flex-start;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+.stop-guide svg {
+  flex: none;
+  margin-top: 3px;
+}
+.stop-guide .stop-copy {
+  max-height: none !important;
+  line-height: 1.55 !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  color: inherit;
+}
+.stop-guide .stop-copy p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.stop-ride {
+  background: color-mix(in srgb, #3085ed 11%, transparent);
+}
+.stop-exit {
+  background: color-mix(in srgb, #14b89a 14%, transparent);
+  font-weight: 650;
+}
+.stop-reminder {
+  background: color-mix(in srgb, #ffb329 16%, transparent);
+  border-inline-start: 3px solid #e59a21;
+}
+.stop-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 8px;
+  font-size: 14px;
+  width: 100%;
+}
+.stop-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+.stop-fields input {
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 9px;
+  padding: 9px;
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+  min-width: 0;
+  background: transparent;
+}
+.stop-fields .stop-notes-label {
+  grid-column: 1 / -1;
+}
+.stop-fields textarea {
+  font-weight: 400;
+  grid-column: 1/-1;
+  width: 100%;
+  font-size: 16px;
+}
+.dp-row.stop-row {
+  flex-wrap: wrap;
+  align-items: flex-start !important;
+  padding-block: 12px !important;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 11%, transparent);
+  row-gap: 4px !important;
+}
+.stop-row .dp-grip {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+.stop-row [data-dp='lock'],
+.stop-row [data-dp='lock'] > *,
+.stop-mobile-photo > * {
+  border-radius: 13px !important;
+  overflow: hidden;
+}
+.stop-row .stop-main {
+  flex: 1 1 45% !important;
+}
+.stop-row .stop-main .trek-fade-end {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.stop-row .stop-main .collab-note-md:not(.stop-copy) {
+  font-size: calc(13px * var(--fs-scale-body, 1)) !important;
+  color: var(--text-secondary);
+  max-height: 2.85em !important;
+  line-height: 1.4 !important;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.stop-row .dp-row-actions {
+  flex: 0 0 100%;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: none !important;
+  overflow: visible !important;
+}
+.stop-row .dp-row-actions .reorder-buttons {
+  flex-direction: row !important;
+  gap: 4px !important;
+}
+.stop-row .dp-row-actions button {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 5%, transparent) !important;
+}
+.stop-row .dp-row-actions button:disabled {
+  opacity: 0.32;
+}
+.stop-row .dp-row-actions svg {
+  width: 16px;
+  height: 16px;
+}
+.stop-mobile.items-center {
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--m-rowbr);
+}
+.stop-mobile-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.stop-mobile .stop-time {
+  font-size: var(--trip-body, 15px);
+}
+.stop-mobile .stop-guide {
+  font-size: var(--trip-body, 15px);
+}
+.stop-mobile .stop-guide > div {
+  padding-block: 7px;
+}
+@media (pointer: coarse) {
+  .stop-row .dp-row-actions button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+.stop-row .dp-row-actions button:hover {
+  background: color-mix(in srgb, #0d9488 18%, transparent) !important;
+}
+.stop-row .stop-main .trek-fade-end p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.stop-row .stop-main .trek-fade-end {
+  width: 100%;
+}
+.stop-row .stop-main .trek-fade-end .collab-note-md {
+  white-space: normal !important;
+}
+.stop-row .dp-row-actions .reorder-buttons button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.stop-mobile .stop-name {
+  font-size: var(--trip-title, 17px);
+}
+
+.stop-meta,
+.stop-category {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stop-meta {
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  column-gap: 10px;
+}
+.stop-meta .stop-time {
+  margin: 0;
+}
+.stop-category {
+  color: var(--text-secondary);
+  font-size: calc(13px * var(--fs-scale-body, 1));
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.stop-category svg {
+  flex: none;
+}
+.stop-mobile .stop-category {
+  color: var(--m-muted);
+}
+.stop-main .stop-guide > div,
+.stop-mobile .stop-guide > div {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.stop-guide .stop-reminder .stop-copy {
+  min-width: 0;
+}

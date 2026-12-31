@@ -20,6 +20,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Lisa märge',
   'dayplan.noteEdit': 'Muuda märget',
   'dayplan.noteDelete': 'Kustuta märge',
+  'dayplan.stationExit': 'Väljapääs',
   'dayplan.noteTitle': 'Märge',
   'dayplan.noteSubtitle': 'Päevamärge',
   'dayplan.noteIcon': 'Ikoon',

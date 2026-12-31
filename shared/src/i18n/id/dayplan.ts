@@ -18,6 +18,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Tambah Catatan',
   'dayplan.noteEdit': 'Edit Catatan',
   'dayplan.noteDelete': 'Hapus catatan',
+  'dayplan.stationExit': 'Pintu keluar',
   'dayplan.noteTitle': 'Catatan',
   'dayplan.noteSubtitle': 'Catatan Harian',
   'dayplan.noteIcon': 'Ikon',

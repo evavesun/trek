@@ -9,6 +9,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'Jegyzet hozzáadása',
   'dayplan.noteEdit': 'Jegyzet szerkesztése',
   'dayplan.noteDelete': 'Megjegyzés törlése',
+  'dayplan.stationExit': 'Kijárat',
   'dayplan.noteTitle': 'Jegyzet',
   'dayplan.noteSubtitle': 'Napi jegyzet',
   'dayplan.noteIcon': 'Ikon',

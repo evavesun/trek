@@ -157,6 +157,9 @@ export interface MapViewProps {
   focusPoints?: [number, number][];
   /** Changes only when the caller intentionally wants a new initial frame. */
   focusKey?: number | string;
+  /** Center a selected stop inside the visible map instead of fitting a route. */
+  centerFocus?: boolean;
+  tourGpsLabel?: boolean;
   /**
    * What the caller's own chrome covers while `focusPoints` is framed, in pixels per edge.
    *

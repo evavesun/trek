@@ -15,9 +15,10 @@ function release(): void {
   else active--
 }
 
-export async function fetchWeather(lat: number, lng: number, date: string, lang?: string) {
+export async function fetchWeather(lat: number, lng: number, date: string, lang?: string, detailed = false) {
   await acquire()
   try {
+    if (detailed) return await weatherApi.getDetailed(lat, lng, date, lang)
     return await weatherApi.get(lat, lng, date, lang)
   } finally {
     release()

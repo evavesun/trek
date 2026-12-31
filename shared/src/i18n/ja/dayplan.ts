@@ -20,6 +20,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'メモを追加',
   'dayplan.noteEdit': 'メモを編集',
   'dayplan.noteDelete': 'メモを削除',
+  'dayplan.stationExit': '出口',
   'dayplan.noteTitle': 'メモ',
   'dayplan.noteSubtitle': '日別メモ',
   'dayplan.noteIcon': 'アイコン',

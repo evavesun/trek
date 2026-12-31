@@ -133,8 +133,8 @@ function skiPlanned(route: SkiTourRoute, plannedKey: string, runKey: string): Pl
   };
 }
 
-/** SKI-02: what a saved ski tour's route must match to be shown as it was saved. */
-interface SavedSkiMatch {
+/** Stored routes apply only to the original waypoints and routing options. */
+interface SavedRouteMatch {
   tourType: PlannableTourType;
   waypointKey: string;
   skiChoice: SkiChoice;
@@ -151,7 +151,7 @@ function useSavedSkiSeed() {
   const openSavedSkiRoute = useCallback((seed: SavedSkiSeed | null) => {
     savedSkiRef.current = seed;
   }, []);
-  const takeSavedSki = useCallback(({ tourType, waypointKey, skiChoice }: SavedSkiMatch) => {
+  const takeSavedSki = useCallback(({ tourType, waypointKey, skiChoice }: SavedRouteMatch) => {
     const seed = savedSkiRef.current;
     savedSkiRef.current = null;
     if (!seed || tourType !== 'ski' || seed.waypointKey !== waypointKey) return null;
@@ -335,6 +335,51 @@ function scheduleRoute(run: RouteRun): () => void {
   return () => window.clearTimeout(timer);
 }
 
+function useSavedWalkSeed() {
+  // Use the stored walk only on opening. A change of stops still requires a fresh route.
+  const walkSeed = useRef<{ key: string; line: [number, number, number][]; seconds: number; meters: number } | null>(
+    null
+  );
+  const openSavedWalk = useCallback(
+    (points: TourPlannerWaypoint[], raw?: string | null, minutes?: number | null, km?: number | null) => {
+      walkSeed.current = null;
+      if (!raw || minutes == null || km == null || minutes <= 0 || km <= 0) return;
+      try {
+        const line = JSON.parse(raw);
+        if (
+          Array.isArray(line) &&
+          line.length >= 2 &&
+          line.every((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))
+        ) {
+          walkSeed.current = { key: tourWaypointKey(points), line, seconds: minutes * 60, meters: km * 1000 };
+        }
+      } catch {
+        /* Use the normal planner for an unreadable line. */
+      }
+    },
+    []
+  );
+
+  const takeSavedWalk = useCallback(
+    ({ tourType, waypointKey }: SavedRouteMatch, plannedKey: string, runKey: string): PlannedRoute | null => {
+      const walk = walkSeed.current;
+      walkSeed.current = null;
+      if (!walk || tourType !== 'walk' || walk.key !== waypointKey) return null;
+      return {
+        ...NO_ROUTE,
+        route: walk.line.map(([lat, lng]) => [lat, lng]),
+        enrichedGeometry: walk.line,
+        durationSeconds: walk.seconds,
+        distanceMeters: walk.meters,
+        forKey: plannedKey,
+        forRun: runKey,
+      };
+    },
+    []
+  );
+  return { takeSavedWalk, openSavedWalk };
+}
+
 /**
  * What a route was planned for: its points and the choices besides them, as a
  * route of another type or profile is not this one's. A ski tour's choice
@@ -390,6 +435,7 @@ export function useTourRoute(inputs: TourRouteInputs) {
   const abortRef = useRef<AbortController | null>(null);
   const generationRef = useRef(0);
   const { openSavedSkiRoute, takeSavedSki } = useSavedSkiSeed();
+  const { takeSavedWalk, openSavedWalk } = useSavedWalkSeed();
 
   /** Any answer still on its way is stale from here on. */
   const interruptRouting = useCallback(() => void interruptRuns([generationRef, abortRef]), []);
@@ -404,22 +450,26 @@ export function useTourRoute(inputs: TourRouteInputs) {
   const routeInputs = useMemo(() => routeInputsKey(waypoints), [waypoints]);
   const runKey = `${plannedKey}#${routeInputs}#${retryToken}`;
   // The points as they are when a run starts, their station fields included, read without making them a reason to run.
-  const currentPoints = useEffectEvent(() => waypoints);
+  const currentInputs = useEffectEvent(() => inputs);
   // The route shown was planned whole for exactly this run, so a change that leaves it as it is plans nothing again.
   const routeStands = useEffectEvent(() => planned.forRun === runKey && routeComplete(planned));
-  // SKI-02: a saved ski tour opened as it was saved, its line, time and build shown until something of it changes.
-  const takeSavedSkiRoute = useEffectEvent(() => {
-    const route = takeSavedSki({ tourType, waypointKey, skiChoice });
+  // Consume both saved routes on the first run so a later edit always plans from the current points.
+  const restoreSavedRoute = useEffectEvent(() => {
+    const match = { tourType, waypointKey, skiChoice };
+    const ski = takeSavedSki(match);
+    const walk = takeSavedWalk(match, plannedKey, runKey);
+    const route = ski ? skiPlanned(ski, plannedKey, runKey) : walk;
     if (!route) return false;
     setUnreachable(null);
-    setPlanned(skiPlanned(route, plannedKey, runKey));
+    setPlanned(route);
     setStatus('ready');
     setError(null);
     return true;
   });
 
   useEffect(() => {
-    const points = currentPoints();
+    const current = currentInputs();
+    const points = current.waypoints;
     if (points.length < 2) {
       interruptRouting();
       setStatus(points.length === 0 ? 'empty' : 'dirty');
@@ -428,38 +478,22 @@ export function useTourRoute(inputs: TourRouteInputs) {
       setError(null);
       return;
     }
-    if (takeSavedSkiRoute()) return;
+    if (restoreSavedRoute()) return;
     if (routeStands()) {
       setStatus((current) => (current === 'dirty' ? 'ready' : current));
       return;
     }
 
     const { controller, stale } = startRun([generationRef, abortRef]);
-    const run: RouteRun = {
-      inputs: {
-        tripId,
-        waypoints: points,
-        tourType,
-        maxHikingDifficulty,
-        hikingPreferences,
-        bikeProfile,
-        runProfile,
-        paddleBoat,
-        paddleLakeStyle,
-        skiChoice,
-        setStatus,
-        setError,
-        patchWaypoints,
-      },
+    const cancelTimer = scheduleRoute({
+      inputs: current,
       plannedKey,
       runKey,
       signal: controller.signal,
       stale,
       setPlanned,
       setUnreachable,
-    };
-
-    const cancelTimer = scheduleRoute(run);
+    });
     return () => {
       cancelTimer();
       controller.abort();
@@ -497,6 +531,7 @@ export function useTourRoute(inputs: TourRouteInputs) {
     interruptRouting,
     clearRoute,
     openSavedSkiRoute,
+    openSavedWalk,
   };
 }
 

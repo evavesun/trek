@@ -1588,7 +1588,3 @@ img[alt="TREK"] {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 .trek-range::-moz-range-track { height: 5px; border-radius: 999px; background: transparent; }
-
-/* Per-user text override, after schemes so a chosen color has priority. */
-:root[data-custom-faint] { --text-faint: var(--text-faint-custom-light); }
-.dark[data-custom-faint] { --text-faint: var(--text-faint-custom-dark); }

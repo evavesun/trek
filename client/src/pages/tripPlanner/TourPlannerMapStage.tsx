@@ -39,6 +39,21 @@ import type { useTripPlannerPage } from './useTripPlannerPage';
 // The 3D mode pulls the GL engine in, so it loads only once someone switches to it.
 const TourTerrainMap = lazy(() => import('../../components/Tours/terrain/TourTerrainMap'));
 
+// Map padding is in physical screen pixels, independent of the reading direction.
+function waypointFrame(
+  stop: { lat: number; lng: number } | null | undefined,
+  focus: unknown,
+  [left, right]: [number, number]
+) {
+  if (!stop) return {};
+  return {
+    focusPoints: [[stop.lat, stop.lng]] as [number, number][],
+    focusKey: 'waypoint:' + JSON.stringify(focus),
+    centerFocus: true,
+    fitPadding: { left, right, top: 72, bottom: 72 },
+  };
+}
+
 /** The route blue the planner draws a tour in. */
 const TOUR_TRACK_COLOR = '#0a84ff';
 /** The gap both maps keep between the bottom edge, their row of controls and what floats above it. */
@@ -220,6 +235,9 @@ export function TourPlannerMapStage({
   // What each panel covers of the map, a collapsed one its rail.
   const leftInset = leftHidden ? 56 : leftPanelPx;
   const rightInset = rightHidden ? 56 : rightPanelPx;
+  const focus = tourPlanner.pointFocus;
+  const stop = focus && tourWaypoints.find((point) => point.id === focus.id);
+  const frame = waypointFrame(stop, focus, [leftInset, rightInset]);
   // The cards over the map keep clear of the layer switcher, on the side the text ends.
   const cardInsetEnd = (isRtlLanguage(language) ? leftInset : rightInset) + MAP_LAYER_SWITCHER_INSET;
   const bottomRowTop = terrain3d ? CONTROL_GAP + terrainControlsPx + CONTROL_GAP : FERRATA_CARD_BOTTOM;
@@ -285,6 +303,7 @@ export function TourPlannerMapStage({
             rightWidth={rightPanelPx}
             focusPoints={tourMap.focusPoints}
             focusKey={tourMap.focusKey}
+            {...frame}
             plannerWaypoints={waypoints.points}
             selectedPlannerWaypointId={waypoints.selectedId}
             onPlannerWaypointClick={waypoints.onSelect}

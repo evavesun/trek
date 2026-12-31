@@ -5,50 +5,17 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../tests/helpers/msw/server';
 import { useAuthStore } from '../../store/authStore';
-import { useTripStore } from '../../store/tripStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { usePermissionsStore } from '../../store/permissionsStore';
 import { usePluginStore } from '../../store/pluginStore';
-import { resetAllStores, seedStore } from '../../../tests/helpers/store';
-import { buildUser, buildAdmin, buildTrip, buildDay, buildPlace, buildReservation } from '../../../tests/helpers/factories';
+import { seedStore } from '../../../tests/helpers/store';
+import { buildUser, buildAdmin, buildDay, buildPlace, buildReservation } from '../../../tests/helpers/factories';
 import DayDetailPanel from './DayDetailPanel';
 import { isBlurred } from '../../../tests/helpers/bookingCodeBlur';
 
-const day = buildDay({ id: 1, trip_id: 1, date: '2025-06-15', title: 'Day in Paris' });
+import { day, defaultProps, pickStayCategory, setupDayDetails } from '../../../tests/helpers/dayDetails';
 
-const defaultProps = {
-  day,
-  days: [day],
-  places: [],
-  categories: [],
-  tripId: 1,
-  assignments: {},
-  reservations: [],
-  lat: null,
-  lng: null,
-  onClose: vi.fn(),
-  onAccommodationChange: vi.fn(),
-};
-
-beforeEach(() => {
-  resetAllStores();
-  vi.clearAllMocks();
-  server.use(
-    http.get('/api/weather/detailed', () => HttpResponse.json({ error: true })),
-    http.get('/api/trips/1/accommodations', () => HttpResponse.json({ accommodations: [] })),
-  );
-  seedStore(useAuthStore, { user: buildAdmin(), isAuthenticated: true });
-  seedStore(useTripStore, { trip: buildTrip({ id: 1 }) });
-  seedStore(useSettingsStore, {
-    settings: { time_format: '24h', temperature_unit: 'celsius', blur_booking_codes: false },
-  });
-});
-
-/** The stay picker filters by category through a pill that opens its list; this picks one entry of it. */
-async function pickStayCategory(user: ReturnType<typeof userEvent.setup> | typeof userEvent, name: string) {
-  await user.click(screen.getByRole('button', { name: /^Category:/ }))
-  await user.click(within(screen.getByRole('group', { name: 'Category' })).getByRole('button', { name }))
-}
+beforeEach(setupDayDetails);
 
 describe('DayDetailPanel', () => {
   // ── Rendering ────────────────────────────────────────────────────────────────
@@ -1631,6 +1598,23 @@ describe('DayDetailPanel remaining branches', () => {
     expect(onAccommodationChange).toHaveBeenCalled();
   });
 
+  it('finds stays by name or address and clears the lodging filter', async () => {
+    const user = userEvent.setup()
+    render(<DayDetailPanel {...defaultProps} openStayPicker places={[
+      buildPlace({id:1,name:'Sushi',address:'Osaka'}),
+      buildPlace({id:2,name:'示範港酒店',address:'Osaka 123'}),
+    ]} />)
+    const field = await screen.findByLabelText('搜尋住宿名稱或地址')
+    await user.click(screen.getByText('只看住宿'))
+    expect(screen.queryByText('Sushi')).toBeNull()
+    await user.type(field,'示範 osaka')
+    expect(screen.getByText('示範港酒店')).toBeInTheDocument()
+    await user.type(field,'xx')
+    expect(screen.queryByText('示範港酒店')).toBeNull()
+    await user.click(screen.getByText('清除篩選'))
+    expect(screen.getByText('Sushi')).toBeInTheDocument()
+  })
+
   it('FE-W5DDP-007: the hotel picker filters the place list by category', async () => {
     const user = userEvent.setup();
     const museums = { id: 3, name: 'Museums', color: '#ff0000' };
@@ -2088,6 +2072,16 @@ describe('DayDetailPanel accommodation writes', () => {
     await waitFor(() => expect(addToast).toHaveBeenCalledWith('Locked by a booking', 'error', undefined));
     expect(screen.getByText('Sticky Hotel')).toBeInTheDocument();
   });
+
+  it('opens a header stay with the saved booking site and links', async () => {
+    const stay = { id: 9, trip_id: 1, start_day_id: 1, end_day_id: 1, place_id: 5, place_name: 'Hotel A',
+      notes: '訂房網站：Agoda\n住宿參考：官網 ｜ https://example.org/hotel' }
+    server.use(http.get('/api/trips/1/accommodations', () => HttpResponse.json({ accommodations: [stay] })))
+    render(<DayDetailPanel {...defaultProps} places={[buildPlace({id:5,name:'Hotel A'})]} openStayPicker requestedStay={stay} />)
+    expect(await screen.findByRole('link', {name:/官網/})).toHaveAttribute('href','https://example.org/hotel')
+    expect(screen.getByText('Agoda')).toHaveAttribute('aria-pressed','true')
+    expect(screen.getByText('＋ 新增參考連結')).toBeInTheDocument()
+  })
 
   it('FE-PLANNER-DAYDETAIL-093: a stay requested from the day\'s "+" opens the editor once', async () => {
     const onStayPickerOpened = vi.fn();

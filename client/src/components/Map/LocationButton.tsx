@@ -12,6 +12,7 @@ interface Props {
   onClick: () => void
   // Offset from the bottom edge — callers push this up above the mobile
   // bottom nav. Defaults to 20px for desktop.
+  showLabel?: boolean
   bottomOffset?: number
 }
 
@@ -32,8 +33,11 @@ const ERROR_KEYS: Record<GeoWatchErrorCode, string> = {
 //   off    → outline locate icon
 //   show   → filled locate (blue dot is visible on the map)
 //   follow → filled navigation arrow (map follows + rotates with heading)
-export default function LocationButton({ mode, error, errorCode, onClick, bottomOffset = 20 }: Props) {
-  const { t } = useTranslation()
+export default function LocationButton({ mode, error, errorCode, onClick, showLabel, bottomOffset = 20 }: Props) {
+  const { t, language } = useTranslation()
+  const action = language === 'zh-TW'
+    ? { off: 'GPS 定位', show: '跟隨我', follow: '停止定位' }[mode]
+    : { off: 'GPS', show: 'Follow', follow: 'Stop GPS' }[mode]
   const toast = useToast()
   // A title tooltip is invisible on touch, which is exactly where geolocation
   // errors happen (iOS PWA, see discussion #2095), so surface new errors as a
@@ -65,18 +69,20 @@ export default function LocationButton({ mode, error, errorCode, onClick, bottom
       type="button"
       onClick={onClick}
       title={title}
-      aria-label={title}
+      aria-label={showLabel && !errorText ? action : title}
       style={{
         position: 'absolute',
         bottom: bottomOffset,
         right: 12,
         zIndex: 1000,
-        width: 42,
-        height: 42,
-        borderRadius: '50%',
+        width: showLabel ? 'auto' : 42,
+        height: showLabel ? 44 : 42,
+        paddingInline: showLabel ? 12 : undefined,
+        gap: 6,
+        borderRadius: showLabel ? 22 : '50%',
         border: 'none',
         cursor: 'pointer',
-        background: isActive ? '#3b82f6' : 'var(--bg-card, white)',
+        background: isActive ? '#1d4ed8' : 'var(--bg-card, white)',
         color: isActive ? 'white' : (error ? '#ef4444' : 'var(--text-muted, #6b7280)'),
         boxShadow: MAP_CONTROL_SHADOW,
         display: 'flex',
@@ -86,6 +92,7 @@ export default function LocationButton({ mode, error, errorCode, onClick, bottom
       }}
     >
       <Icon size={20} strokeWidth={mode === 'follow' ? 2.5 : 2} />
+      {showLabel && <span className="text-body font-semibold">{action}</span>}
     </button>
   )
 }

@@ -17,6 +17,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'إضافة ملاحظة',
   'dayplan.noteEdit': 'تعديل الملاحظة',
   'dayplan.noteDelete': 'حذف الملاحظة',
+  'dayplan.stationExit': 'المخرج',
   'dayplan.noteTitle': 'ملاحظة',
   'dayplan.noteSubtitle': 'ملاحظة يومية',
   'dayplan.noteIcon': 'أيقونة',

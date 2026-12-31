@@ -19,6 +19,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': 'เพิ่มหมายเหตุ',
   'dayplan.noteEdit': 'แก้ไขหมายเหตุ',
   'dayplan.noteDelete': 'ลบบันทึก',
+  'dayplan.stationExit': 'ทางออก',
   'dayplan.noteTitle': 'หมายเหตุ',
   'dayplan.noteSubtitle': 'หมายเหตุรายวัน',
   'dayplan.noteIcon': 'ไอคอน',

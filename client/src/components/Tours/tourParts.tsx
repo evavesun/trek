@@ -28,10 +28,10 @@ import { tourDayHowItems } from './stages/stageSpread'
  */
 export function TourGradeTile({ tour }: { tour: Pick<TourListItem, 'max_hiking_difficulty' | 'wanderer_ref' | 'has_waypoints'> & Partial<Pick<TourListItem, 'tour_type' | 'ski_discipline' | 'ski_technique'>> }) {
   const { t } = useTranslation()
-  const level = tour.max_hiking_difficulty
+  const level = tour.tour_type && tour.tour_type !== 'hike' ? null : tour.max_hiking_difficulty
   const source = tourSource(tour)
   // A tour without a grade (a paddle or a bike tour, a run, a ride, a ski tour, an import) names its type instead; a hike keeps the mountain.
-  const type = tour.tour_type && ['kayak', 'bike', 'run', 'horse', 'ski'].includes(tour.tour_type) ? tour.tour_type : 'hike'
+  const type = tour.tour_type && ['walk', 'kayak', 'bike', 'run', 'horse', 'ski'].includes(tour.tour_type) ? tour.tour_type : 'hike'
   const label = level != null ? t(`tours.planner.difficulty.t${level}`) : type !== 'hike' ? t(`tourTypes.${type}`) : null
   return (
     <span className="relative flex-none">

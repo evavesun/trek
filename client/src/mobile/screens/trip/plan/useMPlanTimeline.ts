@@ -1,3 +1,5 @@
+import { useRoadtripSettings } from '../../../../hooks/useRoadtripSettings'
+import { isServiceStopType } from '../../../../components/Roadtrip/roadtripModel'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTripStore } from '../../../../store/tripStore'
 import { useRouteCalculation } from '../../../../hooks/useRouteCalculation'
@@ -42,6 +44,7 @@ export function useMPlanTimeline(planner: TripPlanner) {
   const dayNotes = useTripStore(s => s.dayNotes)
   const day = days.find(d => d.id === selectedDayId)
 
+  const mirrorStops = useRoadtripSettings(s => s.roadtrip_service_stops_in_days !== false)
   const dayAssignments = useMemo<Assignment[]>(() => {
     if (!day) return []
     return [...(assignments[String(day.id)] || [])].sort((a, b) => a.order_index - b.order_index)
@@ -123,18 +126,18 @@ export function useMPlanTimeline(planner: TripPlanner) {
   // ── Weather chip — anchored to the day's first located stop, else its hotel ──
   const weatherAnchor = useMemo<{ lat: number; lng: number; name: string | null } | null>(() => {
     const { lat, lng, name } = dayWeatherAnchor(
-      dayAssignments,
+      dayAssignments.filter(a => a.accommodation_id == null && (mirrorStops || !isServiceStopType(a.place?.stop_type))),
       () => (day ? getDayBookendHotels(day, days, tripAccommodations).morning : undefined),
-      a => a.place?.lat != null && a.place?.lng != null,
     )
     return lat != null && lng != null ? { lat, lng, name } : null
-  }, [day, dayAssignments, days, tripAccommodations])
+  }, [day, dayAssignments, days, tripAccommodations, mirrorStops])
 
   const [weather, setWeather] = useState<WeatherResult | null>(null)
   useEffect(() => {
     if (!day?.date || !weatherAnchor) { setWeather(null); return }
     let cancelled = false
-    weatherApi.get(weatherAnchor.lat, weatherAnchor.lng, day.date.slice(0, 10), language)
+    setWeather(null)
+    weatherApi.getDetailed(weatherAnchor.lat, weatherAnchor.lng, day.date.slice(0, 10), language)
       .then(data => { if (!cancelled) setWeather(data.error ? null : data) })
       .catch(() => { if (!cancelled) setWeather(null) })
     return () => { cancelled = true }
@@ -384,7 +387,7 @@ export function useMPlanTimeline(planner: TripPlanner) {
     (day ? dayItemOverrun(merged, merged.indexOf(item), day.id, tourOf) : null), [day, merged, tourOf])
 
   return {
-    day, rows, hotelLegs, merged, hotelChips, weather, weatherTemp, upNext,
+    day, rows, hotelLegs, merged, hotelChips, weather, weatherTemp, weatherUnit: settings.temperature_unit === 'fahrenheit' ? 'F' : 'C', upNext,
     weatherPlaceName: weatherAnchor?.name ?? null,
     language, timeFormat: settings.time_format,
     openTransitKeys, toggleTransit,

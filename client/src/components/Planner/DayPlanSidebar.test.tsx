@@ -1,3 +1,4 @@
+import { mockDayNotesState, mockPermissions, mockToast } from '../../../tests/helpers/dayPlanMocks'
 import { makeDefaultProps } from '../../../tests/helpers/dayPlanSidebarProps'
 // FE-PLANNER-DAYPLAN-001 to FE-PLANNER-DAYPLAN-232
 import { render, screen, waitFor, fireEvent, within, act } from '../../../tests/helpers/render'
@@ -20,104 +21,6 @@ import { calculateRouteWithLegs, generateCoMapsUrl, generateGoogleMapsUrl } from
 import DayPlanSidebar from './DayPlanSidebar'
 import { makeMarkerDraggable } from '../Map/markerDrag'
 
-// ── Hoisted mock state (accessible in vi.mock factories) ────────────────────
-const mockDayNotesState = vi.hoisted(() => ({
-  noteUi: {} as Record<string, any>,
-  dayNotes: {} as Record<string, any[]>,
-  setNoteUi: vi.fn(),
-  noteInputRef: { current: null } as { current: null },
-  openAddNote: vi.fn(),
-  openEditNote: vi.fn(),
-  cancelNote: vi.fn(),
-  saveNote: vi.fn(),
-  deleteNote: vi.fn(),
-  moveNote: vi.fn(),
-}))
-
-// ── Module mocks ────────────────────────────────────────────────────────────
-
-vi.mock('../../api/client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../api/client')>()
-  return {
-    ...actual,
-    assignmentsApi: {
-      reorder: vi.fn().mockResolvedValue({}),
-      remove: vi.fn().mockResolvedValue({}),
-      updateTime: vi.fn().mockResolvedValue({}),
-      updateTransport: vi.fn().mockResolvedValue({}),
-    },
-    reservationsApi: {
-      list: vi.fn().mockResolvedValue({ reservations: [] }),
-      updatePositions: vi.fn().mockResolvedValue({}),
-    },
-    daysApi: {
-      ...actual.daysApi,
-      updateTransport: vi.fn().mockResolvedValue({}),
-    },
-  }
-})
-
-vi.mock('../PDF/TripPDF', () => ({ downloadTripPDF: vi.fn().mockResolvedValue(undefined) }))
-
-vi.mock('../Map/RouteCalculator', () => ({
-  calculateRoute: vi.fn().mockResolvedValue({ distanceText: '5 km', durationText: '1h', coordinates: [] }),
-  generateGoogleMapsUrl: vi.fn().mockReturnValue('https://maps.google.com/...'),
-  generateCoMapsUrl: vi.fn().mockReturnValue('https://comaps.at/...'),
-  optimizeRoute: vi.fn().mockImplementation((places) => places),
-  // One leg per waypoint gap; the connector between two stops reads distanceText.
-  calculateRouteWithLegs: vi.fn().mockImplementation((waypoints) => Promise.resolve({
-    distanceText: '2 km', durationText: '10 min',
-    legs: Array.from({ length: Math.max(0, (waypoints?.length ?? 0) - 1) }, () => ({
-      distanceText: '2 km', durationText: '10 min', drivingText: '10 min', walkingText: '25 min',
-    })),
-  })),
-}))
-
-// PlaceAvatar needs IntersectionObserver
-class MockIO { observe = vi.fn(); disconnect = vi.fn(); unobserve = vi.fn() }
-beforeAll(() => { (globalThis as any).IntersectionObserver = MockIO })
-
-vi.mock('../../services/photoService', () => ({
-  getCached: vi.fn(() => null),
-  isLoading: vi.fn(() => false),
-  fetchPhoto: vi.fn(),
-  onThumbReady: vi.fn(() => () => {}),
-}))
-
-vi.mock('../../hooks/useDayNotes', () => ({
-  useDayNotes: () => mockDayNotesState,
-}))
-
-vi.mock('../Weather/WeatherWidget', () => ({
-  default: (props: { locationName?: string | null }) => (
-    <span data-testid="weather-widget" data-location={props.locationName ?? ''} />
-  ),
-}))
-
-// A stable toast object so tests can assert on the messages the sidebar raises.
-const mockToast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() }))
-
-vi.mock('../shared/Toast', () => ({
-  useToast: () => mockToast,
-}))
-
-// ── Permissions mock ────────────────────────────────────────────────────────
-
-// Flipped per test to render the read-only variants of the day rows; `denied`
-// takes single actions away from an otherwise editing member.
-const mockPermissions = vi.hoisted(() => ({ canEdit: true, denied: new Set<string>() }))
-
-vi.mock('../../store/permissionsStore', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../store/permissionsStore')>()
-  return {
-    ...actual,
-    useCanDo: () => (action: string) => mockPermissions.canEdit && !mockPermissions.denied.has(action),
-  }
-})
-
-// ── Default props ───────────────────────────────────────────────────────────
-
-/** Replace store actions the sidebar captures once, before its first render. */
 function stubTripActions(actions: Record<string, unknown>) {
   useTripStore.setState(actions as unknown as Partial<TripStoreState>)
 }
@@ -256,10 +159,12 @@ describe('DayPlanSidebar', () => {
     expect(screen.getByText(/Day 1/i)).toBeInTheDocument()
   })
 
-  it('FE-PLANNER-DAYPLAN-004: renders formatted date alongside title', () => {
+  it('FE-PLANNER-DAYPLAN-004: shows the trip year, short date and weekday', () => {
     const day = buildDay({ date: '2025-06-15', title: 'Day 1' })
     render(<DayPlanSidebar {...makeDefaultProps({ days: [day] })} />)
-    expect(screen.getByText(/Jun 15|15 Jun/)).toBeInTheDocument()
+    expect(screen.getByText('2025')).toBeInTheDocument()
+    expect(screen.getByText('6/15').closest('time')).toHaveAttribute('datetime', '2025-06-15')
+    expect(screen.getByText('6/15').nextElementSibling).toBe(screen.getByText('Sun'))
   })
 
   it('FE-PLANNER-DAYPLAN-005: renders multiple days', () => {
@@ -1467,6 +1372,26 @@ describe('DayPlanSidebar', () => {
     expect(onDeletePlace).toHaveBeenCalledWith(42)
   })
 
+  it('selects a numbered tour stop without closing the expanded row', async () => {
+    useAddonStore.setState({ addons: [{ id: 'tours', name: 'Tours', type: 'trip', icon: '', enabled: true }] })
+    const place = buildPlace({ id: 42, name: 'Ridge walk' })
+    const day = buildDay({ id: 10, date: '2025-06-01', title: 'Day 1' })
+    const assignment = buildAssignment({ id: 99, day_id: 10, order_index: 0, place })
+    const focusTour = vi.fn(), selectStop = vi.fn(), closeFocus = vi.fn()
+    const props = makeDefaultProps({ days: [day], places: [place], assignments: { 10: [assignment] },
+      tourPlaceIds: new Set([42]), focusTour, selectStop, closeFocus })
+    const { rerender } = render(<DayPlanSidebar {...props} />)
+    fireEvent.click(screen.getByText('Ridge walk'))
+    expect(focusTour).toHaveBeenCalledWith(42, 99, assignment.tour_stage_key)
+    rerender(<DayPlanSidebar {...props} tourFocus={{ placeId: 42, assignmentId: 99,
+      stops: [{ id: 'a', label: '1', name: 'Summit' }] } as never} />)
+    fireEvent.click(screen.getByText('Summit'))
+    expect(selectStop).toHaveBeenCalledWith('a')
+    expect(closeFocus).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText('Ridge walk'))
+    expect(closeFocus).toHaveBeenCalledOnce()
+  })
+
   it('hides permanent Tour Delete from the TRIP-PLAN day card while retaining edit, route, view, and remove-from-day', async () => {
     const user = userEvent.setup()
     useAddonStore.setState({ addons: [{ id: 'tours', name: 'Tours', type: 'trip', icon: '', enabled: true }] })
@@ -1491,7 +1416,7 @@ describe('DayPlanSidebar', () => {
     )
 
     await user.click(screen.getByText('Ridge walk'))
-    expect(onPlaceClick).toHaveBeenCalled()
+    expect(onPlaceClick).toHaveBeenCalledWith(42, 99)
     fireEvent.contextMenu(screen.getByText('Ridge walk'))
     expect(screen.getByText(/Edit/i)).toBeInTheDocument()
     expect(screen.getByText(/Leave out of route/i)).toBeInTheDocument()
@@ -1826,24 +1751,25 @@ describe('DayPlanSidebar', () => {
 
   // ── Lock hover tooltip ────────────────────────────────────────────────
 
-  it('FE-PLANNER-DAYPLAN-077: hovering over PlaceAvatar shows lock tooltip', async () => {
+  it('FE-PLANNER-DAYPLAN-077: repeated clicks show the stop and locking is independent', async () => {
+    const onPlaceClick = vi.fn()
     const user = userEvent.setup()
     const place = buildPlace({ id: 42, name: 'Hovered Place', lat: 48.87, lng: 2.29 })
     const day = buildDay({ id: 10, date: '2025-06-01', title: 'Day 1' })
     const assignment = buildAssignment({ id: 99, day_id: 10, order_index: 0, place })
     render(<DayPlanSidebar {...makeDefaultProps({
-      days: [day], places: [place], assignments: { '10': [assignment] },
+      onPlaceClick, selectedPlaceId: 42, days: [day], places: [place], assignments: { '10': [assignment] },
     })} />)
     const placeEl = screen.getByText('Hovered Place')
     const row = placeEl.closest('.dp-row')
     const lockDiv = row?.querySelector('[data-dp="lock"]')
-    if (lockDiv) {
-      fireEvent.mouseEnter(lockDiv as Element)
-      // Lock overlay should appear
-      await waitFor(() => {
-        expect((lockDiv as HTMLElement).querySelector('span.absolute')).toBeTruthy()
-      })
-    }
+    await user.click(placeEl)
+    await user.click(placeEl)
+    expect(onPlaceClick).toHaveBeenLastCalledWith(42, 99)
+    expect(lockDiv).toBeInTheDocument()
+    if (!lockDiv) throw new Error('Missing lock control')
+    await user.click(lockDiv)
+    expect(onPlaceClick).toHaveBeenCalledTimes(2)
   })
 
   // ── Reservation badge on assignment ──────────────────────────────────────
@@ -2579,7 +2505,7 @@ describe('DayPlanSidebar', () => {
     expect(screen.getAllByText('No places planned for this day')).toHaveLength(1)
     rerender(<DayPlanSidebar {...props} days={[d1, d2]} />)
     expect(screen.getAllByText('No places planned for this day')).toHaveLength(2)
-    expect(JSON.parse(localStorage.getItem('day-expanded-1')!).sort()).toEqual([10, 11])
+    expect(JSON.parse(localStorage.getItem('day-expanded-1') ?? '[]').sort()).toEqual([10, 11])
   })
 
   it('FE-PLANNER-DAYPLAN-114: bookings without a saved slot get one derived from their time', async () => {
@@ -4180,6 +4106,22 @@ describe('DayPlanSidebar', () => {
     expect(useTripStore.getState().days[0].default_transport_mode).toBeFalsy()
   })
 
+  it('changes travel mode between stops with the route overlay off', async () => {
+    const { assignmentRepo } = await import('../../repo/assignmentRepo')
+    const write = vi.spyOn(assignmentRepo, 'setLegMode').mockResolvedValueOnce(undefined)
+    stubTripActions({ setAssignments: vi.fn() })
+    const day = buildDay({ id: 10, date: '2025-06-01' })
+    const assignments = { '10': [1, 2].map(id => buildAssignment({ id, day_id: 10, order_index: id, place: buildPlace({ id }) })) }
+    render(<DayPlanSidebar {...makeDefaultProps({ days: [day], assignments, selectedDayId: 10, routeShown: false })} />)
+    await userEvent.click(screen.getByTitle('Change travel mode'))
+    await userEvent.click(contextMenu().getByRole('button', { name: 'Walking' }))
+    expect(write).not.toHaveBeenCalled()
+    expect(screen.getByRole('combobox')).toHaveValue('步行')
+    await userEvent.click(screen.getByText('取消'))
+    expect(write).not.toHaveBeenCalled()
+    write.mockRestore()
+  })
+
   it('FE-PLANNER-DAYPLAN-171: a route connector opens the per-segment travel-mode menu', async () => {
     const user = userEvent.setup()
     const { assignmentRepo } = await import('../../repo/assignmentRepo')
@@ -4198,18 +4140,45 @@ describe('DayPlanSidebar', () => {
     const connector = await screen.findByLabelText('Change travel mode')
     await user.click(connector)
     await user.click(contextMenu().getByRole('button', { name: 'Walking' }))
+    expect(write).not.toHaveBeenCalled()
+    stubTripActions({ assignments })
+    const minutes = screen.getByLabelText('預估車程（分鐘）')
+    await user.clear(minutes)
+    await user.type(minutes, '10')
+    await user.click(screen.getByText('儲存此段'))
+    expect(await screen.findByText(/步行 約 10 分鐘/)).toBeInTheDocument()
     expect(write).toHaveBeenCalledWith(1, 11, 'walking', undefined)
     expect(setAssignments).toHaveBeenCalledWith({
       '10': [expect.objectContaining({ id: 11, leg_transport_mode: 'walking' }), expect.objectContaining({ id: 12 })],
     })
 
-    await user.click(await screen.findByLabelText('Change travel mode'))
+    await user.click(screen.getByText(/步行 約 10 分鐘/))
     await user.click(contextMenu().getByRole('button', { name: 'Use day default' }))
     expect(write).toHaveBeenLastCalledWith(1, 11, null, undefined)
     write.mockRestore()
   })
 
-  it('manual transit replaces a driving connector and opens the saved record for editing', async () => {
+  it('manual transit shows duration with routes off and opens the single-leg editor', async () => {
+    const day = buildDay({ id: 10, date: '2027-05-27' })
+    const assignments = { '10': [
+      buildAssignment({ id: 11, day_id: 10, order_index: 0, place: buildPlace({ id: 1, lat: 34.66, lng: 135.43 }) }),
+      buildAssignment({ id: 12, day_id: 10, order_index: 1, place: buildPlace({ id: 2, lat: 34.69, lng: 135.49 }) }),
+    ] }
+    const saved = buildReservation({ id: 900, reservation_time: "2027-05-27T09:00", type: 'transport_other', day_id: 10, end_day_id: 10,
+      metadata: JSON.stringify({ manual_transit: { version: 1, duration_minutes: 35, distance_meters: 10100, from_assignment_id: 11, to_assignment_id: 12 } }),
+      endpoints: [{ role: 'from', lat: 34.66, lng: 135.43 }, { role: 'to', lat: 34.69, lng: 135.49 }] as never,
+    })
+    const onEditTransport = vi.fn()
+    render(<DayPlanSidebar {...makeDefaultProps({ days: [day], assignments, selectedDayId: 10, routeShown: false, reservations: [saved], onEditTransport })} />)
+    expect(screen.getByText(/09:00 departure/)).toBeInTheDocument()
+    await userEvent.click(screen.getByText('35 min'))
+    expect(screen.getByDisplayValue('09:00')).toBeInTheDocument()
+    expect(screen.getByText('交通與時間安排')).toBeInTheDocument()
+    expect(screen.getByLabelText('預估車程（分鐘）')).toHaveValue(35)
+    expect(onEditTransport).not.toHaveBeenCalled()
+  })
+
+  it('manual transit replaces a driving connector and opens the single-leg editor', async () => {
     const day = buildDay({ id: 10, date: '2027-05-27' })
     const assignments = { '10': [
       buildAssignment({ id: 11, day_id: 10, order_index: 0, place: buildPlace({ id: 1, lat: 34.66, lng: 135.43 }) }),
@@ -4224,7 +4193,9 @@ describe('DayPlanSidebar', () => {
     expect(await screen.findByText('35 min')).toBeInTheDocument()
     expect(screen.getByText('10.1 km')).toBeInTheDocument()
     await userEvent.click(screen.getByLabelText('Change travel mode'))
-    expect(onEditTransport).toHaveBeenCalledWith(saved)
+    expect(screen.getByText('交通與時間安排')).toBeInTheDocument()
+    expect(screen.getByLabelText('預估車程（分鐘）')).toHaveValue(35)
+    expect(onEditTransport).not.toHaveBeenCalled()
   })
 
   it('FE-PLANNER-DAYPLAN-171b: a stop-to-stop connector offers public transport pre-filled from the leg', async () => {
@@ -4337,6 +4308,9 @@ describe('DayPlanSidebar', () => {
     render(<DayPlanSidebar {...makeDefaultProps({ days: [day], assignments, selectedDayId: 10, routeShown: true })} />)
     await user.click(await screen.findByLabelText('Change travel mode'))
     await user.click(contextMenu().getByRole('button', { name: 'Driving' }))
+    stubTripActions({ assignments })
+    expect(screen.getByRole('combobox')).toHaveValue('開車')
+    await user.click(screen.getByText('儲存此段'))
     await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('nope'))
     expect(refreshDays).toHaveBeenCalledWith(1)
   })
@@ -4429,6 +4403,17 @@ describe('DayPlanSidebar', () => {
 
     await user.click(within(header).getByText('Booked Hotel'))
     expect(onPlaceClick).toHaveBeenCalledWith(9)
+  })
+
+  it('opens the exact accommodation from the day header instead of editing a place', async () => {
+    const days = [buildDay({ id: 10, title: 'Day 1' }), buildDay({ id: 11, title: 'Day 2' })]
+    const stay = { id: 3, trip_id: 1, start_day_id: 10, end_day_id: 11, place_id: 9, place_name: 'Booked Hotel' }
+    const onAddAccommodation = vi.fn()
+    const onPlaceClick = vi.fn()
+    render(<DayPlanSidebar {...makeDefaultProps({ days, accommodations: [stay], onAddAccommodation, onPlaceClick })} />)
+    await userEvent.setup().click(dayHeader('Day 1').querySelector('[data-dp="day-pill"]') as HTMLElement)
+    expect(onAddAccommodation).toHaveBeenCalledWith(days[0], stay)
+    expect(onPlaceClick).not.toHaveBeenCalled()
   })
 
   it('FE-PLANNER-DAYPLAN-176c: without a booking detail to open, the stay pill has no booking button', () => {
@@ -5157,12 +5142,12 @@ describe('the day route-tools row', () => {
   /* The click itself is already pinned by FE-PLANNER-DAYPLAN-038 above, which
      finds the button the same way. */
 
-  it('FE-PLANNER-DAYPLAN-235: with "date first" the day heading leads with its date', () => {
+  it('FE-PLANNER-DAYPLAN-235: on mobile with "date first" the day heading leads with its date', () => {
     seedStore(useSettingsStore, { settings: { time_format: '24h', temperature_unit: 'celsius', day_date_first: true } } as any)
     const day = buildDay({ id: 10, date: '2025-06-01', title: null })
-    render(<DayPlanSidebar {...makeDefaultProps({ days: [day], assignments: {} })} />)
+    render(<DayPlanSidebar {...makeDefaultProps({ days: [day], assignments: {}, isMobile: true })} />)
     const secondary = screen.getByText('Day 1')
-    expect(secondary.className).toContain('text-content-faint')
+    expect(secondary.className).toContain('text-content-secondary')
     expect(secondary.previousElementSibling?.className).toContain('font-bold')
   })
 })

@@ -55,6 +55,15 @@ describe('MMehrSheet', () => {
     resetAllStores()
   })
 
+  it('opens appearance controls inside the trip', () => {
+    renderSheet()
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }))
+    expect(screen.getByRole('dialog', { name: 'Appearance' })).toHaveClass('bg-[color:var(--m-sheetop)]')
+    expect(screen.getByRole('button', { name: '110%' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Auto' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Indigo' })).toBeInTheDocument()
+  })
+
   it('FE-MOB-MEHR-001: stays closed while another sheet id is active', () => {
     renderSheet({}, { sheet: { id: 'days' } })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

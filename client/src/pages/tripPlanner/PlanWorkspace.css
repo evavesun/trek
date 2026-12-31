@@ -1,0 +1,81 @@
+/* Keep map controls, popovers and the phone sheet outside the desktop rail styles. */
+.plan-rail {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+.plan-inspector {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.plan-inspector [data-map-place-inspector] {
+  inset: 0 !important;
+  width: 100% !important;
+  transform: none !important;
+  z-index: auto !important;
+}
+.plan-inspector [data-map-place-inspector] > div {
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.plan-inspector header {
+  padding: 16px 12px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.plan-inspector footer {
+  padding: 10px 12px;
+  gap: 6px;
+}
+.plan-inspector footer button {
+  padding-inline: 10px;
+}
+.plan-inspector [data-testid='inspector-scroll'] {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.plan-rail .border-b.border-edge-faint:not(header) {
+  background-color: transparent !important;
+}
+.plan-rail .stop-guide .stop-reminder {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--text-secondary);
+}
+.plan-rail .stop-row .dp-row-actions button {
+  background: transparent !important;
+  box-shadow: none;
+}
+.plan-rail .stop-row .dp-row-actions button:hover {
+  background: var(--bg-hover) !important;
+}
+.plan-rail .plan-day {
+  --plan-day-base: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-secondary);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.plan-rail .plan-day .dp-day-header {
+  border-radius: 8px;
+}
+.plan-rail .plan-day .stop-row {
+  border-radius: 8px !important;
+}
+.plan-rail .border-b button.bg-accent[aria-haspopup='dialog'] {
+  background: transparent;
+  color: var(--selection-ink);
+  box-shadow: none;
+  min-height: 32px;
+  padding-inline: 8px;
+}
+@media (min-width: 768px) {
+  .dark .plan-workspace :is(.maplibregl-canvas, .leaflet-tile-pane) {
+    filter: brightness(0.72) saturate(0.75);
+  }
+}

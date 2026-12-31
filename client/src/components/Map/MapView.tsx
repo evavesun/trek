@@ -75,6 +75,7 @@ import { MapLockPill } from './MapLockPill'
 import { computeMapViewport, TILE_SIZE_RASTER, type ViewportPadding } from '../../utils/mapViewport'
 import { parseRenderableRouteGeometry } from '../../utils/routeGeometry'
 
+import MapCameraSnapshot from './MapCameraSnapshot'
 import type { MapViewProps } from './mapViewContract'
 
 // Fix default marker icons for vite. `_getIconUrl` is a Leaflet-internal field
@@ -351,20 +352,6 @@ function ViewportController({ onViewportChange }: { onViewportChange?: MapViewPr
   return null
 }
 
-function MapCameraSnapshot({ onChange }: { onChange: (center: [number, number], zoom: number) => void }) {
-  const map = useMap()
-  useEffect(() => {
-    const save = () => {
-      const center = map.getCenter()
-      onChange([center.lat, center.lng], map.getZoom())
-    }
-    map.whenReady(save)
-    map.on('moveend zoomend', save)
-    return () => { map.off('moveend zoomend', save) }
-  }, [map, onChange])
-  return null
-}
-
 interface SelectionControllerProps {
   /** False while the traveller locked the map (#2010): a pick changes nothing on it. */
   follow: boolean
@@ -428,7 +415,7 @@ function MapController({ center, zoom }: MapControllerProps) {
 // finished computing asynchronously — re-fit once more to include the full route
 // polyline, so a route that bulges past its stops stays in view (#1128).
 // The focus props are the contract's, documented there once rather than copied here.
-interface BoundsControllerProps extends Pick<MapViewProps, 'focusPoints' | 'focusKey' | 'fitPadding'> {
+interface BoundsControllerProps extends Pick<MapViewProps, 'focusPoints' | 'focusKey' | 'fitPadding' | 'centerFocus'> {
   places: Place[]
   routeCoords: [number, number][]
   fitKey: number
@@ -447,7 +434,7 @@ function leafletPadding(box: ViewportPadding): L.FitBoundsOptions {
   }
 }
 
-function BoundsController({ places, routeCoords, fitKey, paddingOpts, framedOnMount = false, focusPoints, focusKey, fitPadding, follow = true }: BoundsControllerProps) {
+function BoundsController({ places, routeCoords, fitKey, paddingOpts, framedOnMount = false, focusPoints, focusKey, fitPadding, centerFocus, follow = true }: BoundsControllerProps) {
   const map = useMap()
   const prevFitKey = useRef(-1)
   const awaitingRoute = useRef(false)
@@ -529,6 +516,14 @@ function BoundsController({ places, routeCoords, fitKey, paddingOpts, framedOnMo
     }
     // A day fit that has not run yet must not overwrite this a moment later.
     awaitingRoute.current = false
+    if (centerFocus && focusPoints.length === 1 && fitPadding) {
+      map.stop()
+      const zoom = Math.min(map.getMaxZoom(), Math.max(17, map.getZoom()))
+      const { left, right, top, bottom } = fitPadding
+      const center = map.project(focusPoints[0], zoom).add([(right - left) / 2, (bottom - top) / 2])
+      map.setView(map.unproject(center, zoom), zoom, { animate: false })
+      return
+    }
     fitTo(focusPoints, { ...(fitPadding ? leafletPadding(fitPadding) : paddingOpts), animate: !opening })
   }, [focusPoints, focusKey, fitPaddingKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -772,6 +767,8 @@ export const MapView = memo(function MapView({
   tileUrl = OFM_POSITRON,
   fitKey = 0,
   focusKey,
+  centerFocus,
+  tourGpsLabel,
   dayOrderMap = {},
   leftWidth = 0,
   rightWidth = 0,
@@ -1035,7 +1032,8 @@ export const MapView = memo(function MapView({
 
   return (
     <>
-    <div className="w-full h-full relative">
+    {/* Keep Leaflet panes and numbered pins below sibling planner panels. */}
+    <div className="w-full h-full relative isolate">
     <MapContainer
       // The datum is in the element's identity, because react-leaflet builds the
       // map once and Leaflet cannot change a CRS afterwards. Settings can arrive
@@ -1110,7 +1108,7 @@ export const MapView = memo(function MapView({
 
       <MapController center={center} zoom={zoom} />
       {hasViewBaseLayer && <MapCameraSnapshot onChange={saveCameraSnapshot} />}
-      <BoundsController places={dayPlaces.length > 0 ? dayPlaces : places} routeCoords={dayPlaces.length > 0 ? routeCoords : []} fitKey={fitKey} paddingOpts={paddingOpts} framedOnMount={initialView.framed} focusPoints={focusPoints} focusKey={focusKey} fitPadding={fitPadding} follow={followSelection} />
+      <BoundsController places={dayPlaces.length > 0 ? dayPlaces : places} routeCoords={dayPlaces.length > 0 ? routeCoords : []} fitKey={fitKey} paddingOpts={paddingOpts} framedOnMount={initialView.framed} focusPoints={focusPoints} focusKey={focusKey} centerFocus={centerFocus} fitPadding={fitPadding} follow={followSelection} />
       <SelectionController follow={followSelection} places={places} selectedPlaceId={selectedPlaceId} dayPlaces={dayPlaces} selectedPlace={selectedPlace} paddingOpts={paddingOpts} />
       <MapClickHandler onClick={onMapClick} />
       <MapContextMenuHandler onContextMenu={onMapContextMenu} />
@@ -1285,7 +1283,7 @@ export const MapView = memo(function MapView({
       <AssistantMapLeaflet assistant={assistant} padding={paddingBox} markerEl={assistantMarkerEl} />
       <PluginMapLayers tripId={tripId} />
     </MapContainer>
-    {isMobile && <LocationButton
+    {isMobile && <LocationButton showLabel={tourGpsLabel}
       mode={trackingMode}
       error={trackingError}
       errorCode={trackingErrorCode}

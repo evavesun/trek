@@ -92,7 +92,7 @@ describe('useMPlanTimeline', () => {
     resetAllStores()
     usePluginStore.setState({ plugins: [] })
     routeCalc.segments = []
-    vi.spyOn(weatherApi, 'get').mockResolvedValue(FORECAST)
+    vi.spyOn(weatherApi, 'getDetailed').mockResolvedValue(FORECAST)
     vi.spyOn(assignmentsApi, 'updateTransport').mockResolvedValue({})
     vi.spyOn(window, 'open').mockImplementation(() => null)
   })
@@ -145,7 +145,7 @@ describe('useMPlanTimeline', () => {
     expect(result.current.hotelChips).toEqual([])
     expect(result.current.hotelLegs).toEqual({ top: null, bottom: null })
     expect(result.current.upNext).toBeNull()
-    expect(weatherApi.get).not.toHaveBeenCalled()
+    expect(weatherApi.getDetailed).not.toHaveBeenCalled()
   })
 
   it('FE-MOB-PLTL-006: keeps every day-scoped action inert without a selected day', async () => {
@@ -172,7 +172,7 @@ describe('useMPlanTimeline', () => {
   it('FE-MOB-PLTL-007: requests the forecast for the first located stop', async () => {
     const { result } = await renderTimeline(makePlanner())
     await waitFor(() => expect(result.current.weather).not.toBeNull())
-    expect(weatherApi.get).toHaveBeenCalledWith(48, 16.1, '2026-05-02', 'en')
+    expect(weatherApi.getDetailed).toHaveBeenCalledWith(48, 16.1, '2026-05-02', 'en')
     expect(result.current.weatherTemp).toBe(20)
     // #2167 — the anchor's name rides along so the chip can say where this is for.
     expect(result.current.weatherPlaceName).toBe('Museum')
@@ -185,14 +185,14 @@ describe('useMPlanTimeline', () => {
   })
 
   it('FE-MOB-PLTL-009: drops a forecast the service flagged as an error', async () => {
-    vi.mocked(weatherApi.get).mockResolvedValue({ ...FORECAST, error: 'no_forecast' })
+    vi.mocked(weatherApi.getDetailed).mockResolvedValue({ ...FORECAST, error: 'no_forecast' })
     const { result } = await renderTimeline(makePlanner())
     expect(result.current.weather).toBeNull()
     expect(result.current.weatherTemp).toBeNull()
   })
 
   it('FE-MOB-PLTL-010: survives a rejected forecast request', async () => {
-    vi.mocked(weatherApi.get).mockRejectedValue(new Error('offline'))
+    vi.mocked(weatherApi.getDetailed).mockRejectedValue(new Error('offline'))
     const { result } = await renderTimeline(makePlanner())
     expect(result.current.weather).toBeNull()
   })
@@ -203,7 +203,7 @@ describe('useMPlanTimeline', () => {
       place: buildPlace({ id: 104, name: 'Idea', lat: null, lng: null }),
     })
     const { result } = await renderTimeline(makePlanner({ assignments: { '2': [vague] }, tripAccommodations: [HOTEL] }))
-    expect(weatherApi.get).toHaveBeenCalledWith(48, 16.05, '2026-05-02', 'en')
+    expect(weatherApi.getDetailed).toHaveBeenCalledWith(48, 16.05, '2026-05-02', 'en')
     expect(result.current.weatherPlaceName).toBe('Hotel Sacher')
   })
 
@@ -213,20 +213,20 @@ describe('useMPlanTimeline', () => {
       place: buildPlace({ id: 104, name: 'Idea', lat: null, lng: null }),
     })
     const { result } = await renderTimeline(makePlanner({ assignments: { '2': [vague] } }))
-    expect(weatherApi.get).not.toHaveBeenCalled()
+    expect(weatherApi.getDetailed).not.toHaveBeenCalled()
     expect(result.current.weatherPlaceName).toBeNull()
   })
 
   it('FE-MOB-PLTL-045: drops a forecast that settles after the timeline is gone', async () => {
     let resolveWeather: (w: WeatherResult) => void = () => {}
-    vi.mocked(weatherApi.get).mockReturnValueOnce(new Promise(res => { resolveWeather = res }))
+    vi.mocked(weatherApi.getDetailed).mockReturnValueOnce(new Promise(res => { resolveWeather = res }))
     const first = renderHook(() => useMPlanTimeline(makePlanner()))
     first.unmount()
     await act(async () => { resolveWeather(FORECAST); await Promise.resolve() })
     expect(first.result.current.weather).toBeNull()
 
     let failWeather: (e: Error) => void = () => {}
-    vi.mocked(weatherApi.get).mockReturnValueOnce(new Promise((_res, rej) => { failWeather = rej }))
+    vi.mocked(weatherApi.getDetailed).mockReturnValueOnce(new Promise((_res, rej) => { failWeather = rej }))
     const second = renderHook(() => useMPlanTimeline(makePlanner()))
     second.unmount()
     await act(async () => { failWeather(new Error('offline')); await Promise.resolve() })

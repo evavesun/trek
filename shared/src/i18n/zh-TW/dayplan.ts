@@ -9,6 +9,7 @@ const dayplan: TranslationStrings = {
   'dayplan.noteAdd': '新增備註',
   'dayplan.noteEdit': '編輯備註',
   'dayplan.noteDelete': '刪除備註',
+  'dayplan.stationExit': '出口',
   'dayplan.noteTitle': '備註',
   'dayplan.noteSubtitle': '每日備註',
   'dayplan.noteIcon': '圖示',

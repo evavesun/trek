@@ -17,3 +17,8 @@ export const WEATHER_ICON_MAP: Record<string, LucideIcon> = {
 export function weatherIconFor(main: string | undefined): LucideIcon {
   return (main && WEATHER_ICON_MAP[main]) || Cloud;
 }
+
+export function forecastRain(weather?: { type?: string; precipitation_probability_max?: number | null } | null) {
+  const chance = weather?.precipitation_probability_max;
+  return weather?.type === 'forecast' && typeof chance === 'number' && chance >= 0 && chance <= 100 ? chance : null;
+}

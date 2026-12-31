@@ -4,7 +4,6 @@ import remarkGfm from 'remark-gfm';
 import { useTranslation } from '../../i18n';
 import '../../styles/fadeEnd.css';
 import type { Category, Place } from '../../types';
-import { formatTime } from '../../utils/formatters';
 import { fs } from '../shared/DialogShell';
 import { stageNumberOf } from '../Tours/stages/stageNames';
 import { TourStageDayPills } from '../Tours/stages/TourStageDayPills';
@@ -14,15 +13,17 @@ import { movingTimeLabel } from '../Tours/tourFacts';
 import { formatPlannedTourDuration, plannedTotalText, type TourPlannedTimes } from '../Tours/tourPresentation';
 import { WalkProgressPill } from '../Tours/walk/WalkStations';
 import { TimePill } from './planParts';
+import { stopDescription } from './stopNotes';
 
 type DayRowTourTimes = TourPlannedTimes & { tour?: TourListItem };
 
 interface DayPlanPlaceSublineProps {
+  timeFormat?: string;
+  note?: string | null;
   place: Place;
   cat: Category | undefined;
   tourTimes: DayRowTourTimes | undefined;
   isTourPlace: boolean;
-  timeFormat: string;
   /** CW-03: the row's day assignment, which a city walk's progress belongs to. */
   assignmentId?: number;
   /** MDT-02: the stage of a multi-day tour the day holds, by its starting stop's key; absent for the whole tour. */
@@ -105,18 +106,18 @@ function SublineDescription({ text, isTourPlace }: { text: string; isTourPlace: 
 // Second line of a place row in the day plan: time, tour facts or planned
 // tour durations, then the clamped description.
 export function DayPlanPlaceSubline({
+  note,
   place,
-  cat,
   tourTimes,
   isTourPlace,
-  timeFormat,
   assignmentId,
   tourStageKey,
 }: DayPlanPlaceSublineProps) {
-  const { locale } = useTranslation();
   const dayRowTour = tourTimes?.tour;
-  const description = place.description || place.address || cat?.name;
-  if (!(dayRowTour || place.place_time || hasPlannedTimes(tourTimes) || description)) return null;
+
+  const raw = isTourPlace || place.tour_place_id === place.id ? place.description : null;
+  const description = stopDescription(raw, note);
+  if (!(dayRowTour || hasPlannedTimes(tourTimes) || description)) return null;
   return (
     // The description stays on one line and gives way first. The pills wrap rather
     // than run out of the row: a tour carries a time, its duration and its distance,
@@ -131,12 +132,7 @@ export function DayPlanPlaceSubline({
           />
         </TimePill>
       )}
-      {place.place_time && !dayRowTour && (
-        <TimePill quiet>
-          {formatTime(place.place_time, locale, timeFormat)}
-          {place.end_time ? ` – ${formatTime(place.end_time, locale, timeFormat)}` : ''}
-        </TimePill>
-      )}
+
       {dayRowTour ? (
         <DayRowTourPills tour={dayRowTour} stageKey={tourStageKey} />
       ) : (

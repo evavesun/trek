@@ -80,6 +80,13 @@ function placeLabel(result: { name: string | null; address: string | null }): st
 }
 
 export const reverseGeocodeRepo = {
+  /** The full address, unlike the short labels used by the map. */
+  async address(lat: number, lng: number, lang: string): Promise<string> {
+    if (isEffectivelyOffline()) return '';
+    const result = await runQueued(() => mapsApi.reverse(lat, lng, lang));
+    return result.address?.trim() ?? '';
+  },
+
   /**
    * A short place name for a coordinate, or null when the geocoder knows none.
    * Rejects offline and on a failed lookup; a failure is not cached, so the
