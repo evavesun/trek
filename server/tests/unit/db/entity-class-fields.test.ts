@@ -59,7 +59,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 // + trip_member_removals: id, trip_id, user_id (a removal note always names its trip and its person).
 // + assistant_attachments: id, thread_id, user_id, trip_id, name, mime, size, sha256, storage_key, text_status
 //   (an attached file is only ever written whole, by the turn it was attached in).
-const KNOWN_UNINITIALISED_NOT_NULL_SCALARS = 604;
+// + trip_import_links: the destination trip, source key and target id are supplied together.
+const KNOWN_UNINITIALISED_NOT_NULL_SCALARS = 607;
 
 describe('entity class fields never carry a NaN initialiser (task-4-review-shape.md, Important 1)', () => {
   it('CLASSFIELD-001: new X() has no own property whose value is NaN, across all 133 entities', () => {
@@ -112,6 +113,11 @@ describe('entity class fields never carry a NaN initialiser (task-4-review-shape
         // handing every numeric property a bogus default) makes this number DROP;
         // a new NOT NULL column without a default bumps it by one — update the
         // constant with the migration that adds the column.
+        expect(report.filter((name) => name.startsWith('TripImportLinks.')).sort()).toEqual([
+          'TripImportLinks.source_key',
+          'TripImportLinks.target_id',
+          'TripImportLinks.trip_id',
+        ]);
         expect(report.length, report.join(', ')).toBe(KNOWN_UNINITIALISED_NOT_NULL_SCALARS);
       } finally {
         await t.close();

@@ -41,16 +41,22 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   delete window.__addToast;
 });
 
 describe('CopyToTripModal', () => {
-  it('FE-COMP-COPYTRIP-001: lists the user trips with their date range once loaded', async () => {
+  it.each([
+    { year: 2026, range: 'Thu, Apr 2 – Thu, Apr 9' },
+    { year: 2027, range: 'Thu, Apr 2, 2026 – Thu, Apr 9, 2026' },
+  ])('FE-COMP-COPYTRIP-001: shows the trip date range when viewed in $year', async ({ year, range }) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(Date.UTC(year, 0, 15)));
     renderModal();
     expect(await screen.findByText('Rome 2026')).toBeInTheDocument();
     const rome = screen.getByRole('button', { name: /Rome 2026/ });
-    expect(within(rome).getByText(/Apr 2 – .*Apr 9/)).toBeInTheDocument();
+    expect(within(rome).getByText(range)).toBeInTheDocument();
     // A trip without dates renders no date row at all.
     const tokyo = screen.getByRole('button', { name: /Tokyo/ });
     expect(tokyo.querySelector('.lucide-calendar-days')).toBeNull();
