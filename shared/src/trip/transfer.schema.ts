@@ -27,7 +27,8 @@ export type TripPhotoRange = z.infer<typeof photoRange>;
 export const tripExportRequestSchema = z
   .strictObject({ sections, portable: z.boolean().optional(), photoRange: photoRange.optional() })
   .refine(
-    (input) => !input.photoRange || (input.sections.length === 1 && ['pictures', 'album'].includes(input.sections[0])),
+    ({ photoRange, sections }) =>
+      !photoRange || (sections.length === 1 && (sections[0] === 'pictures' || sections[0] === 'album')),
   );
 export const LOCAL_TRIP_PREFIX = 'TREK-TRIP-1.';
 export const PORTABLE_TRIP_PREFIX = 'TREK-TRIP-2.';

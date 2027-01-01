@@ -23,7 +23,10 @@ describe('trip transfer contract', () => {
       [1, 50001],
     ])
       expect(tripExportRequestSchema.safeParse({ ...valid, photoRange }).success).toBe(false);
-    expect(tripExportRequestSchema.safeParse({ ...valid, sections: ['pictures', 'plan'] }).success).toBe(false);
+    expect(tripExportRequestSchema.safeParse({ ...valid, sections: ['pictures'] }).success).toBe(true);
+    for (const sections of [[], ['plan'], ['pictures', 'plan']]) {
+      expect(tripExportRequestSchema.safeParse({ ...valid, sections }).success).toBe(false);
+    }
   });
   it('requires an explicit operation and binds writes to a reviewed preview', () => {
     expect(tripPreviewRequestSchema.safeParse({ archive }).success).toBe(false);

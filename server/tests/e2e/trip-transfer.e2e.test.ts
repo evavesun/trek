@@ -362,7 +362,13 @@ describe('trip transfer between different accounts', () => {
         expect([400, 422]).toContain(preview.status);
       },
     );
-    const body = { ...result.body, mode: 'append' };
+    // A staged cache entry must be removed along with the upload if saving either reference fails.
+    const extra = await makePlace(orm, src, { name: 'Map picture' });
+    const full = await post(src, 1, 'export', { sections: ['plan', 'pictures'], portable: true }).expect(200);
+    const source = await openTrip(full.body.archive, full.body.transferCode);
+    source.pictures?.push({ id: extra.id, data: pixel, credit: 'Attribution' });
+    const copyCode = String(full.body.transferCode);
+    const body = { archive: await sealTrip(source, copyCode), transferCode: copyCode, mode: 'append' };
     const preview = await post(dst, 2, 'preview', body).expect(200);
     const put = vi.spyOn(storage, 'put');
     const reject = vi
@@ -372,6 +378,8 @@ describe('trip transfer between different accounts', () => {
       await post(dst, 2, 'import', { ...body, receipt: preview.body.receipt }).expect(409);
       const staged = put.mock.calls.find(([category]) => category === 'places');
       expect(await storage.exists('places', required(staged)[1])).toBe(false);
+      const cached = put.mock.calls.find(([category]) => category === 'photos-google');
+      expect(await storage.exists('photos-google', required(cached)[1])).toBe(false);
       expect(await findRows(orm, Places, { trip: dst })).toHaveLength(0);
     } finally {
       put.mockRestore();

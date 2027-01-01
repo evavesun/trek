@@ -35,7 +35,7 @@ function invalid(): never {
 
 // Imported bytes can only become raster images. Never use a source filename,
 // a declared MIME type, or a path supplied by an archive for storage.
-export function photoType(bytes: Buffer, cached = false) {
+function photoType(bytes: Buffer, cached = false) {
   if (bytes.length > MAX_PLACE_IMAGE_SIZE) tooLarge();
   const header = readImageHeader(bytes);
   if (header) {
@@ -71,7 +71,7 @@ export function albumKey(source: Archive, photo?: AlbumImage) {
   return [sourceNamespace(source), group, photo?.id ?? 0].join('/');
 }
 
-export function planPhotos(source: Archive, target: Target, plan: Plan, mode: TripTransferMode, allowed: string) {
+function planPhotos(source: Archive, target: Target, plan: Plan, mode: TripTransferMode, allowed: string) {
   const existing = new Map(target.rows.places?.map((p) => [Number(p.id), p.image_url]));
   const pictures: Array<{ photo: Artwork; targetId: number }> = [];
   const album: AlbumImage[] = [];
@@ -252,6 +252,18 @@ export class TripTransferPhotos {
     }
   }
 
+  /**
+   * @txStandalone A unique, unreferenced cache entry can be collected independently of the trip.
+   * @txIndependent The cache write requires object storage. Its deferred removal runs only on failure,
+   * after rollback. The trip references themselves all commit together in save().
+   */
+  private async stageCache(stage: PhotoStage, data: string, credit: string | null) {
+    const key = 'import-' + randomUUID();
+    stage.cleanups.push(() => this.cache.removeIfUnreferenced(key));
+    const copy = await this.cache.put(key, decode(data), credit);
+    return copy.photoUrl;
+  }
+
   async stage(plan: PhotoPlan, stage: PhotoStage) {
     const write = async (category: 'covers' | 'places' | 'journey', data: string) => {
       const bytes = decode(data);
@@ -264,10 +276,7 @@ export class TripTransferPhotos {
     await inOrder(plan.pictures, async ({ photo, targetId }) => {
       if ('url' in photo) stage.urls.set(targetId, photo.url);
       else if (photo.credit !== undefined && targetId !== 0) {
-        const key = 'import-' + randomUUID();
-        stage.cleanups.push(() => this.cache.removeIfUnreferenced(key));
-        const copy = await this.cache.put(key, decode(photo.data), photo.credit);
-        stage.urls.set(targetId, copy.photoUrl);
+        stage.urls.set(targetId, await this.stageCache(stage, photo.data, photo.credit));
       } else {
         const category = targetId === 0 ? 'covers' : 'places';
         const name = await write(category, photo.data);
