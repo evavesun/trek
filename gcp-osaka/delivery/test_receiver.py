@@ -41,6 +41,82 @@ class DeliveryTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 r.authorize(dict(self.claims, **change), 'production')
 
+    def test_merger_not_pr_author_controls_release(self):
+        pr = dict(number=42, base={'repo': {'id': r.REPO_ID}, 'ref': 'main'}, merged=True,
+                  merge_commit_sha=self.sha, user={'id': 99}, merged_by={'id': r.OWNER_ID})
+        with patch.object(r, 'github_json', side_effect=[[{'number': 42}], pr]) as get:
+            self.assertTrue(r.owner_merged(self.sha))
+            self.assertEqual([call.args[0] for call in get.call_args_list],
+                             ['commits/' + self.sha + '/pulls?per_page=2', 'pulls/42'])
+        for change in [dict(user={'id': r.OWNER_ID}, merged_by={'id': 99}),
+                       dict(merged_by=None), dict(merged_by={'login': 'evavesun'}),
+                       dict(number=43), dict(merged=False), dict(merge_commit_sha='b' * 40),
+                       dict(base={'ref': 'dev', 'repo': {'id': r.REPO_ID}}),
+                       dict(base={'ref': 'main', 'repo': {'id': 123}})]:
+            with self.subTest(change=change), patch.object(
+                    r, 'github_json', side_effect=[[{'number': 42}], dict(pr, **change)]):
+                self.assertFalse(r.owner_merged(self.sha))
+
+    def test_unknown_or_ambiguous_merger_needs_review(self):
+        for response in [[], [{'number': 1}, {'number': 2}], {}, [None],
+                         [{'number': '1'}], TimeoutError(), ValueError()]:
+            with self.subTest(response=response), patch.object(r, 'github_json', side_effect=[response]):
+                self.assertFalse(r.owner_merged(self.sha))
+
+    def test_first_main_push_only(self):
+        automatic = dict(self.claims, environment=r.OWNER_ENV, run_attempt='1')
+        self.assertEqual(r.authorize(automatic, 'production'), '12-1-' + self.sha)
+        for change in [dict(run_attempt='2'), dict(event_name='workflow_dispatch'),
+                       dict(environment='staging'), dict(environment='production-other')]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                r.authorize(dict(automatic, **change), 'production')
+        with self.assertRaises(ValueError):
+            r.authorize(automatic, 'staging')
+        self.branch('feature/change')
+        with self.assertRaises(ValueError):
+            r.authorize(dict(self.claims, environment=r.OWNER_ENV, run_attempt='1'), 'production')
+
+    def test_main_receipt_only_after_verified_merge(self):
+        for change, passed, lookup, auto in [
+                (dict(ref='refs/heads/feature'), False, False, False),
+                (dict(event_name='workflow_dispatch'), False, False, False),
+                (dict(run_attempt='2'), True, False, False),
+                ({}, True, True, False), ({}, True, True, True)]:
+            claims = dict(self.claims, environment='staging', run_attempt='1')
+            claims.update(change)
+            with self.subTest(claims=claims, auto=auto), tempfile.TemporaryDirectory() as folder, \
+                    patch.object(r, 'owner_merged', return_value=auto) as check:
+                path = Path(folder)
+                self.assertEqual(r.record_main_release(claims, path), auto)
+                self.assertEqual(check.called, lookup)
+                self.assertEqual((path / 'main-passed').exists(), passed)
+                self.assertEqual((path / 'owner-merged').exists(), auto)
+
+    def test_owner_environment_requires_same_staged_receipt(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(r, 'BASE', root))
+        self.enterContext(patch.object(r, 'STORE', root))
+        promote = self.enterContext(patch.object(r, 'promote'))
+        check = self.enterContext(patch.object(r, 'verify'))
+        claims = dict(self.claims, environment=r.OWNER_ENV, run_attempt='1')
+        name = r.authorize(claims, 'production')
+        check.return_value = (claims, name)
+        (root / name).mkdir()
+        (root / name / 'main-passed').touch()
+        other = root / ('13-1-' + self.sha)
+        other.mkdir()
+        (other / 'owner-merged').touch()
+        with self.assertRaisesRegex(ValueError, 'owner merge receipt'):
+            r.apply(io.BytesIO(b'production test\n'))
+        promote.assert_not_called()
+        (root / name / 'owner-merged').touch()
+        r.apply(io.BytesIO(b'production test\n'))
+        promote.assert_called_once_with(root / name)
+        promote.reset_mock()
+        check.return_value = (self.claims, r.authorize(self.claims, 'production'))
+        r.apply(io.BytesIO(b'production test\n'))
+        promote.assert_called_once_with(root / ('12-2-' + self.sha))
+
     def bundle(self, extra=None):
         data = io.BytesIO()
         with tarfile.open(fileobj=data, mode='w:gz') as a:
@@ -64,7 +140,8 @@ class DeliveryTests(unittest.TestCase):
         link.type = tarfile.SYMTYPE
         link.linkname = '/etc'
         for bad in [tarfile.TarInfo('server/dist/../../outside'), tarfile.TarInfo('/tmp/other'),
-                    tarfile.TarInfo('client/.env'), tarfile.TarInfo('main-passed'), link]:
+                    tarfile.TarInfo('client/.env'), tarfile.TarInfo('main-passed'),
+                    tarfile.TarInfo('owner-merged'), link]:
             with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
                 r.unpack(self.bundle(bad), Path(tmp), self.sha)
 

@@ -2,12 +2,19 @@
 
 開發者請看 [協作流程](../../docs/team-development.md)。正式站使用主機現有的執行映像與持久資料。測試站使用同一映像及不同的程式掛載，暫存資料在記憶體裡。
 
-## 日常審核
+## 合併與發布
 
-1. 在 [Actions](https://github.com/evavesun/trek/actions/workflows/trek-delivery.yml) 選擇 main 上對應的 commit。檢查 PR 差異、其他 CI 警告與 Deploy staging 的結果。網站為共用預覽，請核對最後成功部署的版本。不要在預覽環境輸入任何私人資料。
-2. 若要發布，點選 Review deployments，勾選 production 並核准。只有站主可以核准。這個動作會讓工作流程自動切換正式版本，期間正式程式有短暫停機。若不要上線，請拒絕，讓後續 main 執行紀錄繼續。
-3. 上線前會比對目前的 main、執行編號、嘗試次數和完整 SHA，並確認該批產物已通過 staging 健康檢查。已過期的 main 或缺少產物時拒絕執行。需要更新產物時，請在最新 main 的 push 工作流程使用 Re-run all jobs，並且重新審核。
-4. 部署後確認 production 步驟與網站健康，再開無痕視窗確認版本及主要功能。不要以測試資料覆蓋正式站。
+1. 先在 PR 核對差異、檢查結果與測試站版號。**站主 @evavesun 親自合併到 main 即同意發布**，協作者提出的 PR 也適用。如暫時不想上線，請先不要合併。測試站為共用示範環境，請勿輸入私人資料。
+2. 在 [Actions](https://github.com/evavesun/trek/actions/workflows/trek-delivery.yml) 查看該次 main 的執行紀錄。首次推送通過測試站健康檢查後，主機向 GitHub 查詢引入該提交的唯一 PR，再核對目標倉庫、main、合併後的完整 SHA 及 `merged_by.id`。PR 作者及提交作者不能決定是否自動發布。
+3. 驗證成功的版本經 `production-owner` 自動發布，仍須等該 main 提交的 `test.yml` 與 `security.yml` 成功。檢查失敗或逾時會停止發布。其他人合併、直接推送、查詢失敗或重跑會走原本的 `production` 審核。選擇 Review deployments，核對版本後核准或拒絕。
+4. 切換正式版本時會短暫停機。待作業成功後核對正式網址的 `/api/health` 和 `/api/auth/app-config` 版號。需要重試時，拒絕過期項目，選擇最新 main 推送的 Re-run all jobs，再手動審核。Run workflow 只部署測試站。
+
+## 部署規則維護
+
+- `production` 只允許 main 且由 @evavesun 審核。`production-owner` 也只允許 main，無須新增審核者、金鑰或 GCP 帳號。兩者共用正式站的互斥鎖。
+- 主機驗證 OIDC 身分，只有同次執行、同次嘗試、同一版本的站主合併憑證才可走 `production-owner`。憑證保存在主機的版本目錄，不能隨建置檔上傳。既有測試站憑證、main 版號核對、備份與失敗還原照常執行。
+- 先建立僅限 main 的新環境，備份並更新主機的 receiver.py，再合併工作流程。舊服務沒有站主合併憑證時，新流程會回到手動審核。舊流程仍使用原 `production`。
+- 需要停用自動發布時，先取消進行中的自動發布，還原主機上備份的 receiver.py，重新啟動 `trek-delivery.service` 並檢查狀態。之後可用 PR 還原工作流程。保留原 `production` 審核與主機身分驗證。
 
 ## 安全邊界
 

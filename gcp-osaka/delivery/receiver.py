@@ -2,6 +2,7 @@
 """TREK delivery gateway. HTTP runs as a user without Docker access."""
 import fcntl
 import hashlib
+import http.client
 import http.server
 import json
 import os
@@ -25,6 +26,9 @@ STAGE = 'trek-preview'
 HOST = 'stage.35.212.151.32.sslip.io'
 ISSUER = 'https://token.actions.githubusercontent.com'
 REPO = 'evavesun/trek'
+REPO_ID = 1441008186
+OWNER_ID = 13845919
+OWNER_ENV = 'production-owner'
 MAX = 180 * 1024 * 1024
 LOCK = '303a329b938871c887e1783cb20dcee2665f55e68343e472f907fc6f33774a11'
 PREVIOUS_LOCK = '266e86c1255c2e33d587e94117eb4afd36bc6662d1811c2982b913b0a5d23b05'
@@ -39,8 +43,8 @@ def require(ok, reason):
 def authorize(c, target):
     require(target in ('staging', 'production'), 'target')
     ref = c['ref']
-    require(c['repository_id'] == '1441008186' and c['repository_owner_id'] == '13845919'
-            and c['repository'] == REPO and c['environment'] == target
+    require(c['repository_id'] == str(REPO_ID) and c['repository_owner_id'] == str(OWNER_ID)
+            and c['repository'] == REPO
             and c['workflow_ref'] == REPO + '/.github/workflows/trek-delivery.yml@' + ref
             and c['workflow_sha'] == c['sha'] and ref.startswith('refs/heads/')
             and c['event_name'] in ('push', 'workflow_dispatch'), 'workflow')
@@ -49,7 +53,49 @@ def authorize(c, target):
             and re.fullmatch('[0-9]{1,6}', c['run_attempt']), 'identifier')
     if target == 'production':
         require(ref == 'refs/heads/main' and c['event_name'] == 'push', 'production ref')
+        require(c['environment'] == 'production' or
+                (c['environment'] == OWNER_ENV and c['run_attempt'] == '1'), 'production environment')
+    else:
+        require(c['environment'] == 'staging', 'staging environment')
     return c['run_id'] + '-' + c['run_attempt'] + '-' + c['sha']
+
+
+def github_json(endpoint):
+    # Public metadata only. No repository token is installed on the host.
+    req = urllib.request.Request('https://api.github.com/repos/' + REPO + '/' + endpoint,
+                                 headers={'Accept': 'application/vnd.github+json',
+                                          'User-Agent': 'trek-delivery'})
+    with urllib.request.urlopen(req, timeout=10) as response:
+        return json.load(response)
+
+
+def owner_merged(sha):
+    """Only an exact, unambiguous merge by the owner qualifies. Fail closed to manual review."""
+    try:
+        pulls = github_json('commits/' + sha + '/pulls?per_page=2')
+        if not isinstance(pulls, list) or len(pulls) != 1:
+            return False
+        number = pulls[0]['number']
+        if type(number) is not int or number < 1:
+            return False
+        pr = github_json('pulls/' + str(number))
+        return (pr['number'] == number and pr['merged'] is True
+                and pr['base']['repo']['id'] == REPO_ID and pr['base']['ref'] == 'main'
+                and pr['merge_commit_sha'] == sha and pr['merged_by']['id'] == OWNER_ID)
+    except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError):
+        return False
+
+
+def record_main_release(claims, path):
+    if claims['event_name'] != 'push' or claims['ref'] != 'refs/heads/main':
+        return False
+    (path / 'main-passed').touch()
+    if claims['run_attempt'] != '1' or not owner_merged(claims['sha']):
+        return False
+    # Outside the uploaded trees and all container mounts. The release directory
+    # binds this receipt to the verified run ID, attempt and exact commit.
+    (path / 'owner-merged').touch(exist_ok=False)
+    return True
 
 
 def verify(token, target):
@@ -222,6 +268,8 @@ def apply(stream):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         path = STORE / name
         if target == 'production':
+            if claims['environment'] == OWNER_ENV:
+                require((path / 'owner-merged').is_file(), 'no owner merge receipt')
             return promote(path)
         require(not path.exists(), 'replay')
         require(shutil.disk_usage(ROOT).free > 3 * 1024 ** 3, 'low disk')
@@ -239,8 +287,7 @@ def apply(stream):
                 docker('rm', '-f', STAGE)
             raise
         atomic(active, name)
-        if claims['event_name'] == 'push' and claims['ref'] == 'refs/heads/main':
-            (path / 'main-passed').touch()
+        automatic = record_main_release(claims, path)
         # Keep current preview, most recent approved builds and pending main artifacts.
         others = sorted((p for p in STORE.iterdir() if p != path and p.is_dir()),
                         key=lambda p: p.stat().st_mtime, reverse=True)
@@ -249,6 +296,7 @@ def apply(stream):
                 continue
             if re.fullmatch(r'[0-9]+-[0-9]+-[0-9a-f]{40}', p.name):
                 shutil.rmtree(p)
+        return automatic
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -275,11 +323,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     f.write(data)
                     size -= len(data)
                 f.seek(0)
-                subprocess.run(['sudo', '-n', '/usr/bin/python3', '-I', '/usr/local/lib/trek-delivery/receiver.py', 'apply'],
-                               stdin=f, check=True, timeout=510)
+                result = subprocess.run(
+                    ['sudo', '-n', '/usr/bin/python3', '-I', '/usr/local/lib/trek-delivery/receiver.py', 'apply'],
+                    stdin=f, stdout=subprocess.PIPE, check=True, timeout=510)
             self.send_response(200)
             self.end_headers()
-            self.wfile.write(('Healthy ' + target + ' ' + name + '\n').encode('ascii'))
+            suffix = ' owner-merged' if target == 'staging' and result.stdout == b'owner-merged\n' else ''
+            self.wfile.write(('Healthy ' + target + ' ' + name + suffix + '\n').encode('ascii'))
         except Exception:
             self.send_error(502, 'Deployment failed; check the delivery service journal')
 
@@ -287,7 +337,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 if __name__ == '__main__':
     if sys.argv[1:] == ['apply'] and os.geteuid() == 0:
         os.umask(0o022)
-        apply(sys.stdin.buffer)
+        if apply(sys.stdin.buffer):
+            print('owner-merged')
     elif sys.argv[1:] == ['serve'] and os.geteuid() != 0:
         http.server.HTTPServer(('172.18.0.1', 9831), Handler).serve_forever()
     else:
