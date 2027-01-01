@@ -238,7 +238,7 @@ describe('manual transit assignment references', () => {
       extra: 'keep',
       manual_transit: { version: 1, from_assignment_id: 300, to_assignment_id: 301, duration_minutes: 40 },
     });
-    expect(data.rows.reservations![0].metadata).toBe(metadata);
+    expect(data.rows.reservations?.[0].metadata).toBe(metadata);
   });
   it('leaves unanchored records intact and marks dangling references ambiguous', () => {
     const plain = '{"manual_transit":{"version":1,"duration_minutes":14}}';
