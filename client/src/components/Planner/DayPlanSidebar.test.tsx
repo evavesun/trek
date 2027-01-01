@@ -21,6 +21,12 @@ import { calculateRouteWithLegs, generateCoMapsUrl, generateGoogleMapsUrl } from
 import DayPlanSidebar from './DayPlanSidebar'
 import { makeMarkerDraggable } from '../Map/markerDrag'
 
+// Simulate a successful database write before the route mode request under test.
+vi.mock('../../sync/planPersistence', async (original) => ({
+  ...(await original<typeof import('../../sync/planPersistence')>()),
+  persistPlan: vi.fn().mockResolvedValue(undefined),
+}))
+
 function stubTripActions(actions: Record<string, unknown>) {
   useTripStore.setState(actions as unknown as Partial<TripStoreState>)
 }

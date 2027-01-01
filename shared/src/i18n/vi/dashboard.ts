@@ -21,7 +21,10 @@ const dashboard: TranslationStrings = {
     'Ai có tệp cũng có thể nhập dữ liệu đã chọn trên trang TREK này. Chỉ chia sẻ với người bạn tin tưởng.',
   'dashboard.transfer.guests': 'Người tham gia thanh toán được thêm dưới dạng khách không thể đăng nhập',
   'dashboard.transfer.pending': 'Hãy đồng bộ các thay đổi ngoại tuyến của chuyến đi trước.',
-  'dashboard.transfer.large': 'Tệp quá lớn. Hãy xuất ít phần hơn. Tổng tệp đính kèm tối đa 24 MB.',
+  'dashboard.transfer.pictures': 'Ảnh địa điểm và ảnh bìa chuyến đi',
+  'dashboard.transfer.album': 'Ảnh album (chỉ thêm vào hành trình riêng tư)',
+  'dashboard.transfer.photoError': 'Không đọc được ảnh. Kiểm tra ảnh hoặc kết nối album rồi xuất lại.',
+  'dashboard.transfer.large': 'Tổng dung lượng ảnh và tệp đính kèm không quá 24 MB. Hãy xuất theo từng đợt.',
   'dashboard.transfer.stale': 'Dữ liệu đã thay đổi. Hãy xem trước lại.',
   'dashboard.transfer.failed':
     'Không thể chuyển. Kiểm tra xem tệp còn nguyên vẹn, đến từ trang này và bạn là chủ chuyến đi.',

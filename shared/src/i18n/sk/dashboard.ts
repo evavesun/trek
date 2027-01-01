@@ -22,7 +22,11 @@ const dashboard: TranslationStrings = {
     'Každý so súborom môže na tejto stránke TREK importovať výber. Zdieľajte ho iba s dôveryhodnými ľuďmi.',
   'dashboard.transfer.guests': 'Účastníci platieb pridaní ako hostia bez prihlásenia',
   'dashboard.transfer.pending': 'Najprv synchronizujte zmeny cesty vykonané offline.',
-  'dashboard.transfer.large': 'Súbor je príliš veľký. Exportujte menej častí. Prílohy môžu mať spolu 24 MB.',
+  'dashboard.transfer.pictures': 'Fotky miest a obálka cesty',
+  'dashboard.transfer.album': 'Fotky z albumu (len pridať do súkromnej cesty)',
+  'dashboard.transfer.photoError':
+    'Fotku nemožno prečítať. Skontrolujte obrázky alebo pripojenie k albumu a export zopakujte.',
+  'dashboard.transfer.large': 'Fotky a prílohy majú spolu limit 24 MB. Exportujte po častiach.',
   'dashboard.transfer.stale': 'Údaje sa zmenili. Znova zobrazte náhľad.',
   'dashboard.transfer.failed': 'Prenos zlyhal. Overte, či je súbor úplný, pochádza z tejto stránky a cesta vám patrí.',
   'dashboard.title': 'Moje cesty',

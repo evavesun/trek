@@ -133,6 +133,21 @@ beforeEach(async () => {
   storage.sendToResponse.mockResolvedValue(undefined);
 });
 
+it('copies only the owner’s album display bytes, with no thumbnail or account fallback', async () => {
+  const first = await insertPhoto({ provider: 'immich', asset_id: 'photo-one', owner_id: 2 });
+  const second = await insertPhoto({ provider: 'synologyphotos', asset_id: 'photo-two', owner_id: 3 });
+  const bytes = Buffer.from('sample');
+  expect(await svc.readForTransfer(first, 3)).toBeNull();
+  expect(immich.fetchImmichThumbnailBytes).not.toHaveBeenCalled();
+  immich.fetchImmichThumbnailBytes.mockResolvedValueOnce({ bytes });
+  expect(await svc.readForTransfer(first, 2)).toEqual(bytes);
+  expect(immich.fetchImmichThumbnailBytes).toHaveBeenCalledWith(2, 'photo-one', 2, 'fullsize');
+  synology.fetchSynologyThumbnailBytes.mockResolvedValueOnce({ bytes });
+  expect(await svc.readForTransfer(second, 3)).toEqual(bytes);
+  expect(synology.fetchSynologyThumbnailBytes).toHaveBeenCalledWith(3, 3, 'photo-two', undefined, 'xl');
+  synology.fetchSynologyThumbnailBytes.mockResolvedValueOnce({ error: 'unavailable', status: 404 });
+  expect(await svc.readForTransfer(second, 3)).toBeNull();
+});
 afterAll(async () => {
   await t.close();
   testDb.close();

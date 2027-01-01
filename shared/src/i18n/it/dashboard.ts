@@ -24,7 +24,11 @@ const dashboard: TranslationStrings = {
     'Chi ha il file può importare i dati selezionati su questo sito TREK. Condividilo solo con persone fidate.',
   'dashboard.transfer.guests': 'Partecipanti ai pagamenti aggiunti come ospiti senza accesso',
   'dashboard.transfer.pending': 'Sincronizza prima le modifiche offline del viaggio.',
-  'dashboard.transfer.large': 'File troppo grande. Esporta meno sezioni. Massimo 24 MB di allegati totali.',
+  'dashboard.transfer.pictures': 'Foto dei luoghi e copertina del viaggio',
+  'dashboard.transfer.album': 'Foto degli album (solo aggiunta a un viaggio privato)',
+  'dashboard.transfer.photoError':
+    'Foto non leggibile. Verifica le immagini o la connessione all’album e ripeti l’esportazione.',
+  'dashboard.transfer.large': 'Foto e allegati non possono superare 24 MB in totale. Esporta in più parti.',
   'dashboard.transfer.stale': 'Dati modificati. Ripeti l’anteprima.',
   'dashboard.transfer.failed':
     'Trasferimento non riuscito. Controlla che il file sia integro, provenga da questo sito e il viaggio sia tuo.',

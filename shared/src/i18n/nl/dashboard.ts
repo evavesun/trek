@@ -23,7 +23,11 @@ const dashboard: TranslationStrings = {
     'Iedereen met het bestand kan de selectie op deze TREK-site importeren. Deel het alleen met mensen die je vertrouwt.',
   'dashboard.transfer.guests': 'Deelnemers aan betalingen toegevoegd als gasten zonder toegang',
   'dashboard.transfer.pending': 'Synchroniseer eerst de offline wijzigingen voor deze reis.',
-  'dashboard.transfer.large': 'Bestand te groot. Exporteer minder onderdelen. Bijlagen samen maximaal 24 MB.',
+  'dashboard.transfer.pictures': 'Locatiefoto’s en omslagfoto',
+  'dashboard.transfer.album': 'Albumfoto’s (alleen toevoegen aan een privéreis)',
+  'dashboard.transfer.photoError':
+    'Foto onleesbaar. Controleer de afbeeldingen of de albumverbinding en exporteer opnieuw.',
+  'dashboard.transfer.large': 'Foto’s en bijlagen mogen samen 24 MB zijn. Exporteer in delen.',
   'dashboard.transfer.stale': 'Gegevens gewijzigd. Bekijk het voorbeeld opnieuw.',
   'dashboard.transfer.failed':
     'Overdracht mislukt. Controleer of het bestand intact is, van deze site komt en de reis van jou is.',

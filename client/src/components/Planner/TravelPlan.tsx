@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../../i18n';
-import { persistPlan } from '../../repo/planPersistence';
 import { useTripStore } from '../../store/tripStore';
+import { persistPlan } from '../../sync/planPersistence';
 import type { Assignment } from '../../types';
-import { type Row, calculateDay, mapsLink, modes, read, referenceUrl, roads, updateLeg } from './travelSchedule';
+import {
+  type Row,
+  calculateDay,
+  mapsLink,
+  modes,
+  read,
+  referenceUrl,
+  roads,
+  updateLeg,
+} from '../../utils/travelSchedule';
 function useOpenDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {

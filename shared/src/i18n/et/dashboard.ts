@@ -22,7 +22,10 @@ const dashboard: TranslationStrings = {
     'Faili omanik saab valitud andmed sellel TREK-i saidil importida. Jaga ainult usaldusväärsete inimestega.',
   'dashboard.transfer.guests': 'Maksetes osalejad, kes lisatakse sisselogimisõiguseta külalistena',
   'dashboard.transfer.pending': 'Sünkrooni esmalt reisi võrguühenduseta tehtud muudatused.',
-  'dashboard.transfer.large': 'Fail on liiga suur. Ekspordi vähem jaotisi. Manuste kogupiirang on 24 MB.',
+  'dashboard.transfer.pictures': 'Kohtade fotod ja reisi kaanepilt',
+  'dashboard.transfer.album': 'Albumi fotod (ainult privaatsele reisile lisamine)',
+  'dashboard.transfer.photoError': 'Fotot ei saa lugeda. Kontrolli pilte või albumi ühendust ja ekspordi uuesti.',
+  'dashboard.transfer.large': 'Fotode ja manuste kogumaht on kuni 24 MB. Ekspordi osade kaupa.',
   'dashboard.transfer.stale': 'Andmed muutusid. Vaata eelvaadet uuesti.',
   'dashboard.transfer.failed':
     'Ülekanne nurjus. Kontrolli, et fail on terve, pärit sellelt saidilt ja reis kuulub sulle.',

@@ -1,12 +1,11 @@
 import { Bus, Clock, TrainFront } from 'lucide-react';
 import { createElement, useState } from 'react';
 import { useTranslation } from '../../i18n';
-import { persistPlan, storedLeg } from '../../repo/planPersistence';
 import { useAuthStore } from '../../store/authStore';
 import { useTripStore } from '../../store/tripStore';
+import { persistPlan, storedLeg } from '../../sync/planPersistence';
 import type { Assignment, Reservation } from '../../types';
 import { manualTimeMinutes, readManualTransit } from '../../utils/manualTransit';
-import { ScheduleEditor } from './TravelPlan';
 import {
   hasData,
   type Leg,
@@ -17,7 +16,19 @@ import {
   roads,
   type Row,
   visitFields,
-} from './travelSchedule';
+} from '../../utils/travelSchedule';
+import { ScheduleEditor } from './TravelPlan';
+function readLegs(day: number, key: string, all: Assignment[]) {
+  const local = read(key);
+  const records = useTripStore.getState().reservations ?? [];
+  for (const [i, a] of all.entries()) {
+    if (local.some((v) => v.id === a.id)) continue;
+    const row = storedLeg(records, day, a.id, all[i + 1]);
+    if (row) local.push(row);
+  }
+  return local;
+}
+
 export function useTravelPlan(
   tripId: number | string,
   assignments: Record<string, Assignment[]>,
@@ -32,17 +43,7 @@ export function useTravelPlan(
       .filter((a) => a.place && a.accommodation_id == null && !a.route_excluded)
       .sort((a, b) => a.order_index - b.order_index);
   }
-  function rowsFor(day: number) {
-    const local = read(key(day));
-    const records = useTripStore.getState().reservations ?? [];
-    const all = list(day);
-    for (const [i, a] of all.entries()) {
-      if (local.some((v) => v.id === a.id)) continue;
-      const row = storedLeg(records, day, a.id, all[i + 1]);
-      if (row) local.push(row);
-    }
-    return local;
-  }
+  const rowsFor = (day: number) => readLegs(day, key(day), list(day));
   function saved(day: number, id: number) {
     const row = rowsFor(day).find((r) => r.id === id);
     const all = list(day),

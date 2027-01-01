@@ -163,6 +163,7 @@ export interface Plan {
   guests: { name: string; temp: number }[];
   links: Map<string, number>;
   files: Set<number>;
+  places: Map<number, number>;
   skips: number;
   removes: number;
 }
@@ -175,7 +176,15 @@ export function planTransfer(
   mode: TripTransferMode,
   files?: { incoming: Map<number, string>; existing: Map<number, string> },
 ): Plan {
-  const plan: Plan = { inserts: [], guests: [], links: new Map(), files: new Set(), skips: 0, removes: 0 };
+  const plan: Plan = {
+    inserts: [],
+    guests: [],
+    links: new Map(),
+    places: new Map(),
+    files: new Set(),
+    skips: 0,
+    removes: 0,
+  };
   const known = new Map(target.links.map((link) => [link.source_key, link.target_id]));
   const mapped = new Map<string, number>();
   let next = -1;
@@ -306,6 +315,12 @@ export function planTransfer(
         associate(k, entry.temp);
       }
       plan.inserts.push(entry);
+    }
+  }
+  if (source.pictures) {
+    for (const { id } of source.pictures) {
+      const destination = mapped.get(key('places', id));
+      if (destination) plan.places.set(id, destination);
     }
   }
   return plan;

@@ -57,6 +57,7 @@ export class TripTransferFiles {
       file.file_size = bytes.length;
       delete file.filename;
     });
+    return total;
   }
 
   /** Files named ticket.pdf can have the same size and different passengers.

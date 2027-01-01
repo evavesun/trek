@@ -63,6 +63,9 @@ export interface PhotoProvider {
   /** Thumbnail bytes for the cache, rather than straight to a response. */
   fetchThumbnailBytes(ref: PhotoAssetRef): Promise<PhotoBytes | PhotoFetchError>;
 
+  /** The display image served as 'original', without persisting provider credentials. */
+  fetchDisplayBytes?(ref: PhotoAssetRef): Promise<PhotoBytes | PhotoFetchError>;
+
   /** Capture date, dimensions, place — whatever the backend knows. */
   getAssetInfo(ref: PhotoAssetRef): Promise<ServiceResult<AssetInfo>>;
 }

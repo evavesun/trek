@@ -230,7 +230,8 @@ describe('manual transit assignment references', () => {
     });
     const plan = planTransfer(data, destination(), mode);
     const stops = plan.inserts.filter((i) => i.table === 'day_assignments');
-    const row = plan.inserts.find((i) => i.table === 'reservations')!.data;
+    const row = plan.inserts.find((i) => i.table === 'reservations')?.data;
+    if (!row) throw new Error('Missing remapped reservation');
     expect(row).toMatchObject({ notes: 'platform', reservation_time: '09:00' });
     const result = mapTransit(row.metadata, (id) => stops.findIndex((v) => v.temp === id) + 300);
     expect(JSON.parse(String(result))).toEqual({

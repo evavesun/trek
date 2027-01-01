@@ -24,7 +24,11 @@ const dashboard: TranslationStrings = {
     'Alla med filen kan importera urvalet på denna TREK-sida. Dela den bara med personer du litar på.',
   'dashboard.transfer.guests': 'Betalningsdeltagare som läggs till som gäster utan inloggning',
   'dashboard.transfer.pending': 'Synkronisera först resans offlineändringar.',
-  'dashboard.transfer.large': 'Filen är för stor. Exportera färre avsnitt. Bilagor får vara högst 24 MB totalt.',
+  'dashboard.transfer.pictures': 'Platsfoton och omslagsbild',
+  'dashboard.transfer.album': 'Albumfoton (lägg endast till i en privat resa)',
+  'dashboard.transfer.photoError':
+    'Kan inte läsa ett foto. Kontrollera bilderna eller albumanslutningen och exportera igen.',
+  'dashboard.transfer.large': 'Foton och bilagor får totalt vara 24 MB. Exportera i delar.',
   'dashboard.transfer.stale': 'Uppgifterna har ändrats. Förhandsgranska igen.',
   'dashboard.transfer.failed':
     'Överföringen misslyckades. Kontrollera att filen är hel, kommer från denna sida och att resan är din.',

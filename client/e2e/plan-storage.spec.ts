@@ -38,6 +38,7 @@ test('sync a browser leg before export and prevent unsafe reattachment', async (
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify([leg])]);
   await page.goto('/dashboard');
   await page.getByRole('button', { name: 'Export or import a trip' }).click();
+  await modal.getByRole('combobox').selectOption(String(trip.id));
   let calls = 0;
   await page.route('**/transfer/export', (r) => {
     calls++;

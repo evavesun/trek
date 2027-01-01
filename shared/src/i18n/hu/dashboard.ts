@@ -24,7 +24,12 @@ const dashboard: TranslationStrings = {
     'A fájllal bárki importálhatja a kijelölt adatokat ezen a TREK-oldalon. Csak megbízható emberekkel ossza meg.',
   'dashboard.transfer.guests': 'Az elszámoláshoz belépés nélküli vendégként hozzáadott résztvevők',
   'dashboard.transfer.pending': 'Előbb szinkronizálja az utazás offline módosításait.',
-  'dashboard.transfer.large': 'Túl nagy fájl. Exportáljon kevesebb részt. A mellékletek összmérete legfeljebb 24 MB.',
+  'dashboard.transfer.pictures': 'Helyszínek fotói és az út borítója',
+  'dashboard.transfer.album': 'Albumfotók (csak hozzáadás privát utazáshoz)',
+  'dashboard.transfer.photoError':
+    'A kép nem olvasható. Ellenőrizd a képeket vagy az albumkapcsolatot, majd exportálj újra.',
+  'dashboard.transfer.large':
+    'A fotók és mellékletek együtt legfeljebb 24 MB méretűek lehetnek. Exportálj több részletben.',
   'dashboard.transfer.stale': 'Az adatok módosultak. Nézze meg újra az előnézetet.',
   'dashboard.transfer.failed':
     'Az átvitel sikertelen. Ellenőrizze, hogy a fájl ép, erről a webhelyről származik és az utazás az Öné.',

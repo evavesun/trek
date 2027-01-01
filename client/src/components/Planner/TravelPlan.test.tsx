@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { calculateDay, mapsLink } from './travelSchedule';
+import { calculateDay, mapsLink } from '../../utils/travelSchedule';
 it('cascades stays and travel until a fixed departure', () => {
   const row = { arrival: '', departure: '', stay: '20', minutes: '35' };
   const result = calculateDay([{ ...row, arrival: '14:00' }, row, { ...row, departure: '17:00' }, row]);
@@ -20,8 +20,15 @@ it('accepts maps links and rejects unrelated hosts', () => {
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { useTripStore } from '../../store/tripStore';
+import { persistPlan } from '../../sync/planPersistence';
 import type { Assignment } from '../../types';
 import { useTravelPlan } from './useTravelPlan';
+// The editor waits for the signed-in persistence layer before it closes.
+// Its real database interactions are covered in planPersistence and plan-storage.
+vi.mock('../../sync/planPersistence', async (original) => ({
+  ...(await original<typeof import('../../sync/planPersistence')>()),
+  persistPlan: vi.fn().mockResolvedValue(undefined),
+}));
 it('retains bus travel time and reruns the schedule on reopen', async () => {
   const visits = [1, 2, 3].map((id) => ({
     id,
@@ -78,6 +85,7 @@ it('retains bus travel time and reruns the schedule on reopen', async () => {
     }
     fireEvent.click(screen.getByText('儲存此段'));
     await waitFor(() => expect(screen.queryByText('儲存此段')).toBeNull());
+    expect(persistPlan).toHaveBeenCalledWith(9922, { day: 44, id: 1 });
     expect(setTimes).toHaveBeenCalledWith(9922, 44, 2, { place_time: '14:55', end_time: null });
     fireEvent.click(screen.getByText('Bus'));
     expect(screen.getByLabelText('交通備註')).toHaveValue('北出口');

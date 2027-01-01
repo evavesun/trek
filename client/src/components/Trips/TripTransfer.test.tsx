@@ -65,6 +65,8 @@ it('lets a new owner create a destination before importing', async () => {
 it('keeps personal sections opt-in and offers exporting everything', async () => {
   vi.mocked(tripTransferRepo.download).mockResolvedValue({ archive });
   const { user } = await renderTransfer();
+  expect(screen.getByRole('checkbox', { name: /transfer.pictures/ })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: /transfer.album/ })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: /transfer.files/ })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: /costs.payment/ })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: /browser.private/ })).not.toBeChecked();
@@ -72,9 +74,26 @@ it('keeps personal sections opt-in and offers exporting everything', async () =>
   await user.click(button('common.selectAll'));
   expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(TRIP_SECTIONS.length);
   await user.click(button('dayplan.export'));
-  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, [...TRIP_SECTIONS], false);
+  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, [...TRIP_SECTIONS], false, undefined);
   expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'Osaka.trek');
 });
+it('can export a one-based batch of photos without changing itinerary settings', async () => {
+  const { user } = await renderTransfer();
+  vi.mocked(tripTransferRepo.download).mockResolvedValue({ archive });
+  await user.click(button('common.selectAll'));
+  await user.click(button('common.deselectAll'));
+  await user.click(screen.getByRole('checkbox', { name: /transfer.album/ }));
+  await user.click(screen.getByRole('switch'));
+  await user.type(screen.getByLabelText('dashboard.fx.from'), '4');
+  await user.type(screen.getByLabelText('dashboard.fx.to'), '2');
+  expect(button('dayplan.export')).toBeDisabled();
+  await user.clear(screen.getByLabelText('dashboard.fx.to'));
+  await user.type(screen.getByLabelText('dashboard.fx.to'), '6');
+  await user.click(button('dayplan.export'));
+  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, ['album'], false, [4, 6]);
+  expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'Osaka-album-4-6.trek');
+});
+
 it('requires a mode, previews the selected target, and needs a second confirmation to replace', async () => {
   const { user, refresh } = await renderTransfer();
   vi.mocked(tripTransferRepo.preview).mockResolvedValue(result);
@@ -121,7 +140,12 @@ it('downloads a portable file by default and offers the separate transfer code u
   const { user } = await renderTransfer();
   expect(screen.getByRole('switch')).toBeChecked();
   await user.click(button('dayplan.export'));
-  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, ['plan', 'notes', 'packing', 'todos'], true);
+  expect(tripTransferRepo.download).toHaveBeenCalledWith(
+    17,
+    ['plan', 'pictures', 'notes', 'packing', 'todos'],
+    true,
+    undefined
+  );
   expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'Osaka.trek');
   expect(await screen.findByDisplayValue(transferCode)).toBeInTheDocument();
   await user.click(button('common.copy'));

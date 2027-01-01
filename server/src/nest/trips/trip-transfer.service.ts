@@ -7,10 +7,17 @@ import { UnitOfWork } from '../database/unit-of-work';
 import { TripMembersService } from '../trip-members/trip-members.service';
 import { exportArchive, inOrder, openTrip, reviewKey, type Archive, type Target } from './trip-archive';
 import { TripTransferFiles } from './trip-transfer-files';
+import { TripTransferPhotos, PhotoStage, albumKey } from './trip-transfer-photos';
 import { mapTicket, mapTransit, paymentActors, planTransfer, type Plan } from './trip-transfer-plan';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
-import type { TripImportRequest, TripPreviewRequest, TripSection, TripTransferPreview } from '@trek/shared';
+import type {
+  TripImportRequest,
+  TripPreviewRequest,
+  TripSection,
+  TripTransferPreview,
+  TripPhotoRange,
+} from '@trek/shared';
 
 @Injectable()
 export class TripTransferService {
@@ -18,6 +25,7 @@ export class TripTransferService {
     @InjectRepository(TripImportLinks) private readonly repo: TripImportLinksRepository,
     private readonly uow: UnitOfWork,
     private readonly files: TripTransferFiles,
+    private readonly photos: TripTransferPhotos,
     private readonly members: TripMembersService,
   ) {}
 
@@ -27,8 +35,8 @@ export class TripTransferService {
     return header;
   }
 
-  async exportTrip(id: number, owner: number, sections: TripSection[], portable = false) {
-    const snapshot: Archive = await this.uow.transactional(async () => {
+  async exportTrip(id: number, owner: number, sections: TripSection[], portable = false, range?: TripPhotoRange) {
+    const { snapshot, selection } = await this.uow.transactional(async () => {
       const header = await this.header(id, owner);
       if (!sections.includes('plan')) {
         Object.assign(header, {
@@ -55,9 +63,11 @@ export class TripTransferService {
             .filter((p) => actors.has(p.id))
             .map((p) => ({ id: p.id, name: (p.display_name || p.username).slice(0, 50) }))
         : [];
-      return { header, sections, rows, people, contents: {} };
+      const snapshot: Archive = { header, sections, rows, people, contents: {} };
+      return { snapshot, selection: await this.photos.select(id, owner, sections, range) };
     });
-    await this.files.collect(snapshot);
+    const total = await this.files.collect(snapshot);
+    await this.photos.collect(snapshot, owner, total, selection);
     return exportArchive(snapshot, owner, portable);
   }
 
@@ -66,7 +76,10 @@ export class TripTransferService {
     const rows = await this.repo.readRows(id, owner, new Set(source.sections), true);
     const members = (await this.repo.people(id, owner)).map((p) => p.id);
     const links = await this.repo.links(id);
-    return { header, owner, rows, members, links };
+    const cover = source.pictures ? await this.repo.cover(id) : undefined;
+    const mapped = source.album?.length ? links.find((l) => l.source_key === albumKey(source))?.target_id : undefined;
+    const gallery = mapped ? await this.repo.privateAlbum(id, owner, mapped) : undefined;
+    return { header, owner, rows, members, links, cover, gallery };
   }
 
   private async prepare(id: number, owner: number, body: TripPreviewRequest) {
@@ -78,6 +91,7 @@ export class TripTransferService {
         ? await this.files.fingerprints(source, target)
         : undefined;
     const plan = planTransfer(source, target, body.mode, files);
+    const photos = await this.photos.plan(source, target, plan, body.mode);
     const receipt = reviewKey(target, body.archive, body.mode);
     const { rows } = source;
     const preview: TripTransferPreview = {
@@ -87,9 +101,12 @@ export class TripTransferService {
       targetId: id,
       mode: body.mode,
       receipt,
-      adds: plan.inserts.length,
-      skips: plan.skips,
-      removes: plan.removes,
+      adds: plan.inserts.length + photos.pictures.length + photos.album.length,
+      skips: plan.skips + photos.skipped,
+      removes: plan.removes + photos.replaced,
+      pictures: photos.pictures.length,
+      album: photos.album.length,
+      skippedPhotos: photos.skipped,
       guests: plan.guests.length,
       days: rows.days?.length ?? 0,
       places: rows.places?.length ?? 0,
@@ -103,7 +120,7 @@ export class TripTransferService {
       notes: (rows.day_notes?.length ?? 0) + (rows.collab_notes?.length ?? 0),
       files: rows.trip_files?.length ?? 0,
     };
-    return { source, plan, preview };
+    return { source, plan, preview, photos };
   }
 
   async preview(id: number, owner: number, body: TripPreviewRequest) {
@@ -111,23 +128,27 @@ export class TripTransferService {
   }
 
   async apply(id: number, owner: number, body: TripImportRequest, uploadsBlocked: boolean) {
-    const { source, plan, preview } = await this.prepare(id, owner, body);
+    const { source, plan, preview, photos } = await this.prepare(id, owner, body);
     const stale = () => new DomainError(409, 'Trip changed. Preview again.');
     if (preview.receipt !== body.receipt) throw stale();
-    if (uploadsBlocked && plan.files.size) throw new DomainError(403, 'Uploads are disabled in demo mode');
+    if (uploadsBlocked && (plan.files.size || photos.uploads))
+      throw new DomainError(403, 'Uploads are disabled in demo mode');
     const names = new Map<number, string>();
+    const stage = new PhotoStage();
     try {
       await this.files.stage(source, plan.files, names);
+      await this.photos.stage(photos, stage);
       await this.uow.transactional(async () => {
         const target = await this.target(id, owner, source);
         if (reviewKey(target, body.archive, body.mode) !== body.receipt) throw stale();
         if (body.mode === 'replace') {
           await this.repo.clearSelected(id, owner, new Set(source.sections), source.header, new Date().toISOString());
         }
-        await this.insert(id, owner, plan, names);
+        const resolve = await this.insert(id, owner, plan, names);
+        await this.photos.save(source, id, owner, photos, stage, resolve);
       });
     } catch (error) {
-      await this.files.discard(names);
+      await Promise.all([this.files.discard(names), stage.discard()]);
       throw error;
     }
     return preview;
@@ -163,5 +184,6 @@ export class TripTransferService {
       if (item.temp != null && result != null) generated.set(item.temp, result);
     });
     await inOrder(plan.links, ([key, ref]) => this.repo.remember(id, key, resolve(ref)));
+    return resolve;
   }
 }

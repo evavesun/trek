@@ -4,26 +4,36 @@ import { DayAccommodations } from '../../src/db/entities/DayAccommodations.entit
 import { DayAssignments } from '../../src/db/entities/DayAssignments.entity';
 import { DayNotes } from '../../src/db/entities/DayNotes.entity';
 import { Days } from '../../src/db/entities/Days.entity';
+import { JourneyPhotos } from '../../src/db/entities/JourneyPhotos.entity';
+import { JourneyTrips } from '../../src/db/entities/JourneyTrips.entity';
+import { Journeys } from '../../src/db/entities/Journeys.entity';
 import { PackingBags } from '../../src/db/entities/PackingBags.entity';
 import { PackingItems } from '../../src/db/entities/PackingItems.entity';
+import { Photos } from '../../src/db/entities/Photos.entity';
 import { Places } from '../../src/db/entities/Places.entity';
 import { Reservations } from '../../src/db/entities/Reservations.entity';
 import { TodoItems } from '../../src/db/entities/TodoItems.entity';
 import { Tours } from '../../src/db/entities/Tours.entity';
+import { TrekPhotos } from '../../src/db/entities/TrekPhotos.entity';
 import { TripFiles } from '../../src/db/entities/TripFiles.entity';
 import { TripMembers } from '../../src/db/entities/TripMembers.entity';
+import { TripPhotos } from '../../src/db/entities/TripPhotos.entity';
 import { Trips } from '../../src/db/entities/Trips.entity';
 import { Users } from '../../src/db/entities/Users.entity';
 import { TripImportLinksRepository } from '../../src/db/repositories/TripImportLinks.repository';
+import { AddonsService } from '../../src/nest/addons/addons.service';
 import { DomainError } from '../../src/nest/common/domain-error';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
+import { PhotoResolverService } from '../../src/nest/memories/photo-resolver.service';
+import { PlacePhotoCacheService } from '../../src/nest/place-photos/place-photo-cache.service';
 import { RealtimeModule } from '../../src/nest/realtime/realtime.module';
 import { StorageService } from '../../src/nest/storage/storage.service';
-import { openTrip, sealTrip } from '../../src/nest/trips/trip-archive';
+import { inOrder, openTrip, sealTrip } from '../../src/nest/trips/trip-archive';
 import { TripTransferFiles } from '../../src/nest/trips/trip-transfer-files';
 import { TripTransferService } from '../../src/nest/trips/trip-transfer.service';
 import { TripsModule } from '../../src/nest/trips/trips.module';
 import { createSnapshotTestDb } from '../helpers/db-mock';
+import { inContext } from '../helpers/factories/context';
 import { makeDayAssignment } from '../helpers/factories/itinerary';
 import { makePlace } from '../helpers/factories/places';
 import { deleteRows, findRow, findRows, insertRow, updateRows } from '../helpers/factories/rows';
@@ -85,9 +95,288 @@ describe('trip transfer between different accounts', () => {
     await insertRow(orm, TripMembers, { trip: a, user: 3, invitedByRef: 1 });
   });
   afterAll(async () => {
+    await Promise.all(images.map(([bucket, key]) => storage.delete(bucket, key)));
     await Promise.all([...temporary].map((key) => storage.delete('files', key)));
     await app?.close();
     await orm?.close();
+  });
+
+  function required<T>(value: T | null | undefined): T {
+    if (value == null) throw new Error('Missing test image or record');
+    return value;
+  }
+  const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+  const images: Array<['covers' | 'places' | 'journey' | 'photos', string]> = [];
+  const seedImage = async (bucket: 'covers' | 'places' | 'journey' | 'photos') => {
+    const key = randomUUID() + '.png';
+    images.push([bucket, key]);
+    await storage.put(bucket, key, Readable.from([Buffer.from(pixel, 'base64')]));
+    return key;
+  };
+  const readImage = async (bucket: 'covers' | 'places' | 'journey', url: string) => {
+    const key = required(url.split('/').pop());
+    images.push([bucket, key]);
+    const { stream } = await storage.getStream(bucket, key);
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk as Uint8Array));
+    return Buffer.concat(chunks).toString('base64');
+  };
+  const applyTo = async (
+    dest: number,
+    payload: { archive: string; transferCode?: string },
+    mode: 'append' | 'replace' = 'append',
+  ) => {
+    const body = { ...payload, mode };
+    const preview = await post(dest, 2, 'preview', body).expect(200);
+    await post(dest, 2, 'import', { ...body, receipt: preview.body.receipt }).expect(200);
+    return preview.body;
+  };
+
+  it('moves the cover, upload, cached credit, inline and remote place pictures and an image file to independent storage', async () => {
+    const cover = await seedImage('covers'),
+      picture = await seedImage('places');
+    const src = (await makeTrip(orm, 1, { title: 'With photos', cover_image: '/uploads/covers/' + cover })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Recipient' })).id;
+    const cache = app.get(PlacePhotoCacheService);
+    const key = randomUUID();
+    const cached = await inContext(orm, () => cache.put(key, Buffer.from(pixel, 'base64'), 'Example credit'));
+    const place = await makePlace(orm, src, { name: 'Market', image_url: '/uploads/places/' + picture });
+    await makePlace(orm, src, { name: 'Museum', image_url: cached.photoUrl });
+    await makePlace(orm, src, { name: 'Lake', image_url: 'data:image/png;base64,' + pixel });
+    await makePlace(orm, src, { name: 'Hill', image_url: 'https://example.test/hill.jpg' });
+    const file = randomUUID() + '.png';
+    temporary.add(file);
+    const bytes = Buffer.from(pixel, 'base64');
+    await storage.put('files', file, Readable.from([bytes]));
+    await insertRow(orm, TripFiles, {
+      trip: src,
+      place: place.id,
+      filename: file,
+      original_name: 'map.png',
+      file_size: bytes.length,
+      mime_type: 'image/png',
+    });
+    const exp = await post(src, 1, 'export', { sections: ['plan', 'pictures', 'files'], portable: true }).expect(200);
+    const { archive, transferCode } = exp.body;
+    const payload = await openTrip(archive, transferCode);
+    expect(JSON.stringify(payload)).not.toContain(picture);
+    expect(payload.pictures).toHaveLength(5);
+    await storage.delete('places', picture);
+    await storage.delete('covers', cover);
+    const restore = overrideTestConfig({ ENCRYPTION_KEY: randomUUID() });
+    try {
+      expect(await applyTo(dst, { archive, transferCode }, 'replace')).toMatchObject({ pictures: 5, files: 1 });
+      const copy = await findRow(orm, Trips, { id: dst });
+      expect(copy?.cover_image).toMatch(/^\/uploads\/covers\//);
+      expect(await readImage('covers', required(copy?.cover_image))).toBe(pixel);
+      const market = await findRow(orm, Places, { trip: dst, name: 'Market' });
+      expect(market?.id).not.toBe(place.id);
+      expect(await readImage('places', required(market?.image_url))).toBe(pixel);
+      const lake = await findRow(orm, Places, { trip: dst, name: 'Lake' });
+      expect(await readImage('places', required(lake?.image_url))).toBe(pixel);
+      expect((await findRow(orm, Places, { trip: dst, name: 'Hill' }))?.image_url).toBe(
+        'https://example.test/hill.jpg',
+      );
+      const museum = await findRow(orm, Places, { trip: dst, name: 'Museum' });
+      const cacheKey = required(museum?.image_url).split('/')[4];
+      expect(cacheKey).not.toBe(key);
+      expect((await inContext(orm, () => cache.get(cacheKey)))?.attribution).toBe('Example credit');
+      const attached = await findRow(orm, TripFiles, { trip: dst });
+      temporary.add(required(attached).filename);
+      expect(attached?.place_id).toBe(market?.id);
+      expect((await storage.stat('files', required(attached).filename))?.size).toBe(bytes.length);
+      expect(await applyTo(dst, { archive, transferCode })).toMatchObject({ pictures: 0, skippedPhotos: 5, adds: 0 });
+      await deleteRows(orm, Places, { id: required(museum).id });
+      await inContext(orm, () => cache.removeIfUnreferenced(cacheKey));
+    } finally {
+      restore();
+      await deleteRows(orm, Places, { trip: src, name: 'Museum' });
+      await inContext(orm, () => cache.removeIfUnreferenced(key));
+    }
+  });
+
+  it('repairs a previously imported trip by mapping only empty images, respects edits and never writes on preview or stale receipt', async () => {
+    const src = (await makeTrip(orm, 1, { cover_image: 'https://example.test/cover.png' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Unchanged' })).id;
+    const file = await seedImage('places');
+    await makePlace(orm, src, { name: 'Port', image_url: '/uploads/places/' + file });
+    await makePlace(orm, src, { name: 'Cafe', image_url: 'https://example.test/cafe.png' });
+    const before = await post(src, 1, 'export', { sections: ['plan'], portable: true }).expect(200);
+    expect((await openTrip(before.body.archive, before.body.transferCode)).pictures).toBeUndefined();
+    await applyTo(dst, before.body);
+    await updateRows(orm, Places, { trip: dst, name: 'Port' }, { name: 'Updated port', notes: 'Keep me' });
+    await updateRows(orm, Places, { trip: dst, name: 'Cafe' }, { image_url: 'https://example.test/mine.jpg' });
+    await makePlace(orm, src, { name: 'Unmapped', image_url: 'https://example.test/unknown.jpg' });
+    const photos = await post(src, 1, 'export', { sections: ['pictures'], portable: true }).expect(200);
+    const body = { ...photos.body, mode: 'append' };
+    const first = await post(dst, 2, 'preview', body).expect(200);
+    expect(first.body).toMatchObject({ pictures: 2, skippedPhotos: 2 });
+    expect((await findRow(orm, Places, { trip: dst, name: 'Updated port' }))?.image_url).toBeNull();
+    await updateRows(orm, Trips, { id: dst }, { cover_image: 'https://example.test/mine.png' });
+    await post(dst, 2, 'import', { ...body, receipt: first.body.receipt }).expect(409);
+    const preview = await post(dst, 2, 'preview', body).expect(200);
+    await expect(
+      app.get(TripTransferService).apply(dst, 2, { ...body, receipt: preview.body.receipt }, true),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(await applyTo(dst, photos.body)).toMatchObject({ pictures: 1, skippedPhotos: 3, adds: 1 });
+    const updated = await findRow(orm, Places, { trip: dst, name: 'Updated port' });
+    expect(updated?.notes).toBe('Keep me');
+    expect(await readImage('places', required(updated?.image_url))).toBe(pixel);
+    expect((await findRow(orm, Places, { trip: dst, name: 'Cafe' }))?.image_url).toBe('https://example.test/mine.jpg');
+    expect((await findRow(orm, Trips, { id: dst }))?.cover_image).toBe('https://example.test/mine.png');
+    expect(await applyTo(dst, photos.body, 'replace')).toMatchObject({ pictures: 3, skippedPhotos: 1, removes: 3 });
+    expect(
+      await readImage('places', required((await findRow(orm, Places, { id: required(updated).id }))?.image_url)),
+    ).toBe(pixel);
+    expect(await findRows(orm, Places, { trip: dst })).toHaveLength(2);
+  });
+
+  it('opens album copies in a private linked journey, preserves captions and skips duplicates, videos and foreign photos', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Photo trip' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Photo recipient' })).id;
+    const journal = await insertRow(orm, Journeys, { title: 'My journal', user: 1, created_at: 1, updated_at: 1 });
+    await insertRow(orm, JourneyTrips, { journey: journal, trip: src, added_at: 1 });
+    const key = await seedImage('journey');
+    const photo = await insertRow(orm, TrekPhotos, {
+      provider: 'local',
+      file_path: 'journey/' + key,
+      taken_at: '2026-01-02T10:00:00Z',
+    });
+    await insertRow(orm, JourneyPhotos, { journey: journal, photo, caption: 'Blue lake', created_at: 1 });
+    await insertRow(orm, TripPhotos, { trip: src, user: 1, photo });
+    const foreign = await insertRow(orm, TrekPhotos, { provider: 'immich', asset_id: 'not-exported', owner: 3 });
+    await insertRow(orm, TripPhotos, { trip: src, user: 3, photo: foreign, shared: 0 });
+    const video = await insertRow(orm, TrekPhotos, {
+      provider: 'local',
+      file_path: 'journey/movie.mov',
+      media_type: 'video',
+    });
+    await insertRow(orm, JourneyPhotos, { journey: journal, photo: video, created_at: 1 });
+    const legacy = await seedImage('photos');
+    await insertRow(orm, Photos, { trip: src, filename: legacy, original_name: 'original.png', caption: 'Old trip' });
+    const provider = await insertRow(orm, TrekPhotos, {
+      provider: 'immich',
+      owner: 1,
+      asset_id: 'asset-private',
+      passphrase: 'not-a-transfer-field',
+    });
+    await insertRow(orm, TripPhotos, { trip: src, user: 1, photo: provider });
+    const enabled = vi.spyOn(app.get(AddonsService), 'isAddonEnabled').mockResolvedValue(true);
+    const read = vi
+      .spyOn(app.get(PhotoResolverService), 'readForTransfer')
+      .mockResolvedValue(Buffer.from(pixel, 'base64'));
+    try {
+      enabled.mockResolvedValueOnce(false);
+      await post(src, 1, 'export', { sections: ['album'] }).expect(424);
+      const part = await post(src, 1, 'export', { sections: ['album'], photoRange: [1, 1] }).expect(200);
+      expect((await openTrip(part.body.archive)).album).toHaveLength(1);
+      await post(src, 1, 'export', { sections: ['album'], photoRange: [6, 10] }).expect(422);
+      const result = await post(src, 1, 'export', { sections: ['album'], portable: true }).expect(200);
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(read).toHaveBeenCalledWith(provider, 1);
+      const payload = await openTrip(result.body.archive, result.body.transferCode);
+      expect(payload.album).toHaveLength(3);
+      expect(JSON.stringify(payload)).not.toMatch(/asset-private|not-exported|not-a-transfer-field/);
+      expect(await applyTo(dst, result.body)).toMatchObject({ album: 3 });
+      const link = await findRow(orm, JourneyTrips, { trip: dst });
+      const journey = required(link).journey_id;
+      expect(await findRow(orm, Journeys, { id: journey })).toMatchObject({ user_id: 2 });
+      const rows = await findRows(orm, JourneyPhotos, { journey });
+      expect(rows).toHaveLength(3);
+      await inOrder(rows, async (row) => {
+        expect(row.shared).toBe(0);
+        const image = await findRow(orm, TrekPhotos, { id: row.photo_id });
+        expect(await readImage('journey', required(image?.file_path))).toBe(pixel);
+        if (row.caption === 'Blue lake') expect(image?.taken_at).toBe('2026-01-02T10:00:00Z');
+      });
+      expect(rows.map((p) => p.caption)).toContain('Blue lake');
+      expect(await applyTo(dst, result.body)).toMatchObject({ album: 0, adds: 0, skippedPhotos: 3 });
+      const more = await insertRow(orm, TrekPhotos, {
+        provider: 'local',
+        file_path: 'journey/' + (await seedImage('journey')),
+      });
+      await insertRow(orm, JourneyPhotos, { journey: journal, photo: more, created_at: 2 });
+      const next = await post(src, 1, 'export', { sections: ['album'], portable: true }).expect(200);
+      expect(await applyTo(dst, next.body)).toMatchObject({ album: 1, skippedPhotos: 3 });
+      const last = await findRow(orm, JourneyPhotos, { journey, sort_order: 3 });
+      expect(
+        await readImage(
+          'journey',
+          required((await findRow(orm, TrekPhotos, { id: required(last).photo_id }))?.file_path),
+        ),
+      ).toBe(pixel);
+      await insertRow(orm, JourneyTrips, { journey: journal, trip: dst, added_at: 1 });
+      const split = await post(src, 1, 'export', { sections: ['album'] }).expect(200);
+      // The first photo has a separate direct link to this trip. The later
+      // journal-only photo no longer has an unambiguous trip.
+      const scoped = (await openTrip(split.body.archive)).album;
+      expect(scoped).toHaveLength(3);
+      expect(scoped?.some((p) => !p.legacy && p.id === more)).toBe(false);
+    } finally {
+      enabled.mockRestore();
+      read.mockRestore();
+    }
+  });
+
+  it('only reads legacy place photos belonging to the chosen trip and limits artwork ranges', async () => {
+    const id = (await makeTrip(orm, 1)).id;
+    const filename = await seedImage('photos');
+    await insertRow(orm, Photos, { trip: id, filename, original_name: 'old.png' });
+    await makePlace(orm, id, { image_url: '/uploads/photos/' + filename });
+    const unrelated = await makePlace(orm, id, { image_url: '/uploads/photos/another-trip.png' });
+    await post(id, 1, 'export', { sections: ['pictures'] }).expect(422);
+    const first = await post(id, 1, 'export', { sections: ['pictures'], photoRange: [1, 1] }).expect(200);
+    expect((await openTrip(first.body.archive)).pictures).toMatchObject([{ data: pixel }]);
+    await updateRows(
+      orm,
+      Places,
+      { id: unrelated.id },
+      { image_url: '/api/maps/place-photo/missing-' + randomUUID() + '/bytes' },
+    );
+    await post(id, 1, 'export', { sections: ['pictures'] }).expect(422);
+  });
+
+  it('rejects broken or unsafe image sources and discards staged photos on a failed transaction', async () => {
+    const src = (await makeTrip(orm, 1)).id;
+    const dst = (await makeTrip(orm, 2)).id;
+    const place = await makePlace(orm, src, { image_url: '/uploads/places/../private.png' });
+    await post(src, 1, 'export', { sections: ['pictures'] }).expect(422);
+    await updateRows(orm, Places, { id: place.id }, { image_url: '/uploads/places/' + randomUUID() + '.png' });
+    await post(src, 1, 'export', { sections: ['pictures'] }).expect(422);
+    await updateRows(orm, Places, { id: place.id }, { image_url: 'data:image/png;base64,' + pixel });
+    const result = await post(src, 1, 'export', { sections: ['plan', 'pictures'], portable: true }).expect(200);
+    const payload = await openTrip(result.body.archive, result.body.transferCode);
+    const code = String(result.body.transferCode);
+    await inOrder(
+      [
+        [{ id: 1, data: 'bm90LWEtcGhvdG8=' }],
+        [{ id: 1, url: '/uploads/places/trust.png' }],
+        [
+          { id: 0, url: 'https://example.test/a.png' },
+          { id: 0, data: pixel },
+        ],
+      ],
+      async (pictures) => {
+        const archive = await sealTrip({ ...payload, pictures }, code);
+        const preview = await post(dst, 2, 'preview', { archive, transferCode: code, mode: 'append' });
+        expect([400, 422]).toContain(preview.status);
+      },
+    );
+    const body = { ...result.body, mode: 'append' };
+    const preview = await post(dst, 2, 'preview', body).expect(200);
+    const put = vi.spyOn(storage, 'put');
+    const reject = vi
+      .spyOn(TripImportLinksRepository.prototype, 'setArtwork')
+      .mockRejectedValueOnce(new DomainError(409, 'Conflict'));
+    try {
+      await post(dst, 2, 'import', { ...body, receipt: preview.body.receipt }).expect(409);
+      const staged = put.mock.calls.find(([category]) => category === 'places');
+      expect(await storage.exists('places', required(staged)[1])).toBe(false);
+      expect(await findRows(orm, Places, { trip: dst })).toHaveLength(0);
+    } finally {
+      put.mockRestore();
+      reject.mockRestore();
+    }
   });
 
   it('rejects a member, unreviewed changes, forged files and stale or cross-mode previews', async () => {

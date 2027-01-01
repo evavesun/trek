@@ -26,6 +26,10 @@ export class ImmichPhotoProvider implements PhotoProvider {
     });
   }
 
+  fetchDisplayBytes(ref: PhotoAssetRef): Promise<PhotoBytes | PhotoFetchError> {
+    return this.immich.fetchImmichThumbnailBytes(ref.userId, ref.assetId, ref.ownerId, 'fullsize');
+  }
+
   fetchThumbnailBytes(ref: PhotoAssetRef): Promise<PhotoBytes | PhotoFetchError> {
     return this.immich.fetchImmichThumbnailBytes(ref.userId, ref.assetId, ref.ownerId);
   }

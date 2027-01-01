@@ -23,7 +23,11 @@ const dashboard: TranslationStrings = {
     'ファイルを持つ人はこの TREK サイトで選んだデータを読み込めます。信頼できる人にだけ渡してください。',
   'dashboard.transfer.guests': 'ログインできないゲストとして追加される精算参加者',
   'dashboard.transfer.pending': '先にこの旅行のオフライン変更を同期してください。',
-  'dashboard.transfer.large': '容量が大きすぎます。分けて書き出してください。添付は合計 24 MB までです。',
+  'dashboard.transfer.pictures': 'スポットの写真と旅行のカバー',
+  'dashboard.transfer.album': 'アルバムの写真（非公開の旅に追加のみ）',
+  'dashboard.transfer.photoError':
+    '写真を読み込めません。元の画像やアルバムの接続を確認して再度エクスポートしてください。',
+  'dashboard.transfer.large': '写真と添付ファイルは合計24 MBまでです。分けてエクスポートしてください。',
   'dashboard.transfer.stale': '変更がありました。もう一度プレビューしてください。',
   'dashboard.transfer.failed':
     '処理できません。このサイトのファイルか、破損していないか、旅行の所有者かを確認してください。',

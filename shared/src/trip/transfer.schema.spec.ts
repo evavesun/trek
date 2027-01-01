@@ -9,6 +9,22 @@ import { describe, expect, it } from 'vitest';
 
 describe('trip transfer contract', () => {
   const archive = 'TREK-TRIP-1.' + 'a'.repeat(100);
+  it('can transfer photos independently from the itinerary and attachments', () => {
+    for (const sections of [['pictures'], ['album'], ['plan', 'pictures', 'album', 'files']]) {
+      expect(tripExportRequestSchema.safeParse({ sections, portable: true }).success).toBe(true);
+    }
+  });
+  it('limits ranges to a single photo section and inclusive positive indices', () => {
+    const valid = { sections: ['album'], photoRange: [1, 3] };
+    expect(tripExportRequestSchema.safeParse(valid).success).toBe(true);
+    for (const photoRange of [
+      [3, 2],
+      [0, 10],
+      [1, 50001],
+    ])
+      expect(tripExportRequestSchema.safeParse({ ...valid, photoRange }).success).toBe(false);
+    expect(tripExportRequestSchema.safeParse({ ...valid, sections: ['pictures', 'plan'] }).success).toBe(false);
+  });
   it('requires an explicit operation and binds writes to a reviewed preview', () => {
     expect(tripPreviewRequestSchema.safeParse({ archive }).success).toBe(false);
     for (const mode of ['replace', 'append']) {
