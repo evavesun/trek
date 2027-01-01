@@ -1,6 +1,30 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Esporta su un altro server',
+  'dashboard.transfer.code': 'Codice di trasferimento',
+  'dashboard.transfer.share':
+    'Per importare servono il file e il codice. Salva il codice prima di chiudere e invialo separatamente.',
+  'dashboard.transfer.invalidCode':
+    'Impossibile leggere il file. Verifica il codice e i formati degli allegati consentiti a destinazione.',
+  'dashboard.transfer.title': 'Esporta o importa un viaggio',
+  'dashboard.transfer.plan':
+    'Impostazioni, piani giornalieri, luoghi, tour, soggiorni, note e prenotazioni di trasporto',
+  'dashboard.transfer.files': 'Copie indipendenti degli allegati',
+  'dashboard.transfer.target': 'Viaggio di destinazione',
+  'dashboard.transfer.append': 'Aggiungi solo elementi mancanti',
+  'dashboard.transfer.keep': 'Conserva le voci esistenti e le modifiche.',
+  'dashboard.transfer.replace': 'Sostituisci tutto',
+  'dashboard.transfer.warning':
+    'Ho capito che le sezioni incluse saranno svuotate prima dell’importazione e alcuni collegamenti potrebbero sparire. Non si può annullare.',
+  'dashboard.transfer.privacy':
+    'Chi ha il file può importare i dati selezionati su questo sito TREK. Condividilo solo con persone fidate.',
+  'dashboard.transfer.guests': 'Partecipanti ai pagamenti aggiunti come ospiti senza accesso',
+  'dashboard.transfer.pending': 'Sincronizza prima le modifiche offline del viaggio.',
+  'dashboard.transfer.large': 'File troppo grande. Esporta meno sezioni. Massimo 24 MB di allegati totali.',
+  'dashboard.transfer.stale': 'Dati modificati. Ripeti l’anteprima.',
+  'dashboard.transfer.failed':
+    'Trasferimento non riuscito. Controlla che il file sia integro, provenga da questo sito e il viaggio sia tuo.',
   'dashboard.title': 'I miei Viaggi',
   'dashboard.subtitle.loading': 'Caricamento viaggi...',
   'dashboard.subtitle.trips': '{count} viaggi ({archived} in archivio)',

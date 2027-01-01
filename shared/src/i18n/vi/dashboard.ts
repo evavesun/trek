@@ -1,6 +1,27 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Xuất sang máy chủ khác',
+  'dashboard.transfer.code': 'Mã chuyển',
+  'dashboard.transfer.share': 'Cần cả tệp và mã để nhập. Hãy lưu mã trước khi đóng và gửi mã riêng với tệp.',
+  'dashboard.transfer.invalidCode': 'Không đọc được tệp. Kiểm tra mã và loại tệp đính kèm mà máy chủ đích cho phép.',
+  'dashboard.transfer.title': 'Xuất hoặc nhập chuyến đi',
+  'dashboard.transfer.plan': 'Cài đặt, kế hoạch hằng ngày, địa điểm, tour, chỗ ở, ghi chú và đặt vé đi lại',
+  'dashboard.transfer.files': 'Bản sao độc lập của tệp đính kèm',
+  'dashboard.transfer.target': 'Chuyến đi đích',
+  'dashboard.transfer.append': 'Chỉ thêm mục còn thiếu',
+  'dashboard.transfer.keep': 'Giữ nguyên các mục và chỉnh sửa hiện có.',
+  'dashboard.transfer.replace': 'Ghi đè tất cả',
+  'dashboard.transfer.warning':
+    'Tôi hiểu các phần có trong tệp sẽ bị xóa trước khi nhập và có thể mất liên kết. Không thể hoàn tác.',
+  'dashboard.transfer.privacy':
+    'Ai có tệp cũng có thể nhập dữ liệu đã chọn trên trang TREK này. Chỉ chia sẻ với người bạn tin tưởng.',
+  'dashboard.transfer.guests': 'Người tham gia thanh toán được thêm dưới dạng khách không thể đăng nhập',
+  'dashboard.transfer.pending': 'Hãy đồng bộ các thay đổi ngoại tuyến của chuyến đi trước.',
+  'dashboard.transfer.large': 'Tệp quá lớn. Hãy xuất ít phần hơn. Tổng tệp đính kèm tối đa 24 MB.',
+  'dashboard.transfer.stale': 'Dữ liệu đã thay đổi. Hãy xem trước lại.',
+  'dashboard.transfer.failed':
+    'Không thể chuyển. Kiểm tra xem tệp còn nguyên vẹn, đến từ trang này và bạn là chủ chuyến đi.',
   'dashboard.title': 'Chuyến đi',
   'dashboard.subtitle.loading': 'Đang tải chuyến đi...',
   'dashboard.subtitle.trips': '{count} chuyến đi ({archived} đã lưu trữ)',

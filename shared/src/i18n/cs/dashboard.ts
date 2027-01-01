@@ -1,6 +1,27 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Exportovat na jiný server',
+  'dashboard.transfer.code': 'Kód přenosu',
+  'dashboard.transfer.share': 'K importu potřebujete soubor i kód. Před zavřením kód uložte a odešlete jej zvlášť.',
+  'dashboard.transfer.invalidCode': 'Soubor nelze přečíst. Zkontrolujte kód a typy příloh povolené na cílovém serveru.',
+  'dashboard.transfer.title': 'Export nebo import cesty',
+  'dashboard.transfer.plan': 'Nastavení cesty, denní plány, místa, túry, ubytování, poznámky a rezervace dopravy',
+  'dashboard.transfer.files': 'Samostatné kopie příloh',
+  'dashboard.transfer.target': 'Cílová cesta',
+  'dashboard.transfer.append': 'Přidat jen chybějící položky',
+  'dashboard.transfer.keep': 'Stávající položky a úpravy zůstanou beze změny.',
+  'dashboard.transfer.replace': 'Nahradit vše',
+  'dashboard.transfer.warning':
+    'Rozumím, že vybrané části budou před importem vymazány a vazby mohou být odstraněny. Nelze vrátit zpět.',
+  'dashboard.transfer.privacy':
+    'Každý se souborem může na tomto webu TREK importovat vybraná data. Sdílejte jen s důvěryhodnými lidmi.',
+  'dashboard.transfer.guests': 'Účastníci plateb přidaní jako hosté bez přihlášení',
+  'dashboard.transfer.pending': 'Nejdříve synchronizujte offline změny cesty.',
+  'dashboard.transfer.large': 'Soubor je příliš velký. Exportujte méně částí. Přílohy mohou mít celkem 24 MB.',
+  'dashboard.transfer.stale': 'Data se změnila. Znovu zobrazte náhled.',
+  'dashboard.transfer.failed':
+    'Přenos selhal. Zkontrolujte, zda je soubor úplný, pochází z tohoto webu a cesta vám patří.',
   'dashboard.title': 'Moje cesty',
   'dashboard.subtitle.loading': 'Načítání cest...',
   'dashboard.subtitle.trips': '{count} cest ({archived} v archivu)',

@@ -114,6 +114,7 @@ export * from './geo/haversine';
 export * from './collection/collection.schema';
 export * from './collection/collection-file.schema';
 export * from './trip/trip.schema';
+export * from './trip/transfer.schema';
 export * from './place/place-hours';
 export * from './place/place-kind';
 export * from './place/place-contrib.schema';

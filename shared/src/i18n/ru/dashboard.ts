@@ -1,6 +1,29 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Экспорт на другой сервер',
+  'dashboard.transfer.code': 'Код переноса',
+  'dashboard.transfer.share':
+    'Для импорта нужны файл и код. Сохраните код до закрытия окна и отправьте отдельно от файла.',
+  'dashboard.transfer.invalidCode':
+    'Не удалось прочитать файл. Проверьте код и допустимые типы вложений на целевом сервере.',
+  'dashboard.transfer.title': 'Экспорт или импорт поездки',
+  'dashboard.transfer.plan': 'Настройки, план по дням, места, маршруты, проживание, заметки и бронирования транспорта',
+  'dashboard.transfer.files': 'Независимые копии вложений',
+  'dashboard.transfer.target': 'Целевая поездка',
+  'dashboard.transfer.append': 'Добавить только недостающее',
+  'dashboard.transfer.keep': 'Существующие записи и правки сохранятся.',
+  'dashboard.transfer.replace': 'Заменить всё',
+  'dashboard.transfer.warning':
+    'Я понимаю, что разделы из файла будут очищены перед импортом, а связи могут исчезнуть. Действие необратимо.',
+  'dashboard.transfer.privacy':
+    'Любой владелец файла может импортировать выбранные данные на этом сайте TREK. Передавайте его только тем, кому доверяете.',
+  'dashboard.transfer.guests': 'Участники расчётов, добавляемые как гости без права входа',
+  'dashboard.transfer.pending': 'Сначала синхронизируйте изменения поездки, сделанные без сети.',
+  'dashboard.transfer.large': 'Файл слишком большой. Выберите меньше разделов. Общий размер вложений до 24 МБ.',
+  'dashboard.transfer.stale': 'Данные изменились. Повторите предпросмотр.',
+  'dashboard.transfer.failed':
+    'Перенос не удался. Проверьте целостность файла, его происхождение с этого сайта и свои права владельца поездки.',
   'dashboard.title': 'Мои поездки',
   'dashboard.subtitle.loading': 'Загрузка поездок...',
   'dashboard.subtitle.trips': '{count} поездки ({archived} в архиве)',

@@ -1,6 +1,29 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Експорт на інший сервер',
+  'dashboard.transfer.code': 'Код перенесення',
+  'dashboard.transfer.share':
+    'Для імпорту потрібні файл і код. Збережіть код перед закриттям вікна та надішліть його окремо.',
+  'dashboard.transfer.invalidCode':
+    'Не вдалося прочитати файл. Перевірте код і дозволені типи вкладень на цільовому сервері.',
+  'dashboard.transfer.title': 'Експорт або імпорт подорожі',
+  'dashboard.transfer.plan': 'Налаштування, плани за днями, місця, тури, проживання, нотатки й бронювання транспорту',
+  'dashboard.transfer.files': 'Незалежні копії вкладень',
+  'dashboard.transfer.target': 'Цільова подорож',
+  'dashboard.transfer.append': 'Додати лише відсутнє',
+  'dashboard.transfer.keep': 'Наявні записи та зміни збережуться.',
+  'dashboard.transfer.replace': 'Замінити все',
+  'dashboard.transfer.warning':
+    'Я розумію, що розділи з файлу буде очищено перед імпортом, а зв’язки можуть зникнути. Це незворотно.',
+  'dashboard.transfer.privacy':
+    'Кожен, хто має файл, може імпортувати вибрані дані на цьому сайті TREK. Передавайте його лише тим, кому довіряєте.',
+  'dashboard.transfer.guests': 'Учасники розрахунків, додані як гості без права входу',
+  'dashboard.transfer.pending': 'Спочатку синхронізуйте офлайн-зміни подорожі.',
+  'dashboard.transfer.large': 'Файл завеликий. Експортуйте менше розділів. Загальний розмір вкладень до 24 МБ.',
+  'dashboard.transfer.stale': 'Дані змінено. Перегляньте попередній перегляд ще раз.',
+  'dashboard.transfer.failed':
+    'Не вдалося перенести. Перевірте цілісність файлу, його походження з цього сайту й своє право власності на подорож.',
   'dashboard.title': 'Мої поїздки',
   'dashboard.subtitle.loading': 'Завантаження поїздок...',
   'dashboard.subtitle.trips': '{count} поїздки ({archived} в архіві)',

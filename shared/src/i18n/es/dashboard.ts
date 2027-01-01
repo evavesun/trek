@@ -1,6 +1,29 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Exportar a otro servidor',
+  'dashboard.transfer.code': 'Código de transferencia',
+  'dashboard.transfer.share':
+    'Para importar se necesitan el archivo y el código. Guarda el código antes de cerrar y envíalo por separado.',
+  'dashboard.transfer.invalidCode':
+    'No se puede leer el archivo. Comprueba el código y los tipos de adjunto permitidos en el destino.',
+  'dashboard.transfer.title': 'Exportar o importar viaje',
+  'dashboard.transfer.plan': 'Ajustes, itinerario diario, lugares, rutas, alojamiento, notas y reservas de transporte',
+  'dashboard.transfer.files': 'Copias independientes de los adjuntos',
+  'dashboard.transfer.target': 'Viaje de destino',
+  'dashboard.transfer.append': 'Añadir solo lo que falta',
+  'dashboard.transfer.keep': 'Se conservan los elementos y cambios existentes.',
+  'dashboard.transfer.replace': 'Reemplazar todo',
+  'dashboard.transfer.warning':
+    'Entiendo que las secciones incluidas se vaciarán antes de importar y se pueden perder enlaces. No se puede deshacer.',
+  'dashboard.transfer.privacy':
+    'Quien tenga el archivo puede importar los datos elegidos en este sitio TREK. Compártelo solo con personas de confianza.',
+  'dashboard.transfer.guests': 'Participantes de pagos añadidos como invitados sin acceso',
+  'dashboard.transfer.pending': 'Sincroniza primero los cambios sin conexión de este viaje.',
+  'dashboard.transfer.large': 'Archivo demasiado grande. Exporta menos secciones. Máximo total de adjuntos de 24 MB.',
+  'dashboard.transfer.stale': 'Los datos cambiaron. Revisa la vista previa de nuevo.',
+  'dashboard.transfer.failed':
+    'Error de transferencia. Comprueba que el archivo esté intacto, sea de este sitio y que el viaje sea tuyo.',
   'dashboard.title': 'Mis viajes',
   'dashboard.subtitle.loading': 'Cargando viajes...',
   'dashboard.subtitle.trips': '{count} viajes (archivados: {archived})',

@@ -31,6 +31,14 @@ describe('remoteEventHandler > trip', () => {
     expect(places[0].id).toBe(55);
   });
 
+  it('refreshes the current trip after an import even when dates are unchanged', () => {
+    const trip = buildTrip({ id: 1 });
+    const loadTrip = vi.fn().mockResolvedValue(undefined);
+    useTripStore.setState({ trip, loadTrip });
+    useTripStore.getState().handleRemoteEvent({ type: 'trip:updated', trip, imported: true });
+    expect(loadTrip).toHaveBeenCalledWith(trip.id);
+  });
+
   // A remote date-range change re-anchors bookings/accommodations server-side, so the
   // handler must pull authoritative days + reservations and nudge the planner (#1288).
   describe('date-range change refresh (#1288)', () => {

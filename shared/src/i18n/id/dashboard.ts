@@ -1,6 +1,30 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Ekspor ke server lain',
+  'dashboard.transfer.code': 'Kode transfer',
+  'dashboard.transfer.share':
+    'Impor memerlukan file dan kode. Simpan kode sebelum menutup dan kirimkan secara terpisah dari file.',
+  'dashboard.transfer.invalidCode':
+    'File tidak dapat dibaca. Periksa kode dan jenis lampiran yang diizinkan di server tujuan.',
+  'dashboard.transfer.title': 'Ekspor atau impor perjalanan',
+  'dashboard.transfer.plan':
+    'Pengaturan perjalanan, rencana harian, tempat, tur, penginapan, catatan dan pemesanan transportasi',
+  'dashboard.transfer.files': 'Salinan lampiran terpisah',
+  'dashboard.transfer.target': 'Perjalanan tujuan',
+  'dashboard.transfer.append': 'Hanya tambah yang belum ada',
+  'dashboard.transfer.keep': 'Entri dan perubahan yang ada tetap dipertahankan.',
+  'dashboard.transfer.replace': 'Timpa semua',
+  'dashboard.transfer.warning':
+    'Saya mengerti bagian yang disertakan akan dikosongkan sebelum impor dan tautan terkait bisa hilang. Tindakan ini tidak dapat dibatalkan.',
+  'dashboard.transfer.privacy':
+    'Siapa pun yang memiliki berkas dapat mengimpor data terpilih di situs TREK ini. Bagikan hanya kepada orang tepercaya.',
+  'dashboard.transfer.guests': 'Peserta pembayaran yang ditambahkan sebagai tamu tanpa akses masuk',
+  'dashboard.transfer.pending': 'Sinkronkan dulu perubahan luring perjalanan ini.',
+  'dashboard.transfer.large': 'Berkas terlalu besar. Ekspor lebih sedikit bagian. Batas total lampiran 24 MB.',
+  'dashboard.transfer.stale': 'Data berubah. Tinjau pratinjau lagi.',
+  'dashboard.transfer.failed':
+    'Transfer gagal. Pastikan berkas utuh, berasal dari situs ini dan perjalanan milik Anda.',
   'dashboard.title': 'Perjalananku',
   'dashboard.subtitle.loading': 'Memuat perjalanan...',
   'dashboard.subtitle.trips': '{count} perjalanan ({archived} diarsipkan)',

@@ -1,6 +1,28 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Ekspordi teise serverisse',
+  'dashboard.transfer.code': 'Edastuskood',
+  'dashboard.transfer.share':
+    'Importimiseks on vaja faili ja koodi. Salvesta kood enne sulgemist ja saada see failist eraldi.',
+  'dashboard.transfer.invalidCode': 'Faili ei saa lugeda. Kontrolli koodi ja sihtserveris lubatud manusetüüpe.',
+  'dashboard.transfer.title': 'Reisi eksport või import',
+  'dashboard.transfer.plan': 'Reisi seaded, päevakavad, kohad, retked, majutus, märkmed ja sõidubroneeringud',
+  'dashboard.transfer.files': 'Manuste eraldi koopiad',
+  'dashboard.transfer.target': 'Sihtreis',
+  'dashboard.transfer.append': 'Lisa ainult puuduvad kirjed',
+  'dashboard.transfer.keep': 'Olemasolevad kirjed ja muudatused jäävad alles.',
+  'dashboard.transfer.replace': 'Asenda kõik',
+  'dashboard.transfer.warning':
+    'Mõistan, et kaasatud jaotised tühjendatakse enne importi ja seosed võivad kaduda. Seda ei saa tagasi võtta.',
+  'dashboard.transfer.privacy':
+    'Faili omanik saab valitud andmed sellel TREK-i saidil importida. Jaga ainult usaldusväärsete inimestega.',
+  'dashboard.transfer.guests': 'Maksetes osalejad, kes lisatakse sisselogimisõiguseta külalistena',
+  'dashboard.transfer.pending': 'Sünkrooni esmalt reisi võrguühenduseta tehtud muudatused.',
+  'dashboard.transfer.large': 'Fail on liiga suur. Ekspordi vähem jaotisi. Manuste kogupiirang on 24 MB.',
+  'dashboard.transfer.stale': 'Andmed muutusid. Vaata eelvaadet uuesti.',
+  'dashboard.transfer.failed':
+    'Ülekanne nurjus. Kontrolli, et fail on terve, pärit sellelt saidilt ja reis kuulub sulle.',
   'dashboard.title': 'Minu reisid',
   'dashboard.subtitle.loading': 'Reiside laadimine...',
   'dashboard.subtitle.trips': '{count} reisi ({archived} arhiveeritud)',

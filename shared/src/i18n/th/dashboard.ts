@@ -1,6 +1,25 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'ส่งออกไปยังเซิร์ฟเวอร์อื่น',
+  'dashboard.transfer.code': 'รหัสโอนย้าย',
+  'dashboard.transfer.share': 'ต้องใช้ทั้งไฟล์และรหัสเพื่อนำเข้า บันทึกรหัสก่อนปิดและส่งรหัสแยกจากไฟล์',
+  'dashboard.transfer.invalidCode': 'อ่านไฟล์ไม่ได้ โปรดตรวจสอบรหัสและประเภทไฟล์แนบที่ปลายทางอนุญาต',
+  'dashboard.transfer.title': 'ส่งออกหรือนำเข้าทริป',
+  'dashboard.transfer.plan': 'การตั้งค่าทริป แผนรายวัน สถานที่ ทัวร์ ที่พัก บันทึก และการจองการเดินทาง',
+  'dashboard.transfer.files': 'สำเนาไฟล์แนบแยกต่างหาก',
+  'dashboard.transfer.target': 'ทริปปลายทาง',
+  'dashboard.transfer.append': 'เพิ่มเฉพาะรายการที่ยังไม่มี',
+  'dashboard.transfer.keep': 'เก็บรายการและการแก้ไขเดิมไว้',
+  'dashboard.transfer.replace': 'เขียนทับทั้งหมด',
+  'dashboard.transfer.warning':
+    'ฉันเข้าใจว่าส่วนที่อยู่ในไฟล์จะถูกล้างก่อนนำเข้า และลิงก์อาจหายไป การดำเนินการนี้ย้อนกลับไม่ได้',
+  'dashboard.transfer.privacy': 'ผู้ที่มีไฟล์จะนำเข้าข้อมูลที่เลือกในไซต์ TREK นี้ได้ โปรดแชร์กับคนที่ไว้ใจเท่านั้น',
+  'dashboard.transfer.guests': 'ผู้ร่วมชำระเงินที่จะเพิ่มเป็นแขกโดยไม่มีสิทธิ์เข้าสู่ระบบ',
+  'dashboard.transfer.pending': 'ซิงค์การเปลี่ยนแปลงออฟไลน์ของทริปนี้ก่อน',
+  'dashboard.transfer.large': 'ไฟล์ใหญ่เกินไป โปรดแบ่งส่งออก ไฟล์แนบรวมได้ไม่เกิน 24 MB',
+  'dashboard.transfer.stale': 'ข้อมูลเปลี่ยนไป โปรดดูตัวอย่างอีกครั้ง',
+  'dashboard.transfer.failed': 'โอนไม่สำเร็จ ตรวจสอบว่าไฟล์สมบูรณ์และมาจากไซต์นี้ และคุณเป็นเจ้าของทริป',
   'dashboard.title': 'การเดินทางของฉัน',
   'dashboard.subtitle.loading': 'กำลังโหลดการเดินทาง...',
   'dashboard.subtitle.trips': '{count} ทริป (เก็บถาวรแล้ว {archived} ทริป)',

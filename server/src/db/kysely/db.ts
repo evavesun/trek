@@ -145,6 +145,7 @@ import type { TrekPhotosTable } from './TrekPhotos.table';
 import type { TripAlbumLinksTable } from './TripAlbumLinks.table';
 import type { TripDocumentLinksTable } from './TripDocumentLinks.table';
 import type { TripFilesTable } from './TripFiles.table';
+import type { TripImportLinksTable } from './TripImportLinks.table';
 import type { TripInviteTokensTable } from './TripInviteTokens.table';
 import type { TripJournalLinkMembersTable } from './TripJournalLinkMembers.table';
 import type { TripJournalLinksTable } from './TripJournalLinks.table';
@@ -318,6 +319,7 @@ export interface DB {
   trip_album_links: TripAlbumLinksTable;
   trip_document_links: TripDocumentLinksTable;
   trip_files: TripFilesTable;
+  trip_import_links: TripImportLinksTable;
   trip_invite_tokens: TripInviteTokensTable;
   trip_journal_link_members: TripJournalLinkMembersTable;
   trip_journal_links: TripJournalLinksTable;

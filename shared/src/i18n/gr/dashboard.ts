@@ -1,6 +1,30 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Εξαγωγή σε άλλο διακομιστή',
+  'dashboard.transfer.code': 'Κωδικός μεταφοράς',
+  'dashboard.transfer.share':
+    'Η εισαγωγή απαιτεί το αρχείο και τον κωδικό. Αποθηκεύστε τον κωδικό πριν κλείσετε και στείλτε τον χωριστά.',
+  'dashboard.transfer.invalidCode':
+    'Δεν είναι δυνατή η ανάγνωση του αρχείου. Ελέγξτε τον κωδικό και τους αποδεκτούς τύπους συνημμένων στον προορισμό.',
+  'dashboard.transfer.title': 'Εξαγωγή ή εισαγωγή ταξιδιού',
+  'dashboard.transfer.plan':
+    'Ρυθμίσεις, ημερήσιο πρόγραμμα, μέρη, εκδρομές, διαμονές, σημειώσεις και κρατήσεις μεταφοράς',
+  'dashboard.transfer.files': 'Ανεξάρτητα αντίγραφα συνημμένων',
+  'dashboard.transfer.target': 'Ταξίδι προορισμού',
+  'dashboard.transfer.append': 'Προσθήκη μόνο όσων λείπουν',
+  'dashboard.transfer.keep': 'Διατηρούνται τα υπάρχοντα στοιχεία και οι αλλαγές.',
+  'dashboard.transfer.replace': 'Αντικατάσταση όλων',
+  'dashboard.transfer.warning':
+    'Κατανοώ ότι οι ενότητες του αρχείου θα διαγραφούν πριν από την εισαγωγή και μπορεί να χαθούν συνδέσεις. Δεν αναιρείται.',
+  'dashboard.transfer.privacy':
+    'Όποιος έχει το αρχείο μπορεί να εισαγάγει την επιλογή σε αυτόν τον ιστότοπο TREK. Μοιραστείτε το μόνο με άτομα που εμπιστεύεστε.',
+  'dashboard.transfer.guests': 'Συμμετέχοντες στις πληρωμές που θα προστεθούν ως επισκέπτες χωρίς πρόσβαση',
+  'dashboard.transfer.pending': 'Συγχρονίστε πρώτα τις αλλαγές εκτός σύνδεσης.',
+  'dashboard.transfer.large': 'Πολύ μεγάλο αρχείο. Επιλέξτε λιγότερες ενότητες. Όριο συνημμένων 24 MB συνολικά.',
+  'dashboard.transfer.stale': 'Τα δεδομένα άλλαξαν. Ελέγξτε ξανά την προεπισκόπηση.',
+  'dashboard.transfer.failed':
+    'Η μεταφορά απέτυχε. Ελέγξτε την ακεραιότητα και την προέλευση του αρχείου από εδώ και την ιδιοκτησία του ταξιδιού.',
   'dashboard.title': 'Τα Ταξίδια μου',
   'dashboard.subtitle.loading': 'Φόρτωση των ταξιδιών...',
   'dashboard.subtitle.trips': '{count} ταξίδια (αρχειοθετημένα: {archived})',

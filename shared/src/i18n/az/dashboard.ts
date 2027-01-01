@@ -1,6 +1,28 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Başqa serverə ixrac',
+  'dashboard.transfer.code': 'Köçürmə kodu',
+  'dashboard.transfer.share':
+    'İdxal üçün fayl və kod lazımdır. Bağlamadan əvvəl kodu saxlayın və fayldan ayrıca göndərin.',
+  'dashboard.transfer.invalidCode': 'Fayl oxunmadı. Kodu və hədəf serverdə icazə verilən qoşma növlərini yoxlayın.',
+  'dashboard.transfer.title': 'Səfəri ixrac və ya idxal et',
+  'dashboard.transfer.plan':
+    'Səfər ayarları, gündəlik planlar, yerlər, turlar, gecələmələr, qeydlər və nəqliyyat sifarişləri',
+  'dashboard.transfer.files': 'Əlavələrin müstəqil surətləri',
+  'dashboard.transfer.target': 'Hədəf səfər',
+  'dashboard.transfer.append': 'Yalnız çatışmayanları əlavə et',
+  'dashboard.transfer.keep': 'Mövcud elementlər və dəyişikliklər saxlanılır.',
+  'dashboard.transfer.replace': 'Hamısını əvəz et',
+  'dashboard.transfer.warning':
+    'Fayldakı bölmələrin idxaldan əvvəl silinəcəyini və əlaqələrin itə biləcəyini anlayıram. Bunu geri qaytarmaq olmaz.',
+  'dashboard.transfer.privacy':
+    'Faylı olan hər kəs seçilmiş məlumatları bu TREK saytına idxal edə bilər. Yalnız etibar etdiyiniz şəxslərlə paylaşın.',
+  'dashboard.transfer.guests': 'Giriş imkanı olmayan qonaq kimi əlavə edilən ödəniş iştirakçıları',
+  'dashboard.transfer.pending': 'Əvvəlcə səfərin oflayn dəyişikliklərini sinxronlaşdırın.',
+  'dashboard.transfer.large': 'Fayl çox böyükdür. Daha az bölmə ixrac edin. Əlavələrin ümumi həddi 24 MB-dır.',
+  'dashboard.transfer.stale': 'Məlumatlar dəyişdi. Yenidən baxın.',
+  'dashboard.transfer.failed': 'Köçürmə alınmadı. Faylın bütöv və bu saytdan, səfərin isə sizə aid olduğunu yoxlayın.',
   'dashboard.title': 'Səyahətlərim',
   'dashboard.subtitle.loading': 'Səyahətlər yüklənir...',
   'dashboard.subtitle.trips': '{count} səyahət ({archived} arxivləşdirilib)',

@@ -204,6 +204,7 @@ export async function buildApp(): Promise<INestApplication> {
    * contract caps it at TOUR_DRAFT_MAX_CHARS), so its write takes that ceiling
    * too. Everything else keeps the tighter limit.
    */
+  const tripTransferBody = express.json({ limit: '33mb', verify: rawBodyKeeper });
   const bookBody = express.json({ limit: '8mb', verify: rawBodyKeeper });
   const listFileBody = express.json({ limit: MAX_COLLECTION_FILE_BYTES * 2, verify: rawBodyKeeper });
   const tourBody = express.json({ limit: TOUR_WRITE_MAX_BYTES, verify: rawBodyKeeper });
@@ -219,6 +220,9 @@ export async function buildApp(): Promise<INestApplication> {
     (req.method === 'PUT' && /^\/api\/trips\/\d+\/tour-draft$/.test(req.path));
 
   instance.use(function jsonParser(req: Request, res: Response, next: NextFunction) {
+    if (req.method === 'POST' && /^\/api\/trips\/\d+\/transfer\/(preview|import)$/.test(req.path)) {
+      return tripTransferBody(req, res, next);
+    }
     if (isBookWrite(req)) return bookBody(req, res, next);
     if (isListFile(req)) return listFileBody(req, res, next);
     if (isTourWrite(req)) return tourBody(req, res, next);

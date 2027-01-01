@@ -804,9 +804,12 @@ export function handleRemoteEvent(set: SetState, get: GetState, event: WebSocket
   if (type === 'trip:updated') {
     const updated = payload.trip as Trip
     if (prevTrip && updated.id === prevTrip.id
-      && (updated.start_date !== prevTrip.start_date || updated.end_date !== prevTrip.end_date)) {
-      get().refreshDays(updated.id)
-      get().loadReservations(updated.id)
+      && (payload.imported || updated.start_date !== prevTrip.start_date || updated.end_date !== prevTrip.end_date)) {
+      if (payload.imported) void get().loadTrip(updated.id)
+      else {
+        get().refreshDays(updated.id)
+        get().loadReservations(updated.id)
+      }
       window.dispatchEvent(new CustomEvent('accommodations:refresh'))
     }
   }
