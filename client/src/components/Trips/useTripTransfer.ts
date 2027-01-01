@@ -17,6 +17,7 @@ import { useToast } from '../shared/Toast';
 function transferError(reason: unknown, needsCode: boolean, t: ReturnType<typeof useTranslation>['t']) {
   const message = reason instanceof Error ? reason.message : '';
   const status = (reason as { response?: { status?: number } })?.response?.status;
+  if (message === 'browser-settings') return t('dashboard.transfer.checkBrowser');
   if (message === 'offline') return t('common.needsConnection');
   else if (message === 'unsynced') return t('dashboard.transfer.pending');
   else if (status === 413) return t('dashboard.transfer.large');

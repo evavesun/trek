@@ -1,6 +1,9 @@
 import { Bus, Clock, TrainFront } from 'lucide-react';
 import { createElement, useState } from 'react';
+import { useTranslation } from '../../i18n';
+import { persistPlan, storedLeg } from '../../repo/planPersistence';
 import { useAuthStore } from '../../store/authStore';
+import { useTripStore } from '../../store/tripStore';
 import type { Assignment, Reservation } from '../../types';
 import { manualTimeMinutes, readManualTransit } from '../../utils/manualTransit';
 import { ScheduleEditor } from './TravelPlan';
@@ -20,6 +23,7 @@ export function useTravelPlan(
   assignments: Record<string, Assignment[]>,
   applyMode?: (id: number, day: number, mode: string) => void
 ) {
+  const { t } = useTranslation();
   const user = useAuthStore((s) => s.user?.id);
   const [draft, setDraft] = useState<{ day: number; id: number; originalMinutes: string; rows: Row[] } | null>(null);
   const key = (day: number) => ['trek-legs-v1', user, tripId, day].join(':');
@@ -28,8 +32,19 @@ export function useTravelPlan(
       .filter((a) => a.place && a.accommodation_id == null && !a.route_excluded)
       .sort((a, b) => a.order_index - b.order_index);
   }
+  function rowsFor(day: number) {
+    const local = read(key(day));
+    const records = useTripStore.getState().reservations ?? [];
+    const all = list(day);
+    for (const [i, a] of all.entries()) {
+      if (local.some((v) => v.id === a.id)) continue;
+      const row = storedLeg(records, day, a.id, all[i + 1]);
+      if (row) local.push(row);
+    }
+    return local;
+  }
   function saved(day: number, id: number) {
-    const row = read(key(day)).find((r) => r.id === id);
+    const row = rowsFor(day).find((r) => r.id === id);
     const all = list(day),
       i = all.findIndex((a) => a.id === id);
     if (i < 0 || !row) return;
@@ -40,7 +55,7 @@ export function useTravelPlan(
     const all = list(day);
     const index = all.findIndex((a) => a.id === id);
     if (index < 0 || (source && !all[index + 1])) return false;
-    const previous = read(key(day));
+    const previous = rowsFor(day);
     const rows = all.map((a, i) => {
       const old = previous.find((r) => r.id === a.id);
       const next = all[i + 1]?.id;
@@ -89,7 +104,7 @@ export function useTravelPlan(
     ];
   }
   function reset(day: number, id: number) {
-    const rows = read(key(day));
+    const rows = rowsFor(day);
     if (rows.length)
       localStorage.setItem(
         key(day),
@@ -103,6 +118,8 @@ export function useTravelPlan(
           })
         )
       );
+    if (rows.length)
+      void persistPlan(Number(tripId), { day, id }).catch(() => window.alert(t('dashboard.transfer.checkBrowser')));
   }
   return {
     saved,

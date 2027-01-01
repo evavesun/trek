@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'A napi terv mentése vagy exportálása a böngésző utazási adatait és a megállók sorrendjét a résztvevők számára is láthatóan menti az úthoz.',
+  'dashboard.transfer.checkBrowser':
+    'Ellenőrizze a kapcsolatot, az útvonalat és a megállók sorrendjét, majd mentse újra.',
   'dashboard.transfer.portable': 'Exportálás másik szerverre',
   'dashboard.transfer.code': 'Átviteli kód',
   'dashboard.transfer.share':

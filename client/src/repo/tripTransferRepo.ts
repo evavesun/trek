@@ -11,6 +11,11 @@ async function requireSynced(id: number) {
 export const tripTransferRepo = {
   async download(id: number, sections: TripSection[], portable = false) {
     await requireSynced(id);
+    if (sections.includes('plan')) {
+      const { persistPlan } = await import('./planPersistence');
+      await persistPlan(id);
+      await requireSynced(id);
+    }
     return tripTransferApi.download(id, sections, portable);
   },
   async preview(id: number, body: TripPreviewRequest) {

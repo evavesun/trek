@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Η αποθήκευση ή εξαγωγή του ημερήσιου πλάνου αποθηκεύει τις μετακινήσεις και τη σειρά στάσεων του προγράμματος περιήγησης στο ταξίδι, ορατές στα μέλη.',
+  'dashboard.transfer.checkBrowser': 'Ελέγξτε τη σύνδεση, τη διαδρομή και τη σειρά στάσεων και αποθηκεύστε ξανά.',
   'dashboard.transfer.portable': 'Εξαγωγή σε άλλο διακομιστή',
   'dashboard.transfer.code': 'Κωδικός μεταφοράς',
   'dashboard.transfer.share':

@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Beim Speichern oder Exportieren der Tagespläne werden Verkehrsdaten und die Reihenfolge der Stopps aus dem Browser für alle Mitreisenden gespeichert.',
+  'dashboard.transfer.checkBrowser': 'Verbindung, Strecke und Reihenfolge prüfen und erneut speichern.',
   'dashboard.transfer.portable': 'Auf einen anderen Server exportieren',
   'dashboard.transfer.code': 'Übertragungscode',
   'dashboard.transfer.share':

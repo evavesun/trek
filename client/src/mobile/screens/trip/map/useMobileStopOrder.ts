@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { TourMapFocus } from '../../../../components/Tours/useTourMapFocus';
+import { persistPlan } from '../../../../repo/planPersistence';
 import { useAuthStore } from '../../../../store/authStore';
 type Stop = TourMapFocus['stops'][number];
 export function useMobileStopOrder(tripId: number, original: TourMapFocus | null | undefined) {
@@ -21,6 +22,7 @@ export function useMobileStopOrder(tripId: number, original: TourMapFocus | null
         base !== JSON.stringify(source.map((s) => [s.id, s.lat, s.lng]))
       )
         return null;
+      if (ids.every((id, i) => id === source[i]?.id)) return null;
       const byId = new Map(source.map((s) => [s.id, s]));
       const result: Stop[] = [];
       for (const id of ids) {
@@ -47,17 +49,14 @@ export function useMobileStopOrder(tripId: number, original: TourMapFocus | null
   function save(stops: Stop[]) {
     if (!source) return;
     try {
-      const raw =
-        !stops.length || stops.every((s, i) => s.id === source[i]?.id)
-          ? null
-          : JSON.stringify({
-              base: JSON.stringify(source.map((s) => [s.id, s.lat, s.lng])),
-              ids: stops.map((s) => s.id),
-            });
-      if (raw) localStorage.setItem(storageKey, raw);
-      else localStorage.removeItem(storageKey);
+      const raw = JSON.stringify({
+        base: JSON.stringify(source.map((s) => [s.id, s.lat, s.lng])),
+        ids: (stops.length ? stops : source).map((s) => s.id),
+      });
+      localStorage.setItem(storageKey, raw);
       setChange({ key: storageKey, raw });
       setFailed(false);
+      if (raw) void persistPlan(tripId, { order: storageKey }).catch(() => setFailed(true));
     } catch {
       setFailed(true);
     }

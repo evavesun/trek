@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'När du sparar eller exporterar dagsplanen sparas transporter och stoppordning från webbläsaren i resan och visas för deltagarna.',
+  'dashboard.transfer.checkBrowser': 'Kontrollera anslutning, rutt och stoppordning och spara igen.',
   'dashboard.transfer.portable': 'Exportera till en annan server',
   'dashboard.transfer.code': 'Överföringskod',
   'dashboard.transfer.share':

@@ -1,6 +1,8 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser': '保存或导出每日安排时，浏览器内的交通资料和游览顺序会保存到行程，同行者也能查看。',
+  'dashboard.transfer.checkBrowser': '请检查网络、交通起终点和游览顺序，再重新保存。',
   'dashboard.transfer.portable': '跨服务器导出',
   'dashboard.transfer.code': '迁移码',
   'dashboard.transfer.share': '导入需要文件和迁移码。关闭窗口前请保存迁移码，并与文件分开发送。',

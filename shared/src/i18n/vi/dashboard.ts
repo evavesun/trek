@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Khi lưu hoặc xuất kế hoạch ngày, thông tin đi lại và thứ tự điểm dừng từ trình duyệt được lưu vào chuyến đi và hiển thị cho các thành viên.',
+  'dashboard.transfer.checkBrowser': 'Kiểm tra kết nối, lộ trình và thứ tự điểm dừng rồi lưu lại.',
   'dashboard.transfer.portable': 'Xuất sang máy chủ khác',
   'dashboard.transfer.code': 'Mã chuyển',
   'dashboard.transfer.share': 'Cần cả tệp và mã để nhập. Hãy lưu mã trước khi đóng và gửi mã riêng với tệp.',

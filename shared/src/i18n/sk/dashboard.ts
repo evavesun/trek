@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Pri uložení alebo exporte denného plánu sa doprava a poradie zastávok z prehliadača uložia do cesty a uvidia ich účastníci.',
+  'dashboard.transfer.checkBrowser': 'Skontrolujte pripojenie, trasu a poradie zastávok a uložte znova.',
   'dashboard.transfer.portable': 'Exportovať na iný server',
   'dashboard.transfer.code': 'Kód prenosu',
   'dashboard.transfer.share': 'Na import potrebujete súbor aj kód. Pred zatvorením kód uložte a pošlite ho samostatne.',

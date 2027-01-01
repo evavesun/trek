@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'En desar o exportar el pla diari, els trajectes i l’ordre de parades del navegador es desen al viatge i els veuen els membres.',
+  'dashboard.transfer.checkBrowser': 'Comprova la connexió, la ruta i les parades i torna a desar.',
   'dashboard.transfer.portable': 'Exporta a un altre servidor',
   'dashboard.transfer.code': 'Codi de transferència',
   'dashboard.transfer.share':

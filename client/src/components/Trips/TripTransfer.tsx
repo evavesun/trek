@@ -273,6 +273,9 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                 <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-tertiary p-3">
                   <span className="flex-1">
                     <strong>{t('dashboard.transfer.portable')}</strong>
+                    {form.sections.includes('plan') && (
+                      <span className="mt-1 block text-body">{t('dashboard.transfer.saveBrowser')}</span>
+                    )}
                     <span className="mt-1 block text-caption leading-relaxed text-content-secondary">
                       {form.portable ? t('dashboard.transfer.share') : t('dashboard.transfer.privacy')}
                     </span>

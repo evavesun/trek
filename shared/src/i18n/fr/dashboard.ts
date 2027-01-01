@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Enregistrer ou exporter le programme enregistre les trajets et l’ordre des étapes du navigateur dans le voyage, visibles par les membres.',
+  'dashboard.transfer.checkBrowser':
+    'Vérifiez la connexion, le trajet et l’ordre des étapes, puis enregistrez à nouveau.',
   'dashboard.transfer.portable': 'Exporter vers un autre serveur',
   'dashboard.transfer.code': 'Code de transfert',
   'dashboard.transfer.share':

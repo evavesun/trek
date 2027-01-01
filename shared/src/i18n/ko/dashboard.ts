@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    '일정을 저장하거나 내보내면 브라우저의 교통 정보와 방문 순서가 여행에 저장되어 일행에게도 표시됩니다.',
+  'dashboard.transfer.checkBrowser': '연결 상태, 이동 구간과 방문 순서를 확인하고 다시 저장하세요.',
   'dashboard.transfer.portable': '다른 서버로 내보내기',
   'dashboard.transfer.code': '전송 코드',
   'dashboard.transfer.share':

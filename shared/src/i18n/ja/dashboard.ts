@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    '日程を保存または書き出すと、ブラウザー内の移動情報と訪問順が旅行に保存され、メンバーにも表示されます。',
+  'dashboard.transfer.checkBrowser': '接続、移動区間、訪問順を確認し、再度保存してください。',
   'dashboard.transfer.portable': '別のサーバーにエクスポート',
   'dashboard.transfer.code': '移行コード',
   'dashboard.transfer.share':

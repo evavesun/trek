@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Günlük planı kaydetmek veya dışa aktarmak tarayıcıdaki ulaşım bilgilerini ve durak sırasını geziye kaydeder. Üyeler bunları görebilir.',
+  'dashboard.transfer.checkBrowser': 'Bağlantıyı, rotayı ve durak sırasını kontrol edip yeniden kaydedin.',
   'dashboard.transfer.portable': 'Başka bir sunucuya aktar',
   'dashboard.transfer.code': 'Aktarım kodu',
   'dashboard.transfer.share':

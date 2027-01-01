@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'เมื่อบันทึกหรือส่งออกแผนรายวัน ข้อมูลการเดินทางและลำดับจุดแวะจากเบราว์เซอร์จะถูกบันทึกในทริปและสมาชิกจะมองเห็นได้',
+  'dashboard.transfer.checkBrowser': 'ตรวจสอบการเชื่อมต่อ เส้นทาง และลำดับจุดแวะ แล้วบันทึกอีกครั้ง',
   'dashboard.transfer.portable': 'ส่งออกไปยังเซิร์ฟเวอร์อื่น',
   'dashboard.transfer.code': 'รหัสโอนย้าย',
   'dashboard.transfer.share': 'ต้องใช้ทั้งไฟล์และรหัสเพื่อนำเข้า บันทึกรหัสก่อนปิดและส่งรหัสแยกจากไฟล์',

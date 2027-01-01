@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'בשמירה או בייצוא של התוכנית היומית פרטי התחבורה וסדר התחנות מהדפדפן נשמרים בטיול וגלויים למשתתפים.',
+  'dashboard.transfer.checkBrowser': 'יש לבדוק את החיבור, המסלול וסדר התחנות ולשמור שוב.',
   'dashboard.transfer.portable': 'ייצוא לשרת אחר',
   'dashboard.transfer.code': 'קוד העברה',
   'dashboard.transfer.share': 'לייבוא דרושים הקובץ והקוד. יש לשמור את הקוד לפני הסגירה ולשלוח אותו בנפרד מהקובץ.',
