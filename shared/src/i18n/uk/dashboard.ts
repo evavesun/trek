@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Під час збереження або експорту плану дня транспорт і порядок зупинок із браузера зберігаються в подорожі й доступні учасникам.',
+  'dashboard.transfer.checkBrowser': 'Перевірте з’єднання, маршрут і порядок зупинок та збережіть знову.',
   'dashboard.transfer.portable': 'Експорт на інший сервер',
   'dashboard.transfer.code': 'Код перенесення',
   'dashboard.transfer.share':
@@ -20,7 +23,11 @@ const dashboard: TranslationStrings = {
     'Кожен, хто має файл, може імпортувати вибрані дані на цьому сайті TREK. Передавайте його лише тим, кому довіряєте.',
   'dashboard.transfer.guests': 'Учасники розрахунків, додані як гості без права входу',
   'dashboard.transfer.pending': 'Спочатку синхронізуйте офлайн-зміни подорожі.',
-  'dashboard.transfer.large': 'Файл завеликий. Експортуйте менше розділів. Загальний розмір вкладень до 24 МБ.',
+  'dashboard.transfer.pictures': 'Фото місць та обкладинка поїздки',
+  'dashboard.transfer.album': 'Фото з альбому (лише додавання до приватної подорожі)',
+  'dashboard.transfer.photoError':
+    'Не вдалося прочитати фото. Перевірте зображення або підключення до альбому й повторіть експорт.',
+  'dashboard.transfer.large': 'Загальний розмір фото і вкладень не може перевищувати 24 МБ. Експортуйте частинами.',
   'dashboard.transfer.stale': 'Дані змінено. Перегляньте попередній перегляд ще раз.',
   'dashboard.transfer.failed':
     'Не вдалося перенести. Перевірте цілісність файлу, його походження з цього сайту й своє право власності на подорож.',

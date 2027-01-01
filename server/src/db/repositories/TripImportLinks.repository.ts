@@ -4,7 +4,23 @@ import { TrekRepository } from './_shared/trek-repository';
 import type { Header, SectionTable, TransferInsert, TransferRows } from './_shared/trip-transfer';
 import type { TripSection } from '@trek/shared';
 
-type TransferDb = Pick<DB, SectionTable | 'trips' | 'trip_import_links' | 'users' | 'trip_members'>;
+type TransferDb = Pick<
+  DB,
+  | SectionTable
+  | 'trips'
+  | 'trip_import_links'
+  | 'users'
+  | 'trip_members'
+  | 'journeys'
+  | 'journey_trips'
+  | 'trip_journal_links'
+  | 'journey_contributors'
+  | 'journey_share_tokens'
+  | 'journey_photos'
+  | 'trek_photos'
+  | 'trip_photos'
+  | 'photos'
+>;
 
 export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
   private db() {
@@ -18,6 +34,163 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
       .where('id', '=', tripId)
       .where('user_id', '=', owner)
       .executeTakeFirst();
+  }
+
+  /** Read only the chosen trip's artwork. The original host paths never enter an archive. */
+  async cover(id: number) {
+    const row = await this.db()
+      .selectFrom('trips')
+      .select('cover_image')
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow();
+    return row.cover_image;
+  }
+
+  async ownsLegacyPhoto(id: number, name: string) {
+    return Boolean(
+      await this.db()
+        .selectFrom('photos')
+        .select('id')
+        .where('trip_id', '=', id)
+        .where('filename', '=', name)
+        .executeTakeFirst(),
+    );
+  }
+
+  async artwork(id: number) {
+    const cover_image = await this.cover(id);
+    const places = await this.db()
+      .selectFrom('places')
+      .select(['id', 'image_url'])
+      .where('trip_id', '=', id)
+      .where('image_url', 'is not', null)
+      .orderBy('id')
+      .execute();
+    return [{ id: 0, image_url: cover_image }, ...places];
+  }
+
+  /** A journal may span trips. Never collect an entire multi-trip journal, a guest's
+   * library, or a different account's provider credentials. */
+  async photoSources(id: number, owner: number) {
+    const db = this.db();
+    const linked = db.selectFrom('journey_trips').select('journey_id').where('trip_id', '=', id);
+    const journals = db.selectFrom('trip_journal_links').select('journey_id').where('trip_id', '=', id);
+    const journeys = db
+      .selectFrom('journeys')
+      .select('id')
+      .where('user_id', '=', owner)
+      .where((eb) => eb.or([eb('id', 'in', linked), eb('id', 'in', journals)]))
+      .where('id', 'not in', db.selectFrom('journey_trips').select('journey_id').where('trip_id', '!=', id))
+      .where('id', 'not in', db.selectFrom('trip_journal_links').select('journey_id').where('trip_id', '!=', id));
+    const gallery = await db
+      .selectFrom('journey_photos as g')
+      .innerJoin('trek_photos as p', 'p.id', 'g.photo_id')
+      .select(['p.id', 'p.file_path', 'p.provider', 'p.taken_at', 'g.caption'])
+      .where('g.journey_id', 'in', journeys)
+      .where('p.media_type', '=', 'image')
+      .where((eb) =>
+        eb.or([eb('p.owner_id', '=', owner), eb.and([eb('p.provider', '=', 'local'), eb('p.owner_id', 'is', null)])]),
+      )
+      .where((eb) => eb.or([eb('g.owner_id', '=', owner), eb('g.owner_id', 'is', null)]))
+      .orderBy('g.journey_id')
+      .orderBy('g.sort_order')
+      .orderBy('g.id')
+      .execute();
+    const photos = await db
+      .selectFrom('trip_photos as t')
+      .innerJoin('trek_photos as p', 'p.id', 't.photo_id')
+      .select(['p.id', 'p.file_path', 'p.provider', 'p.taken_at'])
+      .where('t.trip_id', '=', id)
+      .where('t.user_id', '=', owner)
+      .where('p.media_type', '=', 'image')
+      .where((eb) =>
+        eb.or([eb('p.owner_id', '=', owner), eb.and([eb('p.provider', '=', 'local'), eb('p.owner_id', 'is', null)])]),
+      )
+      .orderBy('t.id')
+      .execute();
+    const legacy = await db
+      .selectFrom('photos')
+      .select(['id', 'filename', 'caption', 'taken_at'])
+      .where('trip_id', '=', id)
+      .orderBy('id')
+      .execute();
+    // Preserve gallery order and captions when a photo is in both views.
+    const seen = new Set(gallery.map((p) => p.id));
+    const all = [...gallery, ...photos.filter((p) => !seen.has(p.id)).map((p) => ({ ...p, caption: null }))];
+    return { photos: [...new Map(all.map((p) => [p.id, p])).values()], legacy };
+  }
+
+  /** Only reuse the private destination we created while it is still private and belongs to this trip. */
+  async privateAlbum(trip: number, owner: number, journey: number) {
+    const db = this.db();
+    const current = await db
+      .selectFrom('journeys as j')
+      .innerJoin('journey_trips as t', 'j.id', 't.journey_id')
+      .select(['j.id', 'j.updated_at'])
+      .where('t.trip_id', '=', trip)
+      .where('j.id', '=', journey)
+      .where('j.user_id', '=', owner)
+      .where('j.id', 'not in', db.selectFrom('journey_trips').select('journey_id').where('trip_id', '!=', trip))
+      .where('j.id', 'not in', db.selectFrom('journey_contributors').select('journey_id').where('user_id', '!=', owner))
+      .where('j.id', 'not in', db.selectFrom('journey_share_tokens').select('journey_id'))
+      .where('j.id', 'not in', db.selectFrom('trip_journal_links').select('journey_id'))
+      .executeTakeFirst();
+    if (!current) return;
+    const photos = await db
+      .selectFrom('journey_photos')
+      .select(['id', 'sort_order', 'photo_id'])
+      .where('journey_id', '=', journey)
+      .orderBy('id')
+      .execute();
+    return { ...current, photos };
+  }
+
+  async newAlbum(trip: number, owner: number, title: string) {
+    const db = this.db(),
+      now = Date.now();
+    const { id } = await db
+      .insertInto('journeys')
+      .values({ user_id: owner, title, status: 'active', created_at: now, updated_at: now })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto('journey_contributors')
+      .values({ journey_id: id, user_id: owner, role: 'owner', added_at: now })
+      .execute();
+    await db.insertInto('journey_trips').values({ journey_id: id, trip_id: trip, added_at: now }).execute();
+    return id;
+  }
+
+  async albumPhoto(journey: number, name: string, caption: string | null, takenAt: string | null, position: number) {
+    const db = this.db();
+    const { id } = await db
+      .insertInto('trek_photos')
+      .values({ provider: 'local', media_type: 'image', file_path: 'journey/' + name, taken_at: takenAt })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    const row = await db
+      .insertInto('journey_photos')
+      .values({ journey_id: journey, photo_id: id, caption, shared: 0, sort_order: position, created_at: Date.now() })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    return row.id;
+  }
+
+  async setArtwork(trip: number, place: number, url: string) {
+    if (place === 0) {
+      await this.db()
+        .updateTable('trips')
+        .set({ cover_image: url, updated_at: new Date().toISOString() })
+        .where('id', '=', trip)
+        .execute();
+    } else {
+      await this.db()
+        .updateTable('places')
+        .set({ image_url: url, updated_at: new Date().toISOString() })
+        .where('trip_id', '=', trip)
+        .where('id', '=', place)
+        .execute();
+    }
   }
 
   async links(tripId: number) {
@@ -328,7 +501,7 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
         rows.categories = rows.categories.filter((c) => used.has(c.id));
         rows.tags = rows.tags.filter((t) => tagged.has(t.id));
         for (const place of rows.places) {
-          if (typeof place.image_url === 'string' && !/^https?:\/\//i.test(place.image_url)) place.image_url = null;
+          place.image_url = null; // New archives carry pictures only in the dedicated section.
         }
       }
     }
@@ -463,8 +636,12 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
     }
     // A later export may contain just attachments or payments. Resolve earlier
     // imports only against ids that still belong to this destination trip.
-    if (target && !selected.has('plan') && (selected.has('files') || selected.has('money'))) {
-      rows.places = await places.orderBy('id').execute();
+    if (
+      target &&
+      !selected.has('plan') &&
+      (selected.has('files') || selected.has('money') || selected.has('pictures'))
+    ) {
+      rows.places = await places.select('image_url').orderBy('id').execute();
       rows.reservations = await bookings.orderBy('id').execute();
       rows.day_assignments = await db
         .selectFrom('day_assignments')

@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Zapis lub eksport planu dnia zapisuje w podróży dane przejazdów i kolejność przystanków z przeglądarki. Widzą je uczestnicy.',
+  'dashboard.transfer.checkBrowser': 'Sprawdź połączenie, trasę i kolejność przystanków, a następnie zapisz ponownie.',
   'dashboard.transfer.portable': 'Eksportuj na inny serwer',
   'dashboard.transfer.code': 'Kod przenoszenia',
   'dashboard.transfer.share': 'Do importu potrzebujesz pliku i kodu. Zapisz kod przed zamknięciem i wyślij go osobno.',
@@ -19,7 +22,11 @@ const dashboard: TranslationStrings = {
     'Każdy posiadacz pliku może zaimportować wybrane dane w tym serwisie TREK. Udostępniaj go tylko zaufanym osobom.',
   'dashboard.transfer.guests': 'Uczestnicy rozliczeń dodani jako goście bez logowania',
   'dashboard.transfer.pending': 'Najpierw zsynchronizuj zmiany podróży dokonane offline.',
-  'dashboard.transfer.large': 'Plik jest za duży. Eksportuj mniej sekcji. Łączny limit załączników to 24 MB.',
+  'dashboard.transfer.pictures': 'Zdjęcia miejsc i okładka podróży',
+  'dashboard.transfer.album': 'Zdjęcia z albumu (tylko dodawanie do prywatnej podróży)',
+  'dashboard.transfer.photoError':
+    'Nie można odczytać zdjęcia. Sprawdź obrazy lub połączenie z albumem i ponów eksport.',
+  'dashboard.transfer.large': 'Zdjęcia i załączniki mogą mieć łącznie 24 MB. Eksportuj partiami.',
   'dashboard.transfer.stale': 'Dane się zmieniły. Sprawdź podgląd ponownie.',
   'dashboard.transfer.failed':
     'Transfer nie powiódł się. Sprawdź, czy plik jest kompletny, pochodzi z tej witryny i czy podróż należy do Ciebie.',

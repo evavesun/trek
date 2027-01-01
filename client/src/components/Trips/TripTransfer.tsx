@@ -10,6 +10,8 @@ import {
   CheckSquare,
   Copy,
   FileText,
+  Image,
+  Images,
   LockKeyhole,
   NotebookText,
   Paperclip,
@@ -30,6 +32,8 @@ interface Props {
 
 const icons: Record<TripSection, LucideIcon> = {
   plan: CalendarDays,
+  pictures: Image,
+  album: Images,
   notes: NotebookText,
   money: Wallet,
   packing: Briefcase,
@@ -184,6 +188,58 @@ function ImportFields({ form }: { form: ReturnType<typeof useTripTransfer> }) {
   );
 }
 
+function PhotoRange({ form }: { form: ReturnType<typeof useTripTransfer> }) {
+  const { t, photos } = form;
+  if (!photos.enabled) return null;
+  const field = (name: string, value: string, onChange: (v: string) => void) => (
+    <label className="flex min-w-0 flex-1 items-center gap-2">
+      <span>{name}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={50000}
+        placeholder={t('common.all')}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="min-w-0 flex-1 rounded-lg border border-edge-secondary bg-surface-card p-2"
+      />
+    </label>
+  );
+  return (
+    <fieldset className="rounded-xl border border-edge-secondary p-3">
+      <legend className="px-1">{t('journey.photos')} · 24 MB</legend>
+      <div className="flex gap-3">
+        {field(t('dashboard.fx.from'), photos.first, photos.setFirst)}
+        {field(t('dashboard.fx.to'), photos.last, photos.setLast)}
+      </div>
+    </fieldset>
+  );
+}
+function PortableOption({ form }: { form: ReturnType<typeof useTripTransfer> }) {
+  const { t } = form;
+  return (
+    <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-tertiary p-3">
+      <span className="flex-1">
+        <strong>{t('dashboard.transfer.portable')}</strong>
+        {form.sections.includes('plan') && (
+          <span className="mt-1 block text-body">{t('dashboard.transfer.saveBrowser')}</span>
+        )}
+        <span className="mt-1 block text-caption leading-relaxed text-content-secondary">
+          {form.portable ? t('dashboard.transfer.share') : t('dashboard.transfer.privacy')}
+        </span>
+      </span>
+      <input
+        role="switch"
+        type="checkbox"
+        checked={form.portable}
+        onChange={(e) => form.setPortable(e.target.checked)}
+        className="h-4 w-4 shrink-0"
+      />
+    </label>
+  );
+}
+
 function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () => void }) {
   const form = useTripTransfer(trips, onClose, onImported);
   const { t, preview, importing, busy, mode, sections } = form;
@@ -191,6 +247,8 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
   const join = (...parts: string[]) => parts.join(' · ');
   const labels: Record<TripSection, string> = {
     plan: t('dashboard.transfer.plan'),
+    pictures: t('dashboard.transfer.pictures'),
+    album: t('dashboard.transfer.album'),
     notes: join(t('dayplan.noteTitle'), t('collab.tabs.links')),
     money: join(t('budget.title'), t('costs.payment')),
     packing: join(t('packing.title'), t('dashboard.shared')),
@@ -270,21 +328,7 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
               <ImportFields form={form} />
             ) : (
               <>
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-tertiary p-3">
-                  <span className="flex-1">
-                    <strong>{t('dashboard.transfer.portable')}</strong>
-                    <span className="mt-1 block text-caption leading-relaxed text-content-secondary">
-                      {form.portable ? t('dashboard.transfer.share') : t('dashboard.transfer.privacy')}
-                    </span>
-                  </span>
-                  <input
-                    role="switch"
-                    type="checkbox"
-                    checked={form.portable}
-                    onChange={(e) => form.setPortable(e.target.checked)}
-                    className="h-4 w-4 shrink-0"
-                  />
-                </label>
+                <PortableOption form={form} />
                 <div className="flex items-center justify-between">
                   <span className="text-caption text-content-secondary">
                     {sections.length} / {TRIP_SECTIONS.length}
@@ -313,6 +357,7 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                     );
                   })}
                 </div>
+                <PhotoRange form={form} />
               </>
             )}
           </>
@@ -344,6 +389,9 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                 [t('budget.title'), preview.budget],
                 [t('packing.title'), preview.packing],
                 [t('todo.subtab.todo'), preview.todos],
+                [labels.pictures, preview.pictures],
+                [labels.album, preview.album],
+                [join(t('journey.dayImport.statusSkipped'), t('journey.photos')), preview.skippedPhotos],
                 [t('files.title'), preview.files],
               ]
                 .filter(([, value]) => !!value)

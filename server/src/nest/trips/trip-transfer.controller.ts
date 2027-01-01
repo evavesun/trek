@@ -36,7 +36,7 @@ export class TripTransferController {
   @Header('Cache-Control', 'no-store')
   @ResponseContract(tripExportResponseSchema)
   exportTrip(@CurrentUser() user: User, @Param('tripId', ParseIntPipe) id: number, @Body() body: TripExportDto) {
-    return this.transfers.exportTrip(id, user.id, body.sections, body.portable);
+    return this.transfers.exportTrip(id, user.id, body.sections, body.portable, body.photoRange);
   }
 
   @Post('preview')

@@ -4,14 +4,32 @@ import { z } from 'zod';
 
 /** An authenticated snapshot, never a collection of caller-supplied database rows. */
 export const TRIP_ARCHIVE_LIMIT = 32 * 1024 * 1024;
-export const TRIP_SECTIONS = ['plan', 'notes', 'money', 'packing', 'private', 'todos', 'files'] as const;
+export const TRIP_SECTIONS = [
+  'plan',
+  'pictures',
+  'album',
+  'notes',
+  'money',
+  'packing',
+  'private',
+  'todos',
+  'files',
+] as const;
 const sections = z
   .array(z.enum(TRIP_SECTIONS))
   .min(1)
   .max(TRIP_SECTIONS.length)
   .refine((keys) => new Set(keys).size === keys.length);
 export type TripSection = (typeof TRIP_SECTIONS)[number];
-export const tripExportRequestSchema = z.strictObject({ sections, portable: z.boolean().optional() });
+const photoIndex = z.int().min(1).max(50000);
+const photoRange = z.tuple([photoIndex, photoIndex]).refine(([start, end]) => start <= end);
+export type TripPhotoRange = z.infer<typeof photoRange>;
+export const tripExportRequestSchema = z
+  .strictObject({ sections, portable: z.boolean().optional(), photoRange: photoRange.optional() })
+  .refine(
+    ({ photoRange, sections }) =>
+      !photoRange || (sections.length === 1 && (sections[0] === 'pictures' || sections[0] === 'album')),
+  );
 export const LOCAL_TRIP_PREFIX = 'TREK-TRIP-1.';
 export const PORTABLE_TRIP_PREFIX = 'TREK-TRIP-2.';
 const archive = z
@@ -36,6 +54,9 @@ const total = z.number().int().nonnegative();
 export const tripPreviewResponseSchema = z.object({
   sections,
   files: total,
+  pictures: total.optional(),
+  album: total.optional(),
+  skippedPhotos: total.optional(),
   guests: total,
   source: z.string(),
   target: z.string(),

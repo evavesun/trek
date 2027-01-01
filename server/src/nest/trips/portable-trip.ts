@@ -18,7 +18,41 @@ const website = z
 const day = z.int().min(1).max(100000);
 const num = z.number().finite();
 const date = z.iso.date().nullable();
+const photoData = z
+  .string()
+  .min(4)
+  .max(28 * 1024 * 1024);
+const artworkId = z.int().nonnegative();
+export const externalPicture = z
+  .url({ protocol: /^https?$/ })
+  .max(2048)
+  .refine((value) => {
+    if (!URL.canParse(value)) return false;
+    const parsed = new URL(value);
+    return !parsed.username && !parsed.password && /^https?:\/\/[^\s"'<>]+$/i.test(value);
+  });
 const envelope = z.strictObject({
+  pictures: z
+    .array(
+      z.union([
+        z.strictObject({ id: artworkId, url: externalPicture }),
+        z.strictObject({ id: artworkId, data: photoData, credit: z.string().max(4096).nullable().optional() }),
+      ]),
+    )
+    .max(50000)
+    .optional(),
+  album: z
+    .array(
+      z.strictObject({
+        id,
+        legacy: z.boolean(),
+        data: photoData,
+        caption: text.nullable(),
+        takenAt: z.string().max(128).nullable(),
+      }),
+    )
+    .max(50000)
+    .optional(),
   origin: z.string().regex(/^[0-9a-f]{64}$/),
   header: z.strictObject({
     id,
@@ -495,7 +529,20 @@ export function parsePortableTrip(value: unknown): Archive {
   const selected = new Set(data.sections);
   if (selected.size !== data.sections.length) throw new Error('Duplicate section');
   const rows: TransferRows = {};
-  let count = 0;
+  if (
+    selected.has('pictures') !== (data.pictures !== undefined) ||
+    selected.has('album') !== (data.album !== undefined)
+  )
+    throw new Error('Inconsistent photo selection');
+  const pictures = data.pictures ?? [],
+    album = data.album ?? [];
+  if (
+    new Set(pictures.map((p) => p.id)).size !== pictures.length ||
+    new Set(album.map((p) => [p.legacy, p.id].join('/'))).size !== album.length
+  )
+    throw new Error('Duplicate photo');
+  let count = pictures.length + album.length;
+  if (count > 50000) throw new Error('Too many photos');
   for (const table of TRANSFER_TABLES) {
     const [section, schema] = tables[table];
     const expected = selected.has(section) || (section === 'packing' && selected.has('private'));
@@ -520,5 +567,11 @@ export function parsePortableTrip(value: unknown): Archive {
   }
   if (Object.keys(data.contents).length !== (rows.trip_files?.length ?? 0)) throw new Error('Unexpected attachment');
   const { id, title, description, start_date, end_date, currency, reminder_days } = data.header;
-  return { ...data, header: { id, title, description, start_date, end_date, currency, reminder_days }, rows };
+  const images = data.album?.map(({ id, legacy, data, caption, takenAt }) => ({ id, legacy, data, caption, takenAt }));
+  return {
+    ...data,
+    album: images,
+    header: { id, title, description, start_date, end_date, currency, reminder_days },
+    rows,
+  };
 }

@@ -101,6 +101,34 @@ export function mapTicket(value: Row[string], remap: (id: number) => number) {
   return JSON.stringify(ticket);
 }
 
+// Assignment references inside booking metadata need the same two passes as SQL foreign keys.
+export function mapTransit(value: Row[string], remap: (id: number) => number | undefined) {
+  if (typeof value !== 'string' || !value) return value;
+  let metadata: {
+    manual_transit?: { version?: number; from_assignment_id?: number; to_assignment_id?: number; ambiguous?: boolean };
+  } | null;
+  try {
+    metadata = JSON.parse(value);
+  } catch {
+    return value;
+  }
+  const leg = metadata?.manual_transit;
+  if (leg?.version !== 1) return value;
+  let changed = false;
+  for (const field of ['from_assignment_id', 'to_assignment_id'] as const) {
+    const old = leg[field];
+    if (old == null) continue;
+    const mapped = Number.isSafeInteger(old) ? remap(old) : undefined;
+    if (mapped == null) {
+      // Do not attach an orphaned leg to a different stop at the same coordinates.
+      delete leg[field];
+      leg.ambiguous = true;
+    } else leg[field] = mapped;
+    changed = true;
+  }
+  return changed ? JSON.stringify(metadata) : value;
+}
+
 function signature(table: SectionTable, row: Row) {
   return JSON.stringify(
     match[table].split(' ').map((key) => {
@@ -135,6 +163,7 @@ export interface Plan {
   guests: { name: string; temp: number }[];
   links: Map<string, number>;
   files: Set<number>;
+  places: Map<number, number>;
   skips: number;
   removes: number;
 }
@@ -147,7 +176,15 @@ export function planTransfer(
   mode: TripTransferMode,
   files?: { incoming: Map<number, string>; existing: Map<number, string> },
 ): Plan {
-  const plan: Plan = { inserts: [], guests: [], links: new Map(), files: new Set(), skips: 0, removes: 0 };
+  const plan: Plan = {
+    inserts: [],
+    guests: [],
+    links: new Map(),
+    places: new Map(),
+    files: new Set(),
+    skips: 0,
+    removes: 0,
+  };
   const known = new Map(target.links.map((link) => [link.source_key, link.target_id]));
   const mapped = new Map<string, number>();
   let next = -1;
@@ -256,6 +293,10 @@ export function planTransfer(
       if (table === 'categories' || table === 'tags' || table === 'collab_notes' || table === 'collab_links')
         data.user_id = target.owner;
       if (table === 'packing_items' && data.is_private) data.owner_id = target.owner;
+      if (table === 'reservations' && data.metadata != null)
+        data.metadata = mapTransit(data.metadata, (source) =>
+          source > 0 ? mapped.get(key('day_assignments', source)) : undefined,
+        );
       if (table === 'budget_items') data.ticket_json = mapTicket(data.ticket_json, actor);
       if (table === 'trip_files') {
         data.uploaded_by = target.owner;
@@ -274,6 +315,12 @@ export function planTransfer(
         associate(k, entry.temp);
       }
       plan.inserts.push(entry);
+    }
+  }
+  if (source.pictures) {
+    for (const { id } of source.pictures) {
+      const destination = mapped.get(key('places', id));
+      if (destination) plan.places.set(id, destination);
     }
   }
   return plan;

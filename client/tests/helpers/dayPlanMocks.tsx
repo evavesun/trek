@@ -15,6 +15,12 @@ const mockDayNotesState = vi.hoisted(() => ({
 
 // ── Module mocks ────────────────────────────────────────────────────────────
 
+// Simulate a successful database write before the route mode request under test.
+vi.mock('../../src/sync/planPersistence', async (original) => ({
+  ...(await original<typeof import('../../src/sync/planPersistence')>()),
+  persistPlan: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock('../../src/api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/api/client')>();
   return {

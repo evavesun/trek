@@ -477,12 +477,13 @@ export class ImmichService {
     userId: number,
     assetId: string,
     ownerUserId?: number,
+    size: 'thumbnail' | 'fullsize' = 'thumbnail',
   ): Promise<{ bytes: Buffer; contentType: string } | { error: string; status: number }> {
     const effectiveUserId = ownerUserId ?? userId;
     const creds = await this.getImmichCredentials(effectiveUserId);
     if (!creds) return { error: 'Not found', status: 404 };
 
-    const url = `${creds.immich_url}/api/assets/${assetId}/thumbnail?size=thumbnail`;
+    const url = `${creds.immich_url}/api/assets/${assetId}/thumbnail?size=${size}`;
     try {
       const resp = await safeFetch(
         url,

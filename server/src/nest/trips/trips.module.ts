@@ -11,8 +11,10 @@ import { DaysModule } from '../days/days.module';
 import { AllowedFileTypesModule } from '../files/allowed-file-types.module';
 import { FilesModule } from '../files/files.module';
 import { McpSharedModule } from '../mcp-shared/mcp-shared.module';
+import { MemoriesModule } from '../memories/memories.module';
 import { PackingModule } from '../packing/packing.module';
 import { PermissionsModule } from '../permissions/permissions.module';
+import { PlacePhotosModule } from '../place-photos/place-photos.module';
 import { PlacesModule } from '../places/places.module';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { ReservationsModule } from '../reservations/reservations.module';
@@ -28,6 +30,7 @@ import { UnsplashModule } from '../unsplash/unsplash.module';
 import { VacayModule } from '../vacay/vacay.module';
 import { TripPromptsMcp } from './trip-prompts.mcp';
 import { TripTransferFiles } from './trip-transfer-files';
+import { TripTransferPhotos } from './trip-transfer-photos';
 import { TripTransferController } from './trip-transfer.controller';
 import { TripTransferService } from './trip-transfer.service';
 import { TripWritesService } from './trip-writes.service';
@@ -69,6 +72,8 @@ import { MulterModule } from '@nestjs/platform-express';
     CollabModule,
     VacayModule,
     PlacesModule,
+    PlacePhotosModule,
+    MemoriesModule,
     AppConfigModule,
     UnsplashModule,
     RealtimeModule,
@@ -85,6 +90,7 @@ import { MulterModule } from '@nestjs/platform-express';
   providers: [
     TripTransferService,
     TripTransferFiles,
+    TripTransferPhotos,
     TripsService,
     TripWritesService,
     TripsMcp,

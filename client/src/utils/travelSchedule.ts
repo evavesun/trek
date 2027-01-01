@@ -1,4 +1,4 @@
-import type { Assignment } from '../../types';
+import type { Assignment } from '../types';
 export type Leg = {
   next?: number;
   destination?: string;

@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'عند حفظ خطة اليوم أو تصديرها تُحفظ تفاصيل النقل وترتيب المحطات من المتصفح في الرحلة وتظهر للمشاركين.',
+  'dashboard.transfer.checkBrowser': 'تحقق من الاتصال والمسار وترتيب المحطات ثم احفظ مجددًا.',
   'dashboard.transfer.portable': 'تصدير إلى خادم آخر',
   'dashboard.transfer.code': 'رمز النقل',
   'dashboard.transfer.share': 'يتطلب الاستيراد الملف والرمز. احفظ الرمز قبل الإغلاق وأرسله بشكل منفصل عن الملف.',
@@ -18,7 +21,10 @@ const dashboard: TranslationStrings = {
     'يمكن لمن يملك الملف استيراد البيانات المحددة على موقع TREK هذا. شاركه فقط مع من تثق بهم.',
   'dashboard.transfer.guests': 'المشاركون في الدفع الذين سيُضافون كضيوف دون إمكانية تسجيل الدخول',
   'dashboard.transfer.pending': 'زامن أولًا تغييرات الرحلة التي أجريتها دون اتصال.',
-  'dashboard.transfer.large': 'الملف كبير جدًا. صدّر أقسامًا أقل. الحد الإجمالي للمرفقات 24 ميغابايت.',
+  'dashboard.transfer.pictures': 'صور الأماكن وغلاف الرحلة',
+  'dashboard.transfer.album': 'صور الألبوم (إضافة إلى رحلة خاصة فقط)',
+  'dashboard.transfer.photoError': 'تعذرت قراءة الصورة. تحقق من الصور أو الاتصال بالألبوم ثم أعد التصدير.',
+  'dashboard.transfer.large': 'الحد الإجمالي للصور والمرفقات 24 ميغابايت. صدّر على دفعات.',
   'dashboard.transfer.stale': 'تغيّرت البيانات. راجع المعاينة مجددًا.',
   'dashboard.transfer.failed': 'تعذر النقل. تحقق من سلامة الملف وأن مصدره هذا الموقع وأنك مالك الرحلة.',
   'dashboard.title': 'رحلاتي',

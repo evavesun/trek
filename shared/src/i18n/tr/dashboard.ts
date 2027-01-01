@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Günlük planı kaydetmek veya dışa aktarmak tarayıcıdaki ulaşım bilgilerini ve durak sırasını geziye kaydeder. Üyeler bunları görebilir.',
+  'dashboard.transfer.checkBrowser': 'Bağlantıyı, rotayı ve durak sırasını kontrol edip yeniden kaydedin.',
   'dashboard.transfer.portable': 'Başka bir sunucuya aktar',
   'dashboard.transfer.code': 'Aktarım kodu',
   'dashboard.transfer.share':
@@ -20,7 +23,11 @@ const dashboard: TranslationStrings = {
     'Dosyaya sahip herkes seçilen verileri bu TREK sitesine aktarabilir. Yalnızca güvendiğiniz kişilerle paylaşın.',
   'dashboard.transfer.guests': 'Oturum açamayan misafir olarak eklenen ödeme katılımcıları',
   'dashboard.transfer.pending': 'Önce gezinin çevrimdışı değişikliklerini eşitleyin.',
-  'dashboard.transfer.large': 'Dosya çok büyük. Daha az bölüm seçin. Eklerin toplam sınırı 24 MB.',
+  'dashboard.transfer.pictures': 'Yer fotoğrafları ve gezi kapağı',
+  'dashboard.transfer.album': 'Albüm fotoğrafları (yalnızca özel yolculuğa ekle)',
+  'dashboard.transfer.photoError':
+    'Fotoğraf okunamadı. Resimleri veya albüm bağlantısını kontrol edip tekrar dışa aktarın.',
+  'dashboard.transfer.large': 'Fotoğraflar ve ekler toplam 24 MB ile sınırlıdır. Parçalar halinde dışa aktarın.',
   'dashboard.transfer.stale': 'Veriler değişti. Tekrar önizleyin.',
   'dashboard.transfer.failed':
     'Aktarım başarısız. Dosyanın sağlam ve bu siteden olduğunu, gezinin size ait olduğunu doğrulayın.',

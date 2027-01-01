@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Enregistrer ou exporter le programme enregistre les trajets et l’ordre des étapes du navigateur dans le voyage, visibles par les membres.',
+  'dashboard.transfer.checkBrowser':
+    'Vérifiez la connexion, le trajet et l’ordre des étapes, puis enregistrez à nouveau.',
   'dashboard.transfer.portable': 'Exporter vers un autre serveur',
   'dashboard.transfer.code': 'Code de transfert',
   'dashboard.transfer.share':
@@ -21,8 +25,11 @@ const dashboard: TranslationStrings = {
     'Toute personne ayant le fichier peut importer la sélection sur ce site TREK. Partagez-le uniquement avec des personnes de confiance.',
   'dashboard.transfer.guests': 'Participants aux paiements ajoutés comme invités sans accès',
   'dashboard.transfer.pending': 'Synchronisez d’abord les modifications hors ligne de ce voyage.',
-  'dashboard.transfer.large':
-    'Fichier trop volumineux. Réduisez la sélection. Pièces jointes limitées à 24 Mo au total.',
+  'dashboard.transfer.pictures': 'Photos des lieux et couverture du voyage',
+  'dashboard.transfer.album': 'Photos de l’album (ajout à un voyage privé uniquement)',
+  'dashboard.transfer.photoError':
+    'Photo illisible. Vérifiez les images ou la connexion à l’album et relancez l’export.',
+  'dashboard.transfer.large': 'Photos et pièces jointes limitées à 24 Mo au total. Exportez en plusieurs fois.',
   'dashboard.transfer.stale': 'Données modifiées. Vérifiez à nouveau l’aperçu.',
   'dashboard.transfer.failed':
     'Échec du transfert. Vérifiez que le fichier est intact, provient de ce site et que le voyage vous appartient.',

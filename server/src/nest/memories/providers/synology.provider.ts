@@ -30,6 +30,10 @@ export class SynologyPhotoProvider implements PhotoProvider {
     );
   }
 
+  fetchDisplayBytes(ref: PhotoAssetRef): Promise<PhotoBytes | PhotoFetchError> {
+    return this.synology.fetchSynologyThumbnailBytes(ref.userId, ref.ownerId, ref.assetId, ref.passphrase, 'xl');
+  }
+
   fetchThumbnailBytes(ref: PhotoAssetRef): Promise<PhotoBytes | PhotoFetchError> {
     return this.synology.fetchSynologyThumbnailBytes(ref.userId, ref.ownerId, ref.assetId, ref.passphrase);
   }

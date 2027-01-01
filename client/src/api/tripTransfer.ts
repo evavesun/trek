@@ -1,6 +1,7 @@
 import type {
   TripExportResponse,
   TripImportRequest,
+  TripPhotoRange,
   TripPreviewRequest,
   TripSection,
   TripTransferPreview,
@@ -10,10 +11,10 @@ import apiClient from './client';
 const url = (tripId: number) => `/trips/${tripId}/transfer`;
 
 export const tripTransferApi = {
-  async download(tripId: number, sections: TripSection[], portable: boolean) {
+  async download(tripId: number, sections: TripSection[], portable: boolean, photoRange?: TripPhotoRange) {
     const result = await apiClient.post<TripExportResponse>(
       url(tripId) + '/export',
-      { sections, portable },
+      { sections, portable, photoRange },
       { timeout: 120000 }
     );
     return result.data;

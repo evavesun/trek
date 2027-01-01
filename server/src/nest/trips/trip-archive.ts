@@ -1,4 +1,5 @@
 import { ENCRYPTION_KEY } from '../../config';
+import type { TripImportLinksRepository } from '../../db/repositories/TripImportLinks.repository';
 import type { Header, TransferRows } from '../../db/repositories/_shared/trip-transfer';
 import { DomainError } from '../common/domain-error';
 import { parsePortableTrip } from './portable-trip';
@@ -24,6 +25,15 @@ export function inOrder<T>(items: Iterable<T>, visit: (item: T) => Promise<void>
   return Array.from(items).reduce<Promise<void>>((pending, item) => pending.then(() => visit(item)), Promise.resolve());
 }
 
+export type Artwork = { id: number } & ({ url: string } | { data: string; credit?: string | null });
+export interface AlbumImage {
+  id: number;
+  legacy: boolean;
+  data: string;
+  caption: string | null;
+  takenAt: string | null;
+}
+
 export interface Archive {
   /** Only v2 archives have a source namespace. It never grants local permissions. */
   origin?: string;
@@ -32,11 +42,15 @@ export interface Archive {
   rows: TransferRows;
   people: Array<{ id: number; name: string }>;
   contents: Record<string, string>;
+  pictures?: Artwork[];
+  album?: AlbumImage[];
 }
 
 export interface Target {
   header: Header;
   owner: number;
+  cover?: string | null;
+  gallery?: Awaited<ReturnType<TripImportLinksRepository['privateAlbum']>>;
   rows: TransferRows;
   members: number[];
   links: Array<{ source_key: string; target_id: number }>;

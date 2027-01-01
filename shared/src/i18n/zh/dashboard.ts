@@ -1,6 +1,8 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser': '保存或导出每日安排时，浏览器内的交通资料和游览顺序会保存到行程，同行者也能查看。',
+  'dashboard.transfer.checkBrowser': '请检查网络、交通起终点和游览顺序，再重新保存。',
   'dashboard.transfer.portable': '跨服务器导出',
   'dashboard.transfer.code': '迁移码',
   'dashboard.transfer.share': '导入需要文件和迁移码。关闭窗口前请保存迁移码，并与文件分开发送。',
@@ -16,7 +18,10 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.privacy': '获得文件的人可以在同一 TREK 网站导入所选数据。请只交给可信的人。',
   'dashboard.transfer.guests': '以下数量的分账成员将作为无法登录的访客添加',
   'dashboard.transfer.pending': '请先同步此行程的离线更改。',
-  'dashboard.transfer.large': '文件过大。请分批导出，附件合计最多 24 MB。',
+  'dashboard.transfer.pictures': '地点照片和旅行封面',
+  'dashboard.transfer.album': '相册照片（仅添加到私人旅程）',
+  'dashboard.transfer.photoError': '无法读取照片。请检查源图片或相册连接，再重新导出。',
+  'dashboard.transfer.large': '照片和附件合计上限为 24 MB，请分批导出。',
   'dashboard.transfer.stale': '内容已更改，请重新预览。',
   'dashboard.transfer.failed': '操作失败。请确认文件来自本站、内容完整且你拥有该行程。',
   'dashboard.title': '我的旅行',

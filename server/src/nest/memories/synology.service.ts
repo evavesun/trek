@@ -757,6 +757,7 @@ export class SynologyService {
     targetUserId: number,
     photoId: string,
     passphrase?: string,
+    size: 'm' | 'xl' = 'm',
   ): Promise<{ bytes: Buffer; contentType: string } | { error: string; status: number }> {
     const parsedId = this._splitPackedSynologyId(photoId);
     if (!parsedId) return { error: 'Invalid photo ID format', status: 400 };
@@ -777,7 +778,7 @@ export class SynologyService {
       type: 'unit',
       // Match the uncached streamSynologyAsset default — 'sm' (240px) looked
       // pixelated on retina.
-      size: 'm',
+      size,
       cache_key: parsedId.cacheKey,
       _sid: sid.data,
     });

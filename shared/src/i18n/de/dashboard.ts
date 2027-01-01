@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Beim Speichern oder Exportieren der Tagespläne werden Verkehrsdaten und die Reihenfolge der Stopps aus dem Browser für alle Mitreisenden gespeichert.',
+  'dashboard.transfer.checkBrowser': 'Verbindung, Strecke und Reihenfolge prüfen und erneut speichern.',
   'dashboard.transfer.portable': 'Auf einen anderen Server exportieren',
   'dashboard.transfer.code': 'Übertragungscode',
   'dashboard.transfer.share':
@@ -20,7 +23,11 @@ const dashboard: TranslationStrings = {
     'Wer die Datei besitzt, kann die Auswahl auf dieser TREK-Seite importieren. Nur an vertraute Personen weitergeben.',
   'dashboard.transfer.guests': 'Abrechnungsteilnehmer als Gäste ohne Anmeldung',
   'dashboard.transfer.pending': 'Zuerst Offline-Änderungen dieser Reise synchronisieren.',
-  'dashboard.transfer.large': 'Datei zu groß. Weniger Bereiche wählen. Anhänge insgesamt bis 24 MB.',
+  'dashboard.transfer.pictures': 'Ortsfotos und Titelbild',
+  'dashboard.transfer.album': 'Albumfotos (nur zu privater Reise hinzufügen)',
+  'dashboard.transfer.photoError':
+    'Foto nicht lesbar. Prüfe die Bilder oder die Verbindung zum Album und exportiere erneut.',
+  'dashboard.transfer.large': 'Fotos und Anhänge zusammen dürfen 24 MB nicht überschreiten. Exportiere in Teilen.',
   'dashboard.transfer.stale': 'Daten geändert. Vorschau erneuern.',
   'dashboard.transfer.failed':
     'Übertragung fehlgeschlagen. Prüfe die Datei, ihre Herkunft von dieser Seite und dein Eigentum an der Reise.',

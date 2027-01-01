@@ -1,6 +1,8 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser': '儲存或匯出每日安排時，瀏覽器內的交通資料及遊程順序會寫入旅程，旅伴也能查看。',
+  'dashboard.transfer.checkBrowser': '請檢查連線、交通起訖點和遊程順序，再重新儲存。',
   'dashboard.transfer.portable': '跨主機匯出',
   'dashboard.transfer.code': '移轉碼',
   'dashboard.transfer.share': '匯入需要檔案和移轉碼。請在關閉視窗前保存移轉碼，並與檔案分開傳送。',
@@ -16,7 +18,10 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.privacy': '在同一個 TREK 站台，持有檔案的人可匯入勾選的資料。只把檔案交給信任的人。',
   'dashboard.transfer.guests': '以下數量的付款人或分帳成員會建立為無法登入的訪客',
   'dashboard.transfer.pending': '請先同步這個行程的離線變更。',
-  'dashboard.transfer.large': '檔案過大。請分次匯出，附件合計最多 24 MB。',
+  'dashboard.transfer.pictures': '景點照片與旅行封面',
+  'dashboard.transfer.album': '相簿照片（只新增到私人旅程）',
+  'dashboard.transfer.photoError': '無法讀取照片。請檢查來源圖片或相簿連線，再重新匯出。',
+  'dashboard.transfer.large': '照片與附件合計上限為 24 MB，請分批匯出。',
   'dashboard.transfer.stale': '內容已變更，請重新預覽。',
   'dashboard.transfer.failed': '操作失敗。請確認檔案來自本站、內容完整且你是行程擁有者。',
   'dashboard.title': '我的旅行',

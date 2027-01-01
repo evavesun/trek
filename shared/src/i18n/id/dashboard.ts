@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Menyimpan atau mengekspor rencana harian akan menyimpan detail transportasi dan urutan lokasi dari peramban ke perjalanan agar terlihat oleh anggota.',
+  'dashboard.transfer.checkBrowser': 'Periksa koneksi, rute, dan urutan lokasi, lalu simpan lagi.',
   'dashboard.transfer.portable': 'Ekspor ke server lain',
   'dashboard.transfer.code': 'Kode transfer',
   'dashboard.transfer.share':
@@ -21,7 +24,10 @@ const dashboard: TranslationStrings = {
     'Siapa pun yang memiliki berkas dapat mengimpor data terpilih di situs TREK ini. Bagikan hanya kepada orang tepercaya.',
   'dashboard.transfer.guests': 'Peserta pembayaran yang ditambahkan sebagai tamu tanpa akses masuk',
   'dashboard.transfer.pending': 'Sinkronkan dulu perubahan luring perjalanan ini.',
-  'dashboard.transfer.large': 'Berkas terlalu besar. Ekspor lebih sedikit bagian. Batas total lampiran 24 MB.',
+  'dashboard.transfer.pictures': 'Foto tempat dan sampul perjalanan',
+  'dashboard.transfer.album': 'Foto album (hanya ditambahkan ke perjalanan pribadi)',
+  'dashboard.transfer.photoError': 'Foto tidak dapat dibaca. Periksa gambar atau koneksi album lalu ekspor kembali.',
+  'dashboard.transfer.large': 'Batas total foto dan lampiran adalah 24 MB. Ekspor secara bertahap.',
   'dashboard.transfer.stale': 'Data berubah. Tinjau pratinjau lagi.',
   'dashboard.transfer.failed':
     'Transfer gagal. Pastikan berkas utuh, berasal dari situs ini dan perjalanan milik Anda.',

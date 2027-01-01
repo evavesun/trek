@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Günlük planı saxlayanda və ya ixrac edəndə brauzerdəki nəqliyyat məlumatları və dayanacaq sırası səfərdə saxlanır və üzvlərə görünür.',
+  'dashboard.transfer.checkBrowser': 'Bağlantını, marşrutu və dayanacaq sırasını yoxlayıb yenidən saxlayın.',
   'dashboard.transfer.portable': 'Başqa serverə ixrac',
   'dashboard.transfer.code': 'Köçürmə kodu',
   'dashboard.transfer.share':
@@ -20,7 +23,10 @@ const dashboard: TranslationStrings = {
     'Faylı olan hər kəs seçilmiş məlumatları bu TREK saytına idxal edə bilər. Yalnız etibar etdiyiniz şəxslərlə paylaşın.',
   'dashboard.transfer.guests': 'Giriş imkanı olmayan qonaq kimi əlavə edilən ödəniş iştirakçıları',
   'dashboard.transfer.pending': 'Əvvəlcə səfərin oflayn dəyişikliklərini sinxronlaşdırın.',
-  'dashboard.transfer.large': 'Fayl çox böyükdür. Daha az bölmə ixrac edin. Əlavələrin ümumi həddi 24 MB-dır.',
+  'dashboard.transfer.pictures': 'Məkan fotoları və səfərin üz qabığı',
+  'dashboard.transfer.album': 'Albom fotoları (yalnız şəxsi səyahətə əlavə edilir)',
+  'dashboard.transfer.photoError': 'Foto oxunmadı. Şəkilləri və ya albom bağlantısını yoxlayıb yenidən ixrac edin.',
+  'dashboard.transfer.large': 'Fotolar və əlavələr üçün ümumi limit 24 MB-dır. Hissələrlə ixrac edin.',
   'dashboard.transfer.stale': 'Məlumatlar dəyişdi. Yenidən baxın.',
   'dashboard.transfer.failed': 'Köçürmə alınmadı. Faylın bütöv və bu saytdan, səfərin isə sizə aid olduğunu yoxlayın.',
   'dashboard.title': 'Səyahətlərim',

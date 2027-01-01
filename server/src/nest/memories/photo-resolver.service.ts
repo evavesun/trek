@@ -207,6 +207,15 @@ export class PhotoResolverService {
     };
   }
 
+  /** Only the exporting owner can copy their provider image. Never send a reference,
+   * passphrase or connection configuration to the receiving installation. */
+  async readForTransfer(photoId: number, owner: number) {
+    const photo = await this.photos.resolve(photoId);
+    if (!photo || photo.owner_id !== owner || !photo.asset_id || photo.media_type === 'video') return null;
+    const image = await this.providers.get(photo.provider)?.fetchDisplayBytes?.(this.refFor(photo, owner));
+    return image && 'bytes' in image ? image.bytes : null;
+  }
+
   // ── Asset Info ────────────────────────────────────────────────────────────
 
   async getPhotoInfo(userId: number, photoId: number): Promise<ServiceResult<AssetInfo>> {

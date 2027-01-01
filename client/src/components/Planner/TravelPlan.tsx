@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from '../../i18n';
 import { useTripStore } from '../../store/tripStore';
+import { persistPlan } from '../../sync/planPersistence';
 import type { Assignment } from '../../types';
-import { type Row, calculateDay, mapsLink, modes, read, referenceUrl, roads, updateLeg } from './travelSchedule';
+import {
+  type Row,
+  calculateDay,
+  mapsLink,
+  modes,
+  read,
+  referenceUrl,
+  roads,
+  updateLeg,
+} from '../../utils/travelSchedule';
 function useOpenDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -40,6 +51,7 @@ export function ScheduleEditor({
   tripId: number | string;
   close: () => void;
 }) {
+  const { t: translate } = useTranslation();
   const dialog = useOpenDialog();
   const [rows, setRows] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -80,6 +92,8 @@ export function ScheduleEditor({
     try {
       const store = useTripStore.getState();
       const all = store.assignments[String(day)] || [];
+      const raw = localStorage.getItem(storageKey);
+      if (raw !== null && !Array.isArray(JSON.parse(raw))) throw Error('invalid browser data');
       const updated = read(storageKey);
       const start = i;
       for (const [i, r] of rows.entries()) {
@@ -99,6 +113,7 @@ export function ScheduleEditor({
         updated[slot] = { ...current, lastArrival: change.arrival, lastDeparture: change.end };
       }
       localStorage.setItem(storageKey, JSON.stringify(updated));
+      await persistPlan(Number(tripId), { day, id });
       const profile = Object.keys(roads).find((key) => roads[key] === r.mode);
       if (profile) applyMode?.(id, day, profile);
       close();
@@ -299,7 +314,7 @@ export function ScheduleEditor({
           </fieldset>
         </div>
         <footer className="p-4 text-body">
-          <p>交通設定、備註和連結只存於此瀏覽器。時間會往後推算。</p>
+          <p>{translate('dashboard.transfer.saveBrowser')}</p>
           {message && <p role="alert">{message}</p>}
           <div className="mt-2 flex justify-end gap-3">
             <button type="button" disabled={busy} onClick={close}>

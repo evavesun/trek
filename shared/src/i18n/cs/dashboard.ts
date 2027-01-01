@@ -1,6 +1,9 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.saveBrowser':
+    'Uložení nebo export denního plánu uloží dopravu a pořadí zastávek z prohlížeče do cesty. Uvidí je i účastníci.',
+  'dashboard.transfer.checkBrowser': 'Zkontrolujte připojení, trasu a pořadí zastávek a uložte znovu.',
   'dashboard.transfer.portable': 'Exportovat na jiný server',
   'dashboard.transfer.code': 'Kód přenosu',
   'dashboard.transfer.share': 'K importu potřebujete soubor i kód. Před zavřením kód uložte a odešlete jej zvlášť.',
@@ -18,7 +21,10 @@ const dashboard: TranslationStrings = {
     'Každý se souborem může na tomto webu TREK importovat vybraná data. Sdílejte jen s důvěryhodnými lidmi.',
   'dashboard.transfer.guests': 'Účastníci plateb přidaní jako hosté bez přihlášení',
   'dashboard.transfer.pending': 'Nejdříve synchronizujte offline změny cesty.',
-  'dashboard.transfer.large': 'Soubor je příliš velký. Exportujte méně částí. Přílohy mohou mít celkem 24 MB.',
+  'dashboard.transfer.pictures': 'Fotky míst a obálka cesty',
+  'dashboard.transfer.album': 'Fotky z alba (pouze přidat do soukromé cesty)',
+  'dashboard.transfer.photoError': 'Fotku nelze přečíst. Zkontrolujte obrázky nebo připojení k albu a opakujte export.',
+  'dashboard.transfer.large': 'Fotky a přílohy mají celkový limit 24 MB. Exportujte po částech.',
   'dashboard.transfer.stale': 'Data se změnila. Znovu zobrazte náhled.',
   'dashboard.transfer.failed':
     'Přenos selhal. Zkontrolujte, zda je soubor úplný, pochází z tohoto webu a cesta vám patří.',
