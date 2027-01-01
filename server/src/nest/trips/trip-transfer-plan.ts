@@ -122,7 +122,7 @@ function nextDate(start: string | null, day: number) {
   return d.toISOString().slice(0, 10);
 }
 
-export interface Entry {
+interface Entry {
   table: SectionTable;
   data: Row;
   refs: string[];

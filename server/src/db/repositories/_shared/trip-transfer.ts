@@ -1,5 +1,7 @@
 import type { DB } from '../../kysely/db';
 
+import type { Insertable } from 'kysely';
+
 /** Dependency order for rebuilding a trip. Never accept table names from an upload. */
 export const TRANSFER_TABLES = [
   'categories',
@@ -37,6 +39,18 @@ export const TRANSFER_TABLES = [
 export type SectionTable = (typeof TRANSFER_TABLES)[number];
 export type TransferRow = Record<string, string | number | null>;
 export type TransferRows = Partial<Record<SectionTable, TransferRow[]>>;
+/** Pair each destination with the insert columns of that table. */
+export type TransferInsert = {
+  [K in SectionTable]: { table: K; row: Insertable<DB[K]> };
+}[SectionTable];
+
+/** The server's own export projection has been authenticated and all foreign keys resolved.
+ * The destination database must allocate any new primary key. */
+export function transferInsert(table: SectionTable, row: TransferRow): TransferInsert {
+  if (!Object.keys(row).length || 'id' in row) throw new Error('Invalid trip insert');
+  return { table, row } as TransferInsert;
+}
+
 export interface Header {
   id: number;
   title: string;

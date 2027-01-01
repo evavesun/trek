@@ -8,8 +8,10 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': 'הוספת פריטים חסרים בלבד',
   'dashboard.transfer.keep': 'פריטים ועריכות קיימים יישמרו ללא שינוי.',
   'dashboard.transfer.replace': 'החלפת הכול',
-  'dashboard.transfer.warning': 'ברור לי שתוכן הסעיפים שבקובץ יימחק לפני הייבוא ושקישורים עלולים להיעלם. אין אפשרות לבטל פעולה זו.',
-  'dashboard.transfer.privacy': 'כל מי שמחזיק בקובץ יכול לייבא את הנתונים שנבחרו באתר TREK זה. יש לשתף רק עם אנשים מהימנים.',
+  'dashboard.transfer.warning':
+    'ברור לי שתוכן הסעיפים שבקובץ יימחק לפני הייבוא ושקישורים עלולים להיעלם. אין אפשרות לבטל פעולה זו.',
+  'dashboard.transfer.privacy':
+    'כל מי שמחזיק בקובץ יכול לייבא את הנתונים שנבחרו באתר TREK זה. יש לשתף רק עם אנשים מהימנים.',
   'dashboard.transfer.guests': 'משתתפים בתשלום שיתווספו כאורחים ללא אפשרות להתחבר',
   'dashboard.transfer.pending': 'יש לסנכרן תחילה את השינויים שבוצעו בטיול ללא חיבור.',
   'dashboard.transfer.large': 'הקובץ גדול מדי. יש לייצא פחות סעיפים. גודל הקבצים המצורפים יחד מוגבל ל־24 MB.',

@@ -8,8 +8,10 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': 'Add missing items only',
   'dashboard.transfer.keep': 'Keep existing items and edits unchanged.',
   'dashboard.transfer.replace': 'Replace all',
-  'dashboard.transfer.warning': 'I understand the included sections will be cleared before import. Related links may be removed. This cannot be undone.',
-  'dashboard.transfer.privacy': 'Anyone with the file can import the selected data on this TREK site. Only share it with people you trust.',
+  'dashboard.transfer.warning':
+    'I understand the included sections will be cleared before import. Related links may be removed. This cannot be undone.',
+  'dashboard.transfer.privacy':
+    'Anyone with the file can import the selected data on this TREK site. Only share it with people you trust.',
   'dashboard.transfer.guests': 'Payment participants added as guests without login access',
   'dashboard.transfer.pending': 'Sync offline changes for this trip first.',
   'dashboard.transfer.large': 'File too large. Export fewer sections. Attachments are limited to 24 MB in total.',

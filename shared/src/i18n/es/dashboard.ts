@@ -8,13 +8,16 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': 'Añadir solo lo que falta',
   'dashboard.transfer.keep': 'Se conservan los elementos y cambios existentes.',
   'dashboard.transfer.replace': 'Reemplazar todo',
-  'dashboard.transfer.warning': 'Entiendo que las secciones incluidas se vaciarán antes de importar y se pueden perder enlaces. No se puede deshacer.',
-  'dashboard.transfer.privacy': 'Quien tenga el archivo puede importar los datos elegidos en este sitio TREK. Compártelo solo con personas de confianza.',
+  'dashboard.transfer.warning':
+    'Entiendo que las secciones incluidas se vaciarán antes de importar y se pueden perder enlaces. No se puede deshacer.',
+  'dashboard.transfer.privacy':
+    'Quien tenga el archivo puede importar los datos elegidos en este sitio TREK. Compártelo solo con personas de confianza.',
   'dashboard.transfer.guests': 'Participantes de pagos añadidos como invitados sin acceso',
   'dashboard.transfer.pending': 'Sincroniza primero los cambios sin conexión de este viaje.',
   'dashboard.transfer.large': 'Archivo demasiado grande. Exporta menos secciones. Máximo total de adjuntos de 24 MB.',
   'dashboard.transfer.stale': 'Los datos cambiaron. Revisa la vista previa de nuevo.',
-  'dashboard.transfer.failed': 'Error de transferencia. Comprueba que el archivo esté intacto, sea de este sitio y que el viaje sea tuyo.',
+  'dashboard.transfer.failed':
+    'Error de transferencia. Comprueba que el archivo esté intacto, sea de este sitio y que el viaje sea tuyo.',
   'dashboard.title': 'Mis viajes',
   'dashboard.subtitle.loading': 'Cargando viajes...',
   'dashboard.subtitle.trips': '{count} viajes (archivados: {archived})',

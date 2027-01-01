@@ -1,6 +1,6 @@
 import { TripImportLinks } from '../../db/entities/TripImportLinks.entity';
 import type { TripImportLinksRepository } from '../../db/repositories/TripImportLinks.repository';
-import { TRANSFER_TABLES } from '../../db/repositories/_shared/trip-transfer';
+import { TRANSFER_TABLES, transferInsert } from '../../db/repositories/_shared/trip-transfer';
 import { DomainError } from '../common/domain-error';
 import { legacyBoundIntegerText } from '../common/row-id';
 import { UnitOfWork } from '../database/unit-of-work';
@@ -157,7 +157,7 @@ export class TripTransferService {
         if (!name) throw new DomainError(400, 'Missing attachment');
         row.filename = name;
       }
-      const result = await this.repo.add(item.table, row, item.temp != null);
+      const result = await this.repo.add(transferInsert(item.table, row), item.temp != null);
       if (item.temp != null && result != null) generated.set(item.temp, result);
     });
     await inOrder(plan.links, ([key, ref]) => this.repo.remember(id, key, resolve(ref)));

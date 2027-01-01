@@ -2,19 +2,23 @@ import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
   'dashboard.transfer.title': 'Exportera eller importera resa',
-  'dashboard.transfer.plan': 'Reseinställningar, dagsplaner, platser, turer, boenden, anteckningar och transportbokningar',
+  'dashboard.transfer.plan':
+    'Reseinställningar, dagsplaner, platser, turer, boenden, anteckningar och transportbokningar',
   'dashboard.transfer.files': 'Fristående kopior av bilagor',
   'dashboard.transfer.target': 'Målresa',
   'dashboard.transfer.append': 'Lägg bara till det som saknas',
   'dashboard.transfer.keep': 'Befintliga poster och ändringar behålls.',
   'dashboard.transfer.replace': 'Ersätt allt',
-  'dashboard.transfer.warning': 'Jag förstår att de inkluderade avsnitten töms före import och att länkar kan försvinna. Det går inte att ångra.',
-  'dashboard.transfer.privacy': 'Alla med filen kan importera urvalet på denna TREK-sida. Dela den bara med personer du litar på.',
+  'dashboard.transfer.warning':
+    'Jag förstår att de inkluderade avsnitten töms före import och att länkar kan försvinna. Det går inte att ångra.',
+  'dashboard.transfer.privacy':
+    'Alla med filen kan importera urvalet på denna TREK-sida. Dela den bara med personer du litar på.',
   'dashboard.transfer.guests': 'Betalningsdeltagare som läggs till som gäster utan inloggning',
   'dashboard.transfer.pending': 'Synkronisera först resans offlineändringar.',
   'dashboard.transfer.large': 'Filen är för stor. Exportera färre avsnitt. Bilagor får vara högst 24 MB totalt.',
   'dashboard.transfer.stale': 'Uppgifterna har ändrats. Förhandsgranska igen.',
-  'dashboard.transfer.failed': 'Överföringen misslyckades. Kontrollera att filen är hel, kommer från denna sida och att resan är din.',
+  'dashboard.transfer.failed':
+    'Överföringen misslyckades. Kontrollera att filen är hel, kommer från denna sida och att resan är din.',
   'dashboard.title': 'Mina resor',
   'dashboard.subtitle.loading': 'Laddar resor...',
   'dashboard.subtitle.trips': '{count} resor ({archived} i arkivet)',

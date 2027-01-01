@@ -8,13 +8,16 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': '不足分だけ追加',
   'dashboard.transfer.keep': '既存の項目と編集内容を維持します。',
   'dashboard.transfer.replace': 'すべて上書き',
-  'dashboard.transfer.warning': '対象の項目は読み込み前に消去され、関連リンクも削除される場合があります。元に戻せないことを確認しました。',
-  'dashboard.transfer.privacy': 'ファイルを持つ人はこの TREK サイトで選んだデータを読み込めます。信頼できる人にだけ渡してください。',
+  'dashboard.transfer.warning':
+    '対象の項目は読み込み前に消去され、関連リンクも削除される場合があります。元に戻せないことを確認しました。',
+  'dashboard.transfer.privacy':
+    'ファイルを持つ人はこの TREK サイトで選んだデータを読み込めます。信頼できる人にだけ渡してください。',
   'dashboard.transfer.guests': 'ログインできないゲストとして追加される精算参加者',
   'dashboard.transfer.pending': '先にこの旅行のオフライン変更を同期してください。',
   'dashboard.transfer.large': '容量が大きすぎます。分けて書き出してください。添付は合計 24 MB までです。',
   'dashboard.transfer.stale': '変更がありました。もう一度プレビューしてください。',
-  'dashboard.transfer.failed': '処理できません。このサイトのファイルか、破損していないか、旅行の所有者かを確認してください。',
+  'dashboard.transfer.failed':
+    '処理できません。このサイトのファイルか、破損していないか、旅行の所有者かを確認してください。',
   'dashboard.title': 'マイ旅行',
   'dashboard.subtitle.loading': '旅行を読み込み中...',
   'dashboard.subtitle.trips': '{count}件の旅行（{archived}件アーカイブ）',

@@ -2,19 +2,24 @@ import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
   'dashboard.transfer.title': 'Exporter ou importer un voyage',
-  'dashboard.transfer.plan': 'Réglages, programme journalier, lieux, circuits, hébergements, notes et réservations de transport',
+  'dashboard.transfer.plan':
+    'Réglages, programme journalier, lieux, circuits, hébergements, notes et réservations de transport',
   'dashboard.transfer.files': 'Copies indépendantes des pièces jointes',
   'dashboard.transfer.target': 'Voyage de destination',
   'dashboard.transfer.append': 'Ajouter uniquement les éléments manquants',
   'dashboard.transfer.keep': 'Les éléments et modifications existants sont conservés.',
   'dashboard.transfer.replace': 'Tout remplacer',
-  'dashboard.transfer.warning': 'Je comprends que les sections incluses seront vidées avant l’import et que des liens peuvent être perdus. Cette action est irréversible.',
-  'dashboard.transfer.privacy': 'Toute personne ayant le fichier peut importer la sélection sur ce site TREK. Partagez-le uniquement avec des personnes de confiance.',
+  'dashboard.transfer.warning':
+    'Je comprends que les sections incluses seront vidées avant l’import et que des liens peuvent être perdus. Cette action est irréversible.',
+  'dashboard.transfer.privacy':
+    'Toute personne ayant le fichier peut importer la sélection sur ce site TREK. Partagez-le uniquement avec des personnes de confiance.',
   'dashboard.transfer.guests': 'Participants aux paiements ajoutés comme invités sans accès',
   'dashboard.transfer.pending': 'Synchronisez d’abord les modifications hors ligne de ce voyage.',
-  'dashboard.transfer.large': 'Fichier trop volumineux. Réduisez la sélection. Pièces jointes limitées à 24 Mo au total.',
+  'dashboard.transfer.large':
+    'Fichier trop volumineux. Réduisez la sélection. Pièces jointes limitées à 24 Mo au total.',
   'dashboard.transfer.stale': 'Données modifiées. Vérifiez à nouveau l’aperçu.',
-  'dashboard.transfer.failed': 'Échec du transfert. Vérifiez que le fichier est intact, provient de ce site et que le voyage vous appartient.',
+  'dashboard.transfer.failed':
+    'Échec du transfert. Vérifiez que le fichier est intact, provient de ce site et que le voyage vous appartient.',
   'dashboard.title': 'Mes voyages',
   'dashboard.subtitle.loading': 'Chargement des voyages…',
   'dashboard.subtitle.trips': '{count} voyages (archivés : {archived})',

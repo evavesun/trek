@@ -8,8 +8,10 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': '없는 항목만 추가',
   'dashboard.transfer.keep': '기존 항목과 수정 내용을 유지합니다.',
   'dashboard.transfer.replace': '모두 덮어쓰기',
-  'dashboard.transfer.warning': '가져오기 전에 포함된 항목이 삭제되고 관련 링크도 사라질 수 있으며 실행 취소할 수 없음을 이해합니다.',
-  'dashboard.transfer.privacy': '파일을 가진 누구나 이 TREK 사이트에서 선택한 데이터를 가져올 수 있습니다. 신뢰하는 사람에게만 공유하세요.',
+  'dashboard.transfer.warning':
+    '가져오기 전에 포함된 항목이 삭제되고 관련 링크도 사라질 수 있으며 실행 취소할 수 없음을 이해합니다.',
+  'dashboard.transfer.privacy':
+    '파일을 가진 누구나 이 TREK 사이트에서 선택한 데이터를 가져올 수 있습니다. 신뢰하는 사람에게만 공유하세요.',
   'dashboard.transfer.guests': '로그인할 수 없는 게스트로 추가할 정산 참여자',
   'dashboard.transfer.pending': '먼저 이 여행의 오프라인 변경 사항을 동기화하세요.',
   'dashboard.transfer.large': '파일이 너무 큽니다. 나눠서 내보내세요. 첨부 파일은 총 24 MB까지 가능합니다.',

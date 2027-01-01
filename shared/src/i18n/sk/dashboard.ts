@@ -8,8 +8,10 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': 'Pridať iba chýbajúce položky',
   'dashboard.transfer.keep': 'Existujúce položky a úpravy zostanú nezmenené.',
   'dashboard.transfer.replace': 'Nahradiť všetko',
-  'dashboard.transfer.warning': 'Rozumiem, že zahrnuté časti sa pred importom vymažú a prepojenia sa môžu odstrániť. Akciu nemožno vrátiť.',
-  'dashboard.transfer.privacy': 'Každý so súborom môže na tejto stránke TREK importovať výber. Zdieľajte ho iba s dôveryhodnými ľuďmi.',
+  'dashboard.transfer.warning':
+    'Rozumiem, že zahrnuté časti sa pred importom vymažú a prepojenia sa môžu odstrániť. Akciu nemožno vrátiť.',
+  'dashboard.transfer.privacy':
+    'Každý so súborom môže na tejto stránke TREK importovať výber. Zdieľajte ho iba s dôveryhodnými ľuďmi.',
   'dashboard.transfer.guests': 'Účastníci platieb pridaní ako hostia bez prihlásenia',
   'dashboard.transfer.pending': 'Najprv synchronizujte zmeny cesty vykonané offline.',
   'dashboard.transfer.large': 'Súbor je príliš veľký. Exportujte menej častí. Prílohy môžu mať spolu 24 MB.',

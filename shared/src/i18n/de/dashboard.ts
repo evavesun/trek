@@ -8,13 +8,16 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.append': 'Nur Fehlendes ergänzen',
   'dashboard.transfer.keep': 'Vorhandene Einträge und Änderungen bleiben erhalten.',
   'dashboard.transfer.replace': 'Alles ersetzen',
-  'dashboard.transfer.warning': 'Ich verstehe, dass die enthaltenen Bereiche vor dem Import geleert werden. Verknüpfungen können verloren gehen. Dies ist endgültig.',
-  'dashboard.transfer.privacy': 'Wer die Datei besitzt, kann die Auswahl auf dieser TREK-Seite importieren. Nur an vertraute Personen weitergeben.',
+  'dashboard.transfer.warning':
+    'Ich verstehe, dass die enthaltenen Bereiche vor dem Import geleert werden. Verknüpfungen können verloren gehen. Dies ist endgültig.',
+  'dashboard.transfer.privacy':
+    'Wer die Datei besitzt, kann die Auswahl auf dieser TREK-Seite importieren. Nur an vertraute Personen weitergeben.',
   'dashboard.transfer.guests': 'Abrechnungsteilnehmer als Gäste ohne Anmeldung',
   'dashboard.transfer.pending': 'Zuerst Offline-Änderungen dieser Reise synchronisieren.',
   'dashboard.transfer.large': 'Datei zu groß. Weniger Bereiche wählen. Anhänge insgesamt bis 24 MB.',
   'dashboard.transfer.stale': 'Daten geändert. Vorschau erneuern.',
-  'dashboard.transfer.failed': 'Übertragung fehlgeschlagen. Prüfe die Datei, ihre Herkunft von dieser Seite und dein Eigentum an der Reise.',
+  'dashboard.transfer.failed':
+    'Übertragung fehlgeschlagen. Prüfe die Datei, ihre Herkunft von dieser Seite und dein Eigentum an der Reise.',
   'dashboard.title': 'Meine Reisen',
   'dashboard.subtitle.loading': 'Reisen werden geladen...',
   'dashboard.subtitle.trips': '{count} Reisen ({archived} archiviert)',

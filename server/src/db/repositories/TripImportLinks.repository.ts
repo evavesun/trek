@@ -1,10 +1,8 @@
 import type { TripImportLinks } from '../entities/TripImportLinks.entity';
 import type { DB } from '../kysely/db';
 import { TrekRepository } from './_shared/trek-repository';
-import type { Header, SectionTable, TransferRow, TransferRows } from './_shared/trip-transfer';
+import type { Header, SectionTable, TransferInsert, TransferRows } from './_shared/trip-transfer';
 import type { TripSection } from '@trek/shared';
-
-import type { Insertable } from 'kysely';
 
 type TransferDb = Pick<DB, SectionTable | 'trips' | 'trip_import_links' | 'users' | 'trip_members'>;
 
@@ -555,10 +553,8 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
   }
 
   /** Values come from the server's fixed, authenticated projection with locally remapped foreign keys. */
-  async add(table: SectionTable, row: TransferRow, hasId: boolean): Promise<number | undefined> {
-    const query = this.db()
-      .insertInto(table)
-      .values(row as Insertable<DB[SectionTable]>);
+  async add({ table, row }: TransferInsert, hasId: boolean): Promise<number | undefined> {
+    const query = this.db().insertInto(table).values(row);
     if (hasId) {
       const result = await query.returning((eb) => eb.ref('id').as('id')).executeTakeFirstOrThrow();
       return Number(result.id);
