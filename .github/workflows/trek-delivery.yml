@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Test delivery policy
+        run: python3 -B -m unittest discover -s gcp-osaka/delivery
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
@@ -57,6 +59,8 @@ jobs:
 
   staging:
     name: Deploy staging
+    outputs:
+      owner_merge: ${{ steps.deploy.outputs.owner_merge }}
     if: github.repository == 'evavesun/trek' && github.event_name != 'pull_request' && github.ref_type == 'branch' && vars.TREK_STAGE_URL != ''
     needs: build
     runs-on: ubuntu-24.04
@@ -73,30 +77,69 @@ jobs:
         with:
           name: trek-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy and check staging
+        id: deploy
         env:
           STAGE: ${{ vars.TREK_STAGE_URL }}
         run: |
           set -euo pipefail
           token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=trek-staging" | jq -er .value)
           echo "::add-mask::$token"
-          curl --max-time 540 --fail-with-body -sS -H "Authorization: Bearer $token" -H 'Content-Type: application/gzip' --data-binary @trek.tar.gz "$STAGE/_delivery/staging"
+          receipt=$(curl --max-time 540 --fail-with-body -sS -H "Authorization: Bearer $token" -H 'Content-Type: application/gzip' --data-binary @trek.tar.gz "$STAGE/_delivery/staging")
+          # Only the gateway can issue this receipt. An old gateway or an unknown merge stays manual.
+          owner_merge=false
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 &&
+                "$receipt" == "Healthy staging $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA owner-merged" ]]; then
+            owner_merge=true
+          fi
+          echo "owner_merge=$owner_merge" >> "$GITHUB_OUTPUT"
           echo "[$GITHUB_SHA]($STAGE) · staging" >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified owner merge · $owner_merge" >> "$GITHUB_STEP_SUMMARY"
 
   production:
-    name: Owner approval and production
+    name: ${{ needs.staging.outputs.owner_merge == 'true' && github.run_attempt == '1' && 'Owner merge · automatic production' || 'Owner approval and production' }}
     if: github.repository == 'evavesun/trek' && github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: staging
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 50
     permissions:
+      actions: read
       contents: read
       id-token: write
     concurrency: trek-production
     environment:
-      name: production
+      name: ${{ needs.staging.outputs.owner_merge == 'true' && github.run_attempt == '1' && 'production-owner' || 'production' }}
       url: ${{ vars.TREK_PRODUCTION_URL }}
     steps:
-      - name: Promote the tested build after owner approval
+      - name: Require successful main tests and security scan before automatic promotion
+        if: needs.staging.outputs.owner_merge == 'true' && github.run_attempt == '1'
+        timeout-minutes: 36
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..105}; do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=100")
+            status=$(jq -er --arg sha "$GITHUB_SHA" '
+              [.workflow_runs[] | select(.head_sha == $sha and .event == "push" and .head_branch == "main")] as $runs |
+              ["test.yml", "security.yml"] | map(. as $file |
+                [$runs[] | select(.path == (".github/workflows/" + $file))] |
+                if length == 0 then "pending"
+                elif length != 1 then "ambiguous"
+                elif .[0].status != "completed" then "pending"
+                else .[0].conclusion end) |
+              if all(. == "success") then "ready"
+              elif any(. != "success" and . != "pending") then "blocked"
+              else "waiting" end' <<< "$runs")
+            case "$status" in
+              ready) exit 0 ;;
+              blocked) echo "::error::Tests or security checks did not pass for $GITHUB_SHA"; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "::error::Timed out waiting for main checks"
+          exit 1
+      - name: Promote the tested build
+        timeout-minutes: 12
         env:
           STAGE: ${{ vars.TREK_STAGE_URL }}
           GH_TOKEN: ${{ github.token }}

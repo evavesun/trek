@@ -18,15 +18,16 @@ npm run dev:team
 
 可交給 Codex 的指令範例：
 
-> 請讀取 AGENTS.md，從最新 main 建立個人分支，完成我的修改與相關測試，將分支推至 origin，對 evavesun/trek 的 main 開 PR。確認 TREK delivery 的測試站部署結果，回報測試網址、版本與待驗證項目。保留正式站審核給站主。
+> 請讀取 AGENTS.md，從最新 main 建立個人分支，完成我的修改與相關測試，將分支推至 origin，對 evavesun/trek 的 main 開 PR。確認 TREK delivery 的測試站部署結果，回報測試網址、版本與待驗證項目。請將 PR 留給站主合併，站主合併會啟動正式發布。
 
 ## 測試與發布
 
 1. 推送至本倉庫的分支後，打開 [TREK delivery](https://github.com/evavesun/trek/actions/workflows/trek-delivery.yml)。檢查建置、測試及 Deploy staging。外部 fork 提出的 PR 僅執行檢查。
 2. 成功後打開該次 staging 的 View deployment。入口帳密請私下向站主取得，進入後選用示範帳號。不要輸入正式站的密碼。測試站採用共用範例資料，每次重新部署會重設，示範模式也會定時清空資料。
 3. 測試站共用一個網址。請在 Actions 確認最新成功的提交，避免把別人的更新當作自己的測試結果。需要重新測試某個分支時，從 Run workflow 選擇分支，手動執行只會更新測試站。
-4. 在 PR 寫明功能、測試方式與風險。合併 main 後會再次建置及部署測試站，正式工作停在 production 等待 evavesun 審核。
-5. 站主在 Actions 選擇該次 main 執行紀錄，核對提交後按 Review deployments，勾選 production，點 Approve and deploy。若暫時不發布，保持待審或拒絕。過期的 main 不得發布，請審核最新版本。若需重試請選擇 Re-run all jobs，確保同一次執行有完整產物。
+4. 在 PR 寫明功能、測試方式與風險。合併到 `main` 後，GitHub 會為合併後的提交重新建置和部署測試站。
+5. **由 @evavesun 按合併**時，無論誰提出 PR，首次流程都會在確認合併紀錄、測試站健康、該提交的測試及安全掃描成功後自動發布正式站。若不想立即發布，請先保留 PR，等準備好再合併。
+6. 其他人合併、直接推送、重新執行或無法確認合併者時，仍須 @evavesun 在 Actions 選擇 Review deployments，核對 `production` 和提交後手動核准。過期版本無法發布。需要重試時選擇 Re-run all jobs。手動 Run workflow 仍只更新測試站。
 
 ## 支援的更新
 
