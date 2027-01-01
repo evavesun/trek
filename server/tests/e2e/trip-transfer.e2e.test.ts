@@ -20,6 +20,8 @@ import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter
 import { RealtimeModule } from '../../src/nest/realtime/realtime.module';
 import { StorageService } from '../../src/nest/storage/storage.service';
 import { openTrip } from '../../src/nest/trips/trip-archive';
+import { TripTransferFiles } from '../../src/nest/trips/trip-transfer-files';
+import { TripTransferService } from '../../src/nest/trips/trip-transfer.service';
 import { TripsModule } from '../../src/nest/trips/trips.module';
 import { createSnapshotTestDb } from '../helpers/db-mock';
 import { makeDayAssignment } from '../helpers/factories/itinerary';
@@ -291,6 +293,59 @@ describe('trip transfer between different accounts', () => {
     expect(booking?.id).not.toBe(reservation);
     expect(files.filter((f) => f.reservation_id === booking?.id)).toHaveLength(1);
     expect(await add(['files'])).toMatchObject({ adds: 0, skips: 2 });
+  });
+
+  it('refuses incomplete and oversize attachments before issuing an archive', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Files' })).id;
+    const key = randomUUID();
+    await insertRow(orm, TripFiles, { trip: src, filename: key, original_name: 'ticket.txt', file_size: 10 });
+    const stat = { key, size: 10, mtimeMs: 0 };
+    const chunk = Buffer.alloc(1024 * 1024);
+    const read = vi
+      .spyOn(storage, 'getStream')
+      .mockResolvedValueOnce({ stream: Readable.from([Buffer.from('short')]), stat })
+      .mockResolvedValueOnce({ stream: Readable.from(Array.from({ length: 25 }, () => chunk)), stat });
+    try {
+      await post(src, 1, 'export', { sections: ['files'] }).expect(409);
+      await post(src, 1, 'export', { sections: ['files'] }).expect(413);
+    } finally {
+      read.mockRestore();
+    }
+  });
+
+  it('blocks demo file writes and cleans up a staged copy if B edits the trip during upload', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Source files' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Receiving files' })).id;
+    const filename = randomUUID();
+    temporary.add(filename);
+    await storage.put('files', filename, Readable.from([Buffer.from('train')]));
+    await insertRow(orm, TripFiles, { trip: src, filename, original_name: 'ticket', file_size: 5 });
+    const service = app.get(TripTransferService);
+    const files = app.get(TripTransferFiles);
+    const { archive } = await service.exportTrip(src, 1, ['files', 'todos']);
+    const { receipt } = await service.preview(dst, 2, { archive, mode: 'replace' });
+    const body = { archive, mode: 'replace' as const, receipt };
+    const stage = files.stage.bind(files);
+    let copy: string | undefined;
+    const spy = vi.spyOn(files, 'stage').mockImplementationOnce(async (snapshot, ids, names) => {
+      await stage(snapshot, ids, names);
+      copy = [...names.values()][0];
+      await insertRow(orm, TodoItems, { trip: dst, name: 'Concurrent edit' });
+    });
+    try {
+      await expect(service.apply(dst, 2, body, true)).rejects.toMatchObject({ status: 403 });
+      expect(spy).not.toHaveBeenCalled();
+      await expect(service.apply(dst, 2, body, false)).rejects.toMatchObject({ status: 409 });
+      expect(spy).toHaveBeenCalledOnce();
+      if (!copy) throw new Error('No staged copy');
+      expect(await storage.exists('files', copy)).toBe(false);
+      expect(await storage.exists('files', filename)).toBe(true);
+      expect(await findRows(orm, TripFiles, { trip: dst })).toEqual([]);
+      expect(await findRow(orm, TodoItems, { trip: dst })).toMatchObject({ name: 'Concurrent edit' });
+    } finally {
+      spy.mockRestore();
+      if (copy) temporary.add(copy);
+    }
   });
 
   it('scopes packing exports and preserves the other lists during replacement', async () => {
