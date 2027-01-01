@@ -80,6 +80,12 @@ afterEach(() => {
 });
 
 describe('useDashboard', () => {
+  it('offers owned and joined trips, including archived ones, to both transfer views', async () => {
+    tripsHandler([{ ...PARIS, is_owner: 0 }, { ...TOKYO, is_owner: 1 }], [{ ...ROME, is_owner: 0 }]);
+    const { result } = await mountLoaded();
+    expect(result.current.transferTrips.map(t => t.id).sort()).toEqual([101, 102, 103]);
+  });
+
   it('FE-HOOK-DASH-001: loads trips, stats and the upcoming reservations', async () => {
     const { result } = await mountLoaded();
 

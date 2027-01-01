@@ -28,8 +28,8 @@ const dashboard: TranslationStrings = {
     'Nie można odczytać zdjęcia. Sprawdź obrazy lub połączenie z albumem i ponów eksport.',
   'dashboard.transfer.large': 'Zdjęcia i załączniki mogą mieć łącznie 24 MB. Eksportuj partiami.',
   'dashboard.transfer.stale': 'Dane się zmieniły. Sprawdź podgląd ponownie.',
-  'dashboard.transfer.failed':
-    'Transfer nie powiódł się. Sprawdź, czy plik jest kompletny, pochodzi z tej witryny i czy podróż należy do Ciebie.',
+  'dashboard.transfer.failed': 'Przenoszenie nie powiodło się. Sprawdź plik i dostęp do podróży.',
+  'dashboard.transfer.kept': 'Te dane pozostaną bez zmian, ponieważ nie masz uprawnień do ich edycji',
   'dashboard.title': 'Moje podróże',
   'dashboard.subtitle.loading': 'Ładowanie podróży...',
   'dashboard.subtitle.trips': '{count} podróży (zarchiwizowane: {archived})',

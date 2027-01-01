@@ -30,8 +30,8 @@ const dashboard: TranslationStrings = {
     'Não foi possível ler a foto. Verifique as imagens ou a conexão com o álbum e exporte novamente.',
   'dashboard.transfer.large': 'Fotos e anexos têm limite total de 24 MB. Exporte em partes.',
   'dashboard.transfer.stale': 'Dados alterados. Confira a prévia novamente.',
-  'dashboard.transfer.failed':
-    'Falha na transferência. Confira se o arquivo está intacto, veio deste site e a viagem é sua.',
+  'dashboard.transfer.failed': 'A transferência falhou. Verifique o arquivo e seu acesso à viagem.',
+  'dashboard.transfer.kept': 'Sem permissão para editar, estes dados serão mantidos',
   'dashboard.title': 'Minhas viagens',
   'dashboard.subtitle.loading': 'Carregando viagens...',
   'dashboard.subtitle.trips': '{count} viagens (arquivadas: {archived})',

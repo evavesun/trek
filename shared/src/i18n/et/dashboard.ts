@@ -27,8 +27,8 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.photoError': 'Fotot ei saa lugeda. Kontrolli pilte või albumi ühendust ja ekspordi uuesti.',
   'dashboard.transfer.large': 'Fotode ja manuste kogumaht on kuni 24 MB. Ekspordi osade kaupa.',
   'dashboard.transfer.stale': 'Andmed muutusid. Vaata eelvaadet uuesti.',
-  'dashboard.transfer.failed':
-    'Ülekanne nurjus. Kontrolli, et fail on terve, pärit sellelt saidilt ja reis kuulub sulle.',
+  'dashboard.transfer.failed': 'Ülekanne nurjus. Kontrolli faili ja oma juurdepääsu reisile.',
+  'dashboard.transfer.kept': 'Muutmisõiguseta jäävad need andmed samaks',
   'dashboard.title': 'Minu reisid',
   'dashboard.subtitle.loading': 'Reiside laadimine...',
   'dashboard.subtitle.trips': '{count} reisi ({archived} arhiveeritud)',

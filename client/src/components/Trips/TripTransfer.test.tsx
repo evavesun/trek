@@ -190,3 +190,51 @@ it('requires the code for portable files, preserves the reviewed payload and cle
     expect.any(Function)
   );
 });
+
+it('supports both transfer directions even when the only trip is shared', async () => {
+  const user = userEvent.setup();
+  const shared = buildTrip({ id: 17, title: 'Osaka', is_owner: 0 });
+  vi.mocked(tripTransferRepo.download).mockResolvedValue({ archive });
+  vi.mocked(tripTransferRepo.preview).mockResolvedValue({ ...result, keepSettings: true, keepCover: true });
+  vi.mocked(tripTransferRepo.apply).mockResolvedValue(result);
+  const refresh = vi.fn();
+  render(<TripTransfer trips={[shared]} onImported={refresh} />);
+  await user.click(button('dashboard.transfer.title'));
+  expect(screen.getByRole('option', { name: /Osaka.*dashboard.shared/ })).toBeInTheDocument();
+  await user.click(screen.getByRole('switch'));
+  await user.click(button('dayplan.export'));
+  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, expect.arrayContaining(['plan']), false, undefined);
+  await user.click(button('dashboard.transfer.title'));
+  await user.click(button('common.import'));
+  const file = new File([archive], 'trip.trek');
+  Object.defineProperty(file, 'text', { value: async () => archive });
+  await user.upload(screen.getByLabelText('common.select .trek'), file);
+  await user.click(screen.getByRole('radio', { name: /transfer.replace/ }));
+  await user.click(button('common.preview'));
+  expect(await screen.findByRole('note')).toHaveTextContent('trip.settings.title');
+  expect(screen.getByRole('note')).toHaveTextContent('dashboard.coverImage');
+  expect(button('common.import')).toBeDisabled();
+  await user.click(screen.getByRole('checkbox'));
+  await user.click(button('common.import'));
+  expect(tripTransferRepo.apply).toHaveBeenCalledWith(
+    17,
+    { archive, mode: 'replace', receipt: result.receipt },
+    expect.any(Function)
+  );
+  expect(refresh).toHaveBeenCalledOnce();
+});
+
+it('identifies the denied section without offering to apply a member import', async () => {
+  vi.mocked(tripTransferRepo.preview).mockRejectedValueOnce({
+    response: { status: 403, data: { permission: 'file_delete' } },
+  });
+  const { user } = await renderTransfer();
+  await user.click(button('common.import'));
+  const file = new File([archive], 'trip.trek');
+  Object.defineProperty(file, 'text', { value: async () => archive });
+  await user.upload(screen.getByLabelText('common.select .trek'), file);
+  await user.click(screen.getByRole('radio', { name: /transfer.replace/ }));
+  await user.click(button('common.preview'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('perm.action.file_delete');
+  expect(tripTransferRepo.apply).not.toHaveBeenCalled();
+});

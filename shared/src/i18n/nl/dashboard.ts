@@ -29,8 +29,8 @@ const dashboard: TranslationStrings = {
     'Foto onleesbaar. Controleer de afbeeldingen of de albumverbinding en exporteer opnieuw.',
   'dashboard.transfer.large': 'Foto’s en bijlagen mogen samen 24 MB zijn. Exporteer in delen.',
   'dashboard.transfer.stale': 'Gegevens gewijzigd. Bekijk het voorbeeld opnieuw.',
-  'dashboard.transfer.failed':
-    'Overdracht mislukt. Controleer of het bestand intact is, van deze site komt en de reis van jou is.',
+  'dashboard.transfer.failed': 'Overdracht mislukt. Controleer het bestand en je toegang tot deze reis.',
+  'dashboard.transfer.kept': 'Deze gegevens blijven ongewijzigd omdat je ze niet mag bewerken',
   'dashboard.title': 'Mijn reizen',
   'dashboard.subtitle.loading': 'Reizen laden...',
   'dashboard.subtitle.trips': '{count} reizen ({archived} gearchiveerd)',

@@ -29,8 +29,8 @@ const dashboard: TranslationStrings = {
     'Fotoğraf okunamadı. Resimleri veya albüm bağlantısını kontrol edip tekrar dışa aktarın.',
   'dashboard.transfer.large': 'Fotoğraflar ve ekler toplam 24 MB ile sınırlıdır. Parçalar halinde dışa aktarın.',
   'dashboard.transfer.stale': 'Veriler değişti. Tekrar önizleyin.',
-  'dashboard.transfer.failed':
-    'Aktarım başarısız. Dosyanın sağlam ve bu siteden olduğunu, gezinin size ait olduğunu doğrulayın.',
+  'dashboard.transfer.failed': 'Aktarım başarısız oldu. Dosyayı ve seyahate erişim izninizi kontrol edin.',
+  'dashboard.transfer.kept': 'Düzenleme izniniz olmadığından bu bilgiler değişmeyecek',
   'dashboard.title': 'Seyahatlerim',
   'dashboard.subtitle.loading': 'Seyahatler yükleniyor...',
   'dashboard.subtitle.trips': '{count} seyahat ({archived} arşivde)',

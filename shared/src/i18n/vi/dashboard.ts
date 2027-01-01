@@ -26,8 +26,8 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.photoError': 'Không đọc được ảnh. Kiểm tra ảnh hoặc kết nối album rồi xuất lại.',
   'dashboard.transfer.large': 'Tổng dung lượng ảnh và tệp đính kèm không quá 24 MB. Hãy xuất theo từng đợt.',
   'dashboard.transfer.stale': 'Dữ liệu đã thay đổi. Hãy xem trước lại.',
-  'dashboard.transfer.failed':
-    'Không thể chuyển. Kiểm tra xem tệp còn nguyên vẹn, đến từ trang này và bạn là chủ chuyến đi.',
+  'dashboard.transfer.failed': 'Chuyển dữ liệu không thành công. Hãy kiểm tra tệp và quyền truy cập chuyến đi.',
+  'dashboard.transfer.kept': 'Những thông tin sau sẽ được giữ nguyên vì bạn không có quyền chỉnh sửa',
   'dashboard.title': 'Chuyến đi',
   'dashboard.subtitle.loading': 'Đang tải chuyến đi...',
   'dashboard.subtitle.trips': '{count} chuyến đi ({archived} đã lưu trữ)',

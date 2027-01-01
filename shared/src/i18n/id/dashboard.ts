@@ -29,8 +29,8 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.photoError': 'Foto tidak dapat dibaca. Periksa gambar atau koneksi album lalu ekspor kembali.',
   'dashboard.transfer.large': 'Batas total foto dan lampiran adalah 24 MB. Ekspor secara bertahap.',
   'dashboard.transfer.stale': 'Data berubah. Tinjau pratinjau lagi.',
-  'dashboard.transfer.failed':
-    'Transfer gagal. Pastikan berkas utuh, berasal dari situs ini dan perjalanan milik Anda.',
+  'dashboard.transfer.failed': 'Transfer gagal. Periksa berkas dan akses Anda ke perjalanan ini.',
+  'dashboard.transfer.kept': 'Data ini tidak akan berubah karena Anda tidak memiliki izin untuk mengeditnya',
   'dashboard.title': 'Perjalananku',
   'dashboard.subtitle.loading': 'Memuat perjalanan...',
   'dashboard.subtitle.trips': '{count} perjalanan ({archived} diarsipkan)',

@@ -1,6 +1,7 @@
 import { parsePortableTrip } from '../../../src/nest/trips/portable-trip';
 import { exportArchive, openTrip, type Archive, type Target } from '../../../src/nest/trips/trip-archive';
 import { mapTicket, mapTransit, planTransfer } from '../../../src/nest/trips/trip-transfer-plan';
+import { transferRights } from '../../../src/nest/trips/trip-transfer-rights';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -246,5 +247,41 @@ describe('manual transit assignment references', () => {
     expect(
       JSON.parse(String(mapTransit('{"manual_transit":{"version":1,"from_assignment_id":2}}', () => undefined))),
     ).toEqual({ manual_transit: { version: 1, ambiguous: true } });
+  });
+});
+
+describe('transfer permission checks', () => {
+  it.each([
+    ['plan', 'day_edit'],
+    ['plan', 'place_edit'],
+    ['plan', 'reservation_edit'],
+    ['pictures', 'place_edit'],
+    ['files', 'file_upload'],
+    ['files', 'file_delete'],
+    ['money', 'budget_edit'],
+    ['notes', 'collab_edit'],
+    ['todos', 'packing_edit'],
+    ['packing', 'packing_edit'],
+    ['private', 'packing_edit'],
+  ] as const)('requires %s to respect %s before replacement', async (section, denied) => {
+    const data = source({});
+    data.sections = [section];
+    if (section === 'pictures') data.pictures = [{ id: 7, url: 'https://example.test/photo.png' }];
+    await expect(transferRights(data, 'replace', (key) => Promise.resolve(key !== denied))).rejects.toMatchObject({
+      status: 403,
+    });
+  });
+
+  it('requires reservation rights when appending bookings and checks the cover independently of places', async () => {
+    const data = source({ reservations: [{ id: 1 }] });
+    data.sections = ['plan'];
+    await expect(
+      transferRights(data, 'append', (key) => Promise.resolve(key !== 'reservation_edit')),
+    ).rejects.toMatchObject({ status: 403 });
+    data.sections = ['pictures'];
+    data.pictures = [{ id: 0, url: 'https://example.test/cover.png' }];
+    expect(await transferRights(data, 'append', (key) => Promise.resolve(key === 'trip_cover_upload'))).toMatchObject({
+      keepCover: false,
+    });
   });
 });

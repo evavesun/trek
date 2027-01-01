@@ -25,6 +25,7 @@ import { AddonsService } from '../../src/nest/addons/addons.service';
 import { DomainError } from '../../src/nest/common/domain-error';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
 import { PhotoResolverService } from '../../src/nest/memories/photo-resolver.service';
+import { PermissionsService } from '../../src/nest/permissions/permissions.service';
 import { PlacePhotoCacheService } from '../../src/nest/place-photos/place-photo-cache.service';
 import { RealtimeModule } from '../../src/nest/realtime/realtime.module';
 import { StorageService } from '../../src/nest/storage/storage.service';
@@ -387,8 +388,177 @@ describe('trip transfer between different accounts', () => {
     }
   });
 
-  it('rejects a member, unreviewed changes, forged files and stale or cross-mode previews', async () => {
-    await post(a, 3, 'export', { sections: ['plan'] }).expect(403);
+  it('lets a member transfer shared data and replace only their own private list', async () => {
+    const src = (await makeTrip(orm, 1)).id;
+    const dst = (await makeTrip(orm, 2)).id;
+    await insertRow(orm, TripMembers, { trip: src, user: 3, invitedByRef: 1 });
+    await insertRow(orm, TripMembers, { trip: dst, user: 3, invitedByRef: 2 });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Owner only', owner: 1, is_private: 1 });
+    const bag = await insertRow(orm, PackingBags, { trip: src, name: 'Cabin', user: 3 });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Camera', owner: 3, is_private: 1, bag });
+    await insertRow(orm, PackingItems, { trip: dst, name: 'Owner medicine', owner: 2, is_private: 1 });
+    await insertRow(orm, PackingItems, { trip: dst, name: 'Old bag', owner: 3, is_private: 1 });
+    await insertRow(orm, TodoItems, { trip: src, name: 'Check in' });
+    await insertRow(orm, TodoItems, { trip: dst, name: 'Old task' });
+    const exp = await post(src, 3, 'export', { sections: ['todos', 'private'], portable: true }).expect(200);
+    const decoded = await openTrip(exp.body.archive, exp.body.transferCode);
+    expect(decoded.rows.packing_items?.map((p) => p.name)).toEqual(['Camera']);
+    const body = { ...exp.body, mode: 'replace' };
+    const review = await post(dst, 3, 'preview', body).expect(200);
+    expect(review.body).toMatchObject({ removes: 2, todos: 1, packing: 1 });
+    const reviewed = { ...body, receipt: review.body.receipt };
+    await post(dst, 2, 'import', reviewed).expect(409);
+    await post(dst, 3, 'import', reviewed).expect(200);
+    expect((await findRows(orm, TodoItems, { trip: dst })).map((v) => v.name)).toEqual(['Check in']);
+    expect(await findRow(orm, PackingItems, { trip: dst, owner: 2 })).toMatchObject({ name: 'Owner medicine' });
+    expect(await findRow(orm, PackingItems, { trip: dst, owner: 3 })).toMatchObject({ name: 'Camera' });
+    expect(await findRow(orm, PackingBags, { trip: dst, name: 'Cabin' })).toMatchObject({ user_id: 3 });
+    expect(await applyTo(dst, exp.body)).toMatchObject({ packing: 1 });
+    const again = await post(dst, 3, 'preview', { ...exp.body, mode: 'append' }).expect(200);
+    expect(again.body.adds).toBe(0);
+  });
+
+  it('uses shared place links for member photo repairs, keeps protected settings and attributes uploads to the actor', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'New trip', cover_image: 'https://example.test/source.png' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Local edits', cover_image: 'https://example.test/original.png' })).id;
+    await insertRow(orm, TripMembers, { trip: src, user: 3, invitedByRef: 1 });
+    await insertRow(orm, TripMembers, { trip: dst, user: 3, invitedByRef: 2 });
+    await makePlace(orm, src, { name: 'Station', image_url: 'https://example.test/platform.png' });
+    const file = randomUUID() + '.txt';
+    temporary.add(file);
+    await storage.put('files', file, Readable.from([Buffer.from('map')]));
+    await insertRow(orm, TripFiles, {
+      trip: src,
+      filename: file,
+      original_name: 'map.txt',
+      file_size: 3,
+      mime_type: 'text/plain',
+    });
+    const original = await post(src, 1, 'export', { sections: ['plan'], portable: true }).expect(200);
+    await applyTo(dst, original.body);
+    await updateRows(orm, Places, { trip: dst }, { name: 'Edited' });
+    const photos = await post(src, 3, 'export', { sections: ['pictures', 'files'], portable: true }).expect(200);
+    const append = { ...photos.body, mode: 'append' };
+    const first = await post(dst, 3, 'preview', append).expect(200);
+    expect(first.body).toMatchObject({ keepCover: true, pictures: 1, skippedPhotos: 1 });
+    await post(dst, 3, 'import', { ...append, receipt: first.body.receipt }).expect(200);
+    const copy = required(await findRow(orm, TripFiles, { trip: dst }));
+    temporary.add(copy.filename);
+    expect(copy.uploaded_by).toBe(3);
+    expect(await findRow(orm, Places, { trip: dst })).toMatchObject({
+      name: 'Edited',
+      image_url: 'https://example.test/platform.png',
+    });
+    const payload = await post(src, 3, 'export', { sections: ['plan', 'pictures'], portable: true }).expect(200);
+    const replace = { ...payload.body, mode: 'replace' };
+    const review = await post(dst, 3, 'preview', replace).expect(200);
+    expect(review.body).toMatchObject({ keepSettings: true, keepCover: true });
+    await post(dst, 3, 'import', { ...replace, receipt: review.body.receipt }).expect(200);
+    expect(await findRow(orm, Trips, { id: dst })).toMatchObject({
+      title: 'Local edits',
+      user_id: 2,
+      cover_image: 'https://example.test/original.png',
+    });
+    expect(await findRow(orm, Places, { trip: dst })).toMatchObject({ name: 'Station' });
+    const perms = app.get(PermissionsService);
+    await perms.savePermissions({ trip_edit: 'trip_member', trip_cover_upload: 'trip_member' });
+    try {
+      const expanded = await post(dst, 3, 'preview', replace).expect(200);
+      expect(expanded.body).toMatchObject({ keepSettings: false, keepCover: false });
+      await post(dst, 3, 'import', { ...replace, receipt: expanded.body.receipt }).expect(200);
+      expect(await findRow(orm, Trips, { id: dst })).toMatchObject({
+        title: 'New trip',
+        user_id: 2,
+        cover_image: 'https://example.test/source.png',
+      });
+    } finally {
+      await perms.savePermissions({ trip_edit: 'trip_owner', trip_cover_upload: 'trip_owner' });
+    }
+  });
+
+  it('checks each permission at preview and import, including revocation and empty replacements', async () => {
+    const src = (await makeTrip(orm, 1)).id;
+    const dst = (await makeTrip(orm, 2)).id;
+    await insertRow(orm, TripMembers, { trip: dst, user: 3, invitedByRef: 2 });
+    await insertRow(orm, TodoItems, { trip: dst, name: 'Keep' });
+    const exp = await post(src, 1, 'export', { sections: ['todos', 'files'] }).expect(200);
+    const body = { ...exp.body, mode: 'replace' };
+    await post(dst, 1, 'preview', body).expect(404);
+    const preview = await post(dst, 3, 'preview', body).expect(200);
+    const reviewed = { ...body, receipt: preview.body.receipt };
+    const perms = app.get(PermissionsService);
+    await perms.savePermissions({ file_delete: 'trip_owner' });
+    try {
+      await post(dst, 3, 'preview', { ...body, mode: 'append' }).expect(200);
+      expect((await post(dst, 3, 'preview', body).expect(403)).body.permission).toBe('file_delete');
+      await post(dst, 3, 'import', reviewed).expect(403);
+    } finally {
+      await perms.savePermissions({ file_delete: 'trip_member' });
+    }
+    // Revoke access after the first check and before the write transaction.
+    const revoke = vi.spyOn(app.get(TripTransferFiles), 'stage').mockImplementationOnce(async () => {
+      await deleteRows(orm, TripMembers, { trip: dst, user: 3 });
+    });
+    try {
+      await post(dst, 3, 'import', reviewed).expect(404);
+      expect(revoke).toHaveBeenCalledOnce();
+    } finally {
+      revoke.mockRestore();
+    }
+    await post(dst, 3, 'preview', body).expect(404);
+    await post(dst, 3, 'import', reviewed).expect(404);
+    await post(dst, 3, 'export', { sections: ['todos'] }).expect(404);
+    expect(await findRow(orm, TodoItems, { trip: dst })).toMatchObject({ name: 'Keep' });
+  });
+
+  it('does not grant guest creation via a member budget import', async () => {
+    const src = (await makeTrip(orm, 1)).id;
+    const dst = (await makeTrip(orm, 2)).id;
+    await insertRow(orm, TripMembers, { trip: dst, user: 3, invitedByRef: 2 });
+    await insertRow(orm, BudgetItems, { trip: src, name: 'Tickets', total_price: 30, paidByUser: 1 });
+    const data = await post(src, 1, 'export', { sections: ['money'], portable: true }).expect(200);
+    const body = { ...data.body, mode: 'append' };
+    expect((await post(dst, 3, 'preview', body).expect(403)).body.permission).toBe('add_guest');
+    await post(dst, 3, 'import', { ...body, receipt: '0'.repeat(64) }).expect(403);
+    expect(await findRows(orm, TripMembers, { trip: dst })).toHaveLength(1);
+    expect(await findRows(orm, BudgetItems, { trip: dst })).toHaveLength(0);
+  });
+
+  it('keeps album imports and later exports in each importing account', async () => {
+    const src = (await makeTrip(orm, 1)).id;
+    const dst = (await makeTrip(orm, 2)).id;
+    await insertRow(orm, TripMembers, { trip: dst, user: 3, invitedByRef: 2 });
+    const photo = await insertRow(orm, TrekPhotos, {
+      provider: 'local',
+      file_path: 'journey/' + (await seedImage('journey')),
+    });
+    await insertRow(orm, TripPhotos, { trip: src, user: 1, photo });
+    const enabled = vi.spyOn(app.get(AddonsService), 'isAddonEnabled').mockResolvedValue(true);
+    try {
+      const exp = await post(src, 1, 'export', { sections: ['album'], portable: true }).expect(200);
+      const body = { ...exp.body, mode: 'append' };
+      const first = await post(dst, 3, 'preview', body).expect(200);
+      await post(dst, 3, 'import', { ...body, receipt: first.body.receipt }).expect(200);
+      const owner = await post(dst, 2, 'export', { sections: ['album'] }).expect(200);
+      expect((await openTrip(owner.body.archive)).album).toHaveLength(0);
+      expect(await applyTo(dst, exp.body)).toMatchObject({ album: 1 });
+      const member = await post(dst, 3, 'export', { sections: ['album'] }).expect(200);
+      expect((await openTrip(member.body.archive)).album).toHaveLength(1);
+      const repeat = await post(dst, 3, 'preview', body).expect(200);
+      expect(repeat.body).toMatchObject({ album: 0, skippedPhotos: 1 });
+      expect(await findRows(orm, JourneyTrips, { trip: dst })).toHaveLength(2);
+      await inOrder(await findRows(orm, JourneyTrips, { trip: dst }), async (link) => {
+        const row = required(await findRow(orm, JourneyPhotos, { journey: link.journey_id }));
+        const image = required(await findRow(orm, TrekPhotos, { id: row.photo_id }));
+        expect(await readImage('journey', required(image.file_path))).toBe(pixel);
+      });
+    } finally {
+      enabled.mockRestore();
+    }
+  });
+
+  it('rejects outsiders, unreviewed changes, forged files and stale or cross-mode previews', async () => {
+    await post(a, 3, 'export', { sections: ['plan'] }).expect(200);
     await post(a, 2, 'export', { sections: ['plan'] }).expect(404);
     await post(a, 1, 'export', { sections: [] }).expect(400);
     const exp = await post(a, 1, 'export', { sections: ['todos'] }).expect(200);

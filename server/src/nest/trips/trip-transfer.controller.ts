@@ -4,7 +4,7 @@ import { CurrentUser } from '../auth-core/current-user.decorator';
 import { JwtAuthGuard } from '../auth-core/jwt-auth.guard';
 import { isDemoWriteBlocked } from '../common/demo-write';
 import { ResponseContract } from '../common/response-contract';
-import { TripOwnerGuard } from '../permissions/trip-owner.guard';
+import { TripAccessGuard } from '../permissions/trip-access.guard';
 import { TripTransferService } from './trip-transfer.service';
 import { TripsService } from './trips.service';
 import { Body, Controller, Header, Headers, HttpCode, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
@@ -23,7 +23,7 @@ export class TripPreviewDto extends createZodDto(tripPreviewRequestSchema) {}
 export class TripImportDto extends createZodDto(tripImportRequestSchema) {}
 
 @Controller('api/trips/:tripId/transfer')
-@UseGuards(JwtAuthGuard, TripOwnerGuard)
+@UseGuards(JwtAuthGuard, TripAccessGuard)
 export class TripTransferController {
   constructor(
     private readonly transfers: TripTransferService,
@@ -44,7 +44,7 @@ export class TripTransferController {
   @Header('Cache-Control', 'no-store')
   @ResponseContract(tripPreviewResponseSchema)
   preview(@CurrentUser() user: User, @Param('tripId', ParseIntPipe) id: number, @Body() body: TripPreviewDto) {
-    return this.transfers.preview(id, user.id, body);
+    return this.transfers.preview(id, user.id, body, user.role);
   }
 
   @Post('import')
@@ -56,7 +56,7 @@ export class TripTransferController {
     @Body() body: TripImportDto,
     @Headers('x-socket-id') socketId?: string,
   ) {
-    const result = await this.transfers.apply(id, user.id, body, isDemoWriteBlocked(this.env, user.email));
+    const result = await this.transfers.apply(id, user.id, body, isDemoWriteBlocked(this.env, user.email), user.role);
     const trip = await this.trips.get(id, user.id);
     if (trip) this.trips.broadcast(String(id), 'trip:updated', { trip, imported: true }, socketId);
     return result;

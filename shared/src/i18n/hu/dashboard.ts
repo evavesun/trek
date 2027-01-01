@@ -31,8 +31,8 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.large':
     'A fotók és mellékletek együtt legfeljebb 24 MB méretűek lehetnek. Exportálj több részletben.',
   'dashboard.transfer.stale': 'Az adatok módosultak. Nézze meg újra az előnézetet.',
-  'dashboard.transfer.failed':
-    'Az átvitel sikertelen. Ellenőrizze, hogy a fájl ép, erről a webhelyről származik és az utazás az Öné.',
+  'dashboard.transfer.failed': 'Az átvitel sikertelen. Ellenőrizd a fájlt és az utazáshoz való hozzáférésedet.',
+  'dashboard.transfer.kept': 'Ezek az adatok szerkesztési jogosultság hiányában változatlanok maradnak',
   'dashboard.title': 'Utazásaim',
   'dashboard.subtitle.loading': 'Utazások betöltése...',
   'dashboard.subtitle.trips': '{count} utazás ({archived} archivált)',

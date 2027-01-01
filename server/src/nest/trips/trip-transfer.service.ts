@@ -1,7 +1,7 @@
 import { TripImportLinks } from '../../db/entities/TripImportLinks.entity';
 import type { TripImportLinksRepository } from '../../db/repositories/TripImportLinks.repository';
 import { TRANSFER_TABLES, transferInsert } from '../../db/repositories/_shared/trip-transfer';
-import { DomainError } from '../common/domain-error';
+import { DomainError, forbidden } from '../common/domain-error';
 import { legacyBoundIntegerText } from '../common/row-id';
 import { UnitOfWork } from '../database/unit-of-work';
 import { TripMembersService } from '../trip-members/trip-members.service';
@@ -9,12 +9,15 @@ import { exportArchive, inOrder, openTrip, reviewKey, type Archive, type Target 
 import { TripTransferFiles } from './trip-transfer-files';
 import { TripTransferPhotos, PhotoStage, albumKey } from './trip-transfer-photos';
 import { mapTicket, mapTransit, paymentActors, planTransfer, type Plan } from './trip-transfer-plan';
+import { transferRights } from './trip-transfer-rights';
+import { TripsService } from './trips.service';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
 import type {
   TripImportRequest,
   TripPreviewRequest,
   TripSection,
+  TripTransferMode,
   TripTransferPreview,
   TripPhotoRange,
 } from '@trek/shared';
@@ -27,17 +30,21 @@ export class TripTransferService {
     private readonly files: TripTransferFiles,
     private readonly photos: TripTransferPhotos,
     private readonly members: TripMembersService,
+    private readonly trips: TripsService,
   ) {}
 
-  private async header(id: number, owner: number) {
+  private async access(id: number, actor: number) {
+    const trip = await this.trips.canAccessTrip(id, actor);
+    if (!trip) throw new DomainError(404, 'Trip not found');
+    const owner = trip.user_id;
     const header = await this.repo.header(id, owner);
     if (!header) throw new DomainError(404, 'Trip not found');
-    return header;
+    return { header, owner, member: actor === owner ? undefined : actor };
   }
 
-  async exportTrip(id: number, owner: number, sections: TripSection[], portable = false, range?: TripPhotoRange) {
-    const { snapshot, selection } = await this.uow.transactional(async () => {
-      const header = await this.header(id, owner);
+  async exportTrip(id: number, actor: number, sections: TripSection[], portable = false, range?: TripPhotoRange) {
+    const { snapshot, selection, owner } = await this.uow.transactional(async () => {
+      const { header, owner } = await this.access(id, actor);
       if (!sections.includes('plan')) {
         Object.assign(header, {
           description: null,
@@ -47,7 +54,7 @@ export class TripTransferService {
           reminder_days: null,
         });
       }
-      const rows = await this.repo.readRows(id, owner, new Set(sections), false);
+      const rows = await this.repo.readRows(id, actor, new Set(sections), false);
       const actors = new Set<number>();
       for (const table of TRANSFER_TABLES)
         for (const row of rows[table] ?? []) {
@@ -64,33 +71,48 @@ export class TripTransferService {
             .map((p) => ({ id: p.id, name: (p.display_name || p.username).slice(0, 50) }))
         : [];
       const snapshot: Archive = { header, sections, rows, people, contents: {} };
-      return { snapshot, selection: await this.photos.select(id, owner, sections, range) };
+      return { snapshot, owner, selection: await this.photos.select(id, actor, sections, range) };
     });
     const total = await this.files.collect(snapshot);
-    await this.photos.collect(snapshot, owner, total, selection);
+    await this.photos.collect(snapshot, actor, total, selection);
+    // Keep the same source identity for shared rows when another member supplies missing photos.
     return exportArchive(snapshot, owner, portable);
   }
 
-  private async target(id: number, owner: number, source: Archive): Promise<Target> {
-    const header = await this.header(id, owner);
-    const rows = await this.repo.readRows(id, owner, new Set(source.sections), true);
+  private async target(
+    id: number,
+    actor: number,
+    source: Archive,
+    mode: TripTransferMode,
+    role: string,
+  ): Promise<Target> {
+    const { header, owner, member } = await this.access(id, actor);
+    const rights = await transferRights(source, mode, (key) =>
+      this.trips.can(key, role, owner, actor, member !== undefined),
+    );
+    const rows = await this.repo.readRows(id, actor, new Set(source.sections), true);
     const members = (await this.repo.people(id, owner)).map((p) => p.id);
     const links = await this.repo.links(id);
     const cover = source.pictures ? await this.repo.cover(id) : undefined;
-    const mapped = source.album?.length ? links.find((l) => l.source_key === albumKey(source))?.target_id : undefined;
-    const gallery = mapped ? await this.repo.privateAlbum(id, owner, mapped) : undefined;
-    return { header, owner, rows, members, links, cover, gallery };
+    const mapped = source.album?.length
+      ? links.find((l) => l.source_key === albumKey(source, member))?.target_id
+      : undefined;
+    const gallery = mapped ? await this.repo.privateAlbum(id, actor, mapped) : undefined;
+    return { header, owner, member, ...rights, rows, members, links, cover, gallery };
   }
 
-  private async prepare(id: number, owner: number, body: TripPreviewRequest) {
+  private async prepare(id: number, actor: number, body: TripPreviewRequest, role: string) {
     const source = await openTrip(body.archive, body.transferCode);
     if (source.origin) await this.files.validatePortable(source);
-    const target = await this.uow.transactional(() => this.target(id, owner, source));
+    const target = await this.uow.transactional(() => this.target(id, actor, source, body.mode, role));
     const files =
       body.mode === 'append' && source.rows.trip_files?.length && target.rows.trip_files?.length
         ? await this.files.fingerprints(source, target)
         : undefined;
     const plan = planTransfer(source, target, body.mode, files);
+    // Guest creation remains owner-only, just like the trip member endpoints.
+    if (target.member !== undefined && plan.guests.length)
+      throw forbidden('Only the owner can create payment guests', { permission: 'add_guest' });
     const photos = await this.photos.plan(source, target, plan, body.mode);
     const receipt = reviewKey(target, body.archive, body.mode);
     const { rows } = source;
@@ -107,6 +129,8 @@ export class TripTransferService {
       pictures: photos.pictures.length,
       album: photos.album.length,
       skippedPhotos: photos.skipped,
+      keepSettings: target.keepSettings,
+      keepCover: target.keepCover,
       guests: plan.guests.length,
       days: rows.days?.length ?? 0,
       places: rows.places?.length ?? 0,
@@ -123,12 +147,12 @@ export class TripTransferService {
     return { source, plan, preview, photos };
   }
 
-  async preview(id: number, owner: number, body: TripPreviewRequest) {
-    return (await this.prepare(id, owner, body)).preview;
+  async preview(id: number, actor: number, body: TripPreviewRequest, role = 'user') {
+    return (await this.prepare(id, actor, body, role)).preview;
   }
 
-  async apply(id: number, owner: number, body: TripImportRequest, uploadsBlocked: boolean) {
-    const { source, plan, preview, photos } = await this.prepare(id, owner, body);
+  async apply(id: number, actor: number, body: TripImportRequest, uploadsBlocked: boolean, role = 'user') {
+    const { source, plan, preview, photos } = await this.prepare(id, actor, body, role);
     const stale = () => new DomainError(409, 'Trip changed. Preview again.');
     if (preview.receipt !== body.receipt) throw stale();
     if (uploadsBlocked && (plan.files.size || photos.uploads))
@@ -139,13 +163,20 @@ export class TripTransferService {
       await this.files.stage(source, plan.files, names);
       await this.photos.stage(photos, stage);
       await this.uow.transactional(async () => {
-        const target = await this.target(id, owner, source);
+        const target = await this.target(id, actor, source, body.mode, role);
         if (reviewKey(target, body.archive, body.mode) !== body.receipt) throw stale();
         if (body.mode === 'replace') {
-          await this.repo.clearSelected(id, owner, new Set(source.sections), source.header, new Date().toISOString());
+          await this.repo.clearSelected(
+            id,
+            actor,
+            new Set(source.sections),
+            source.header,
+            new Date().toISOString(),
+            target.keepSettings ? null : target.owner,
+          );
         }
-        const resolve = await this.insert(id, owner, plan, names);
-        await this.photos.save(source, id, owner, photos, stage, resolve);
+        const resolve = await this.insert(id, target.owner, plan, names);
+        await this.photos.save(source, id, actor, photos, stage, resolve);
       });
     } catch (error) {
       await Promise.all([this.files.discard(names), stage.discard()]);
