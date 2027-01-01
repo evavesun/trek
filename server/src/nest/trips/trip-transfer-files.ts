@@ -1,6 +1,8 @@
 import { DomainError } from '../common/domain-error';
+import { AllowedFileTypesService } from '../files/allowed-file-types.service';
+import { isUploadTypeAllowed, MAX_FILE_SIZE } from '../files/files.constants';
 import { StorageService } from '../storage/storage.service';
-import { inOrder, tooLarge, type Archive, type Target } from './trip-archive';
+import { inOrder, sourceNamespace, tooLarge, type Archive, type Target } from './trip-archive';
 import { Injectable } from '@nestjs/common';
 
 import { createHash, randomUUID } from 'node:crypto';
@@ -9,7 +11,33 @@ import { Readable } from 'node:stream';
 
 @Injectable()
 export class TripTransferFiles {
-  constructor(private readonly storage: StorageService) {}
+  constructor(
+    private readonly storage: StorageService,
+    private readonly allowed: AllowedFileTypesService,
+  ) {}
+
+  async validatePortable(source: Archive) {
+    const files = source.rows.trip_files ?? [];
+    if (!files.length) return;
+    const allowed = await this.allowed.get();
+    let total = 0;
+    for (const file of files) {
+      const size = Number(file.file_size);
+      total += size;
+      if (size > MAX_FILE_SIZE || total > 24 * 1024 * 1024) tooLarge();
+      const name = String(file.original_name);
+      const mime = String(file.mime_type ?? 'application/octet-stream').toLowerCase();
+      if (
+        !isUploadTypeAllowed(name, mime, allowed) ||
+        /^(?:text\/html|application\/(?:xml|xhtml\+xml|javascript))$/.test(mime)
+      )
+        throw new DomainError(400, 'Unsupported attachment type');
+      const data = source.contents[String(file.id)];
+      const bytes = Buffer.from(data, 'base64');
+      if (bytes.length !== size || bytes.toString('base64') !== data)
+        throw new DomainError(400, 'Incomplete attachment');
+    }
+  }
 
   async collect(snapshot: Archive) {
     let total = 0;
@@ -41,7 +69,7 @@ export class TripTransferFiles {
     const previous = new Map(target.links.map((link) => [link.source_key, link.target_id]));
     const ids = new Set(target.rows.trip_files?.map((file) => Number(file.id)));
     for (const file of source.rows.trip_files ?? []) {
-      const prior = previous.get([source.header.id, 'trip_files', file.id].join('/'));
+      const prior = previous.get([sourceNamespace(source), 'trip_files', file.id].join('/'));
       if (prior && ids.has(prior)) continue;
       const bytes = Buffer.from(source.contents[String(file.id)] ?? '', 'base64');
       incoming.set(Number(file.id), createHash('sha256').update(bytes).digest('hex'));

@@ -63,15 +63,16 @@ it('lets a new owner create a destination before importing', async () => {
   expect(tripTransferRepo.apply).not.toHaveBeenCalled();
 });
 it('keeps personal sections opt-in and offers exporting everything', async () => {
-  vi.mocked(tripTransferRepo.download).mockResolvedValue(archive);
+  vi.mocked(tripTransferRepo.download).mockResolvedValue({ archive });
   const { user } = await renderTransfer();
   expect(screen.getByRole('checkbox', { name: /transfer.files/ })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: /costs.payment/ })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: /browser.private/ })).not.toBeChecked();
+  await user.click(screen.getByRole('switch'));
   await user.click(button('common.selectAll'));
   expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(TRIP_SECTIONS.length);
   await user.click(button('dayplan.export'));
-  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, [...TRIP_SECTIONS]);
+  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, [...TRIP_SECTIONS], false);
   expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'Osaka.trek');
 });
 it('requires a mode, previews the selected target, and needs a second confirmation to replace', async () => {
@@ -111,4 +112,57 @@ it('allows cancelling the append preview without writing', async () => {
   await user.click(button('common.back'));
   await user.click(button('common.cancel'));
   expect(tripTransferRepo.apply).not.toHaveBeenCalled();
+});
+
+it('downloads a portable file by default and offers the separate transfer code until the dialog closes', async () => {
+  const portable = 'TREK-TRIP-2.' + 'x'.repeat(70);
+  const transferCode = 'k'.repeat(43);
+  vi.mocked(tripTransferRepo.download).mockResolvedValue({ archive: portable, transferCode });
+  const { user } = await renderTransfer();
+  expect(screen.getByRole('switch')).toBeChecked();
+  await user.click(button('dayplan.export'));
+  expect(tripTransferRepo.download).toHaveBeenCalledWith(17, ['plan', 'notes', 'packing', 'todos'], true);
+  expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'Osaka.trek');
+  expect(await screen.findByDisplayValue(transferCode)).toBeInTheDocument();
+  await user.click(button('common.copy'));
+  expect(await navigator.clipboard.readText()).toBe(transferCode);
+  await user.click(button('common.close'));
+  expect(screen.queryByDisplayValue(transferCode)).not.toBeInTheDocument();
+});
+
+it('requires the code for portable files, preserves the reviewed payload and clears it on file change', async () => {
+  const { user, refresh } = await renderTransfer();
+  vi.mocked(tripTransferRepo.preview).mockResolvedValue({ ...result, mode: 'append', removes: 0 });
+  vi.mocked(tripTransferRepo.apply).mockResolvedValue(result);
+  await user.click(button('common.import'));
+  const archive = 'TREK-TRIP-2.' + 'a'.repeat(70);
+  const transferCode = 'x'.repeat(43);
+  const file = new File([archive], 'cross.trek');
+  Object.defineProperty(file, 'text', { value: async () => archive });
+  await user.upload(screen.getByLabelText('common.select .trek'), file);
+  await user.click(screen.getByRole('radio', { name: /transfer.append/ }));
+  expect(button('common.preview')).toBeDisabled();
+  const code = await screen.findByLabelText('dashboard.transfer.code');
+  await user.type(code, 'short');
+  await user.click(button('common.preview'));
+  expect(await screen.findByText('dashboard.transfer.invalidCode')).toBeInTheDocument();
+  expect(tripTransferRepo.preview).not.toHaveBeenCalled();
+  await user.clear(code);
+  await user.type(code, transferCode);
+  const next = new File([archive], 'new.trek');
+  Object.defineProperty(next, 'text', { value: async () => archive });
+  await user.upload(screen.getByLabelText('common.select .trek'), next);
+  expect(await screen.findByLabelText('dashboard.transfer.code')).toHaveValue('');
+  await user.type(screen.getByLabelText('dashboard.transfer.code'), transferCode);
+  await user.click(button('common.preview'));
+  await screen.findByText('Osaka · #17');
+  const payload = { archive, mode: 'append', transferCode };
+  expect(tripTransferRepo.preview).toHaveBeenCalledWith(17, payload);
+  await user.click(button('common.import'));
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+  expect(tripTransferRepo.apply).toHaveBeenCalledWith(
+    17,
+    { ...payload, receipt: result.receipt },
+    expect.any(Function)
+  );
 });

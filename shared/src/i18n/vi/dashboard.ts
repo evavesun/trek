@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Xuất sang máy chủ khác',
+  'dashboard.transfer.code': 'Mã chuyển',
+  'dashboard.transfer.share': 'Cần cả tệp và mã để nhập. Hãy lưu mã trước khi đóng và gửi mã riêng với tệp.',
+  'dashboard.transfer.invalidCode': 'Không đọc được tệp. Kiểm tra mã và loại tệp đính kèm mà máy chủ đích cho phép.',
   'dashboard.transfer.title': 'Xuất hoặc nhập chuyến đi',
   'dashboard.transfer.plan': 'Cài đặt, kế hoạch hằng ngày, địa điểm, tour, chỗ ở, ghi chú và đặt vé đi lại',
   'dashboard.transfer.files': 'Bản sao độc lập của tệp đính kèm',

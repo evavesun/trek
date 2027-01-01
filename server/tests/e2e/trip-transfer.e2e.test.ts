@@ -19,7 +19,7 @@ import { DomainError } from '../../src/nest/common/domain-error';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
 import { RealtimeModule } from '../../src/nest/realtime/realtime.module';
 import { StorageService } from '../../src/nest/storage/storage.service';
-import { openTrip } from '../../src/nest/trips/trip-archive';
+import { openTrip, sealTrip } from '../../src/nest/trips/trip-archive';
 import { TripTransferFiles } from '../../src/nest/trips/trip-transfer-files';
 import { TripTransferService } from '../../src/nest/trips/trip-transfer.service';
 import { TripsModule } from '../../src/nest/trips/trips.module';
@@ -29,6 +29,7 @@ import { makePlace } from '../helpers/factories/places';
 import { deleteRows, findRow, findRows, insertRow, updateRows } from '../helpers/factories/rows';
 import { makeTrip, makeDay } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
+import { overrideTestConfig } from '../helpers/test-config';
 import { createTestMikroOrmModule, createTestOrm, type TestOrm } from '../helpers/test-orm';
 import { TestUnitOfWorkModule } from '../helpers/test-uow';
 import { sessionCookie } from './harness';
@@ -400,6 +401,106 @@ describe('trip transfer between different accounts', () => {
       fail.mockRestore();
     }
     expect((await findRows(orm, TodoItems, { trip: dst })).map((t) => t.name)).toEqual(['Keep me']);
+  });
+
+  it('moves the selected trip across installations and keeps foreign ids separate on later exports', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Local trip' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Cloud trip' })).id;
+    await insertRow(orm, TripMembers, { trip: dst, user: 1, invitedByRef: 2 });
+    const day = await makeDay(orm, src, { title: 'Arrival' });
+    const place = await makePlace(orm, src, { name: 'Port', lat: 35, lng: 135 });
+    await insertRow(orm, Tours, { place: place.id, tourTypeRef: 'hike' });
+    await makeDayAssignment(orm, day.id, place.id);
+    await insertRow(orm, DayNotes, { trip: src, day: day.id, text: 'Exit 3' });
+    const booking = await insertRow(orm, Reservations, { trip: src, day: day.id, title: 'Express', type: 'train' });
+    await insertRow(orm, BudgetItems, { trip: src, name: 'Train', total_price: 40, paidByUser: 1 });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Passport', owner: 1, is_private: 1 });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Adapter' });
+    const task = await insertRow(orm, TodoItems, { trip: src, name: 'Buy tickets' });
+    const filename = randomUUID() + '.txt';
+    temporary.add(filename);
+    await storage.put('files', filename, Readable.from([Buffer.from('train')]));
+    await insertRow(orm, TripFiles, {
+      trip: src,
+      filename,
+      original_name: 'ticket.txt',
+      mime_type: 'text/plain',
+      file_size: 5,
+      reservation: booking,
+    });
+    const send = async () => {
+      const response = await post(src, 1, 'export', { sections: TRIP_SECTIONS, portable: true }).expect(200);
+      return { archive: String(response.body.archive), transferCode: String(response.body.transferCode) };
+    };
+    const first = await send();
+    const legacy = await post(src, 1, 'export', { sections: ['todos'] }).expect(200);
+    expect(first.archive).toMatch(/^TREK-TRIP-2\./);
+    expect(first.transferCode).toHaveLength(43);
+    expect(first.archive).not.toContain(first.transferCode);
+    const snapshot = await openTrip(first.archive, first.transferCode);
+    await updateRows(orm, TodoItems, { id: task }, { name: 'Renamed at source' });
+    await insertRow(orm, TodoItems, { trip: src, name: 'Check in' });
+    const later = await send();
+    expect(later.transferCode).not.toBe(first.transferCode);
+    const restore = overrideTestConfig({ ENCRYPTION_KEY: randomUUID() });
+    try {
+      const otherHost = await send();
+      const body = { ...first, mode: 'replace' };
+      await post(dst, 2, 'preview', { archive: legacy.body.archive, mode: 'append' }).expect(400);
+      await post(dst, 2, 'preview', { archive: first.archive, mode: 'append' }).expect(400);
+      await post(dst, 2, 'preview', { ...body, transferCode: later.transferCode }).expect(400);
+      await post(dst, 2, 'preview', { ...body, archive: first.archive + 'a' }).expect(400);
+      await post(dst, 1, 'preview', body).expect(403);
+      const preview = await post(dst, 2, 'preview', body).expect(200);
+      expect(preview.body).toMatchObject({ guests: 1, packing: 2, files: 1, tours: 1, notes: 1, reservations: 1 });
+      const reviewed = { ...body, receipt: preview.body.receipt };
+      await post(dst, 2, 'import', { ...reviewed, transferCode: later.transferCode }).expect(400);
+      await post(dst, 2, 'import', { ...reviewed, ...later }).expect(409);
+      await post(dst, 2, 'import', reviewed).expect(200);
+      expect((await findRow(orm, BudgetItems, { trip: dst }))?.paid_by_user_id).toBeGreaterThan(3);
+      expect(await findRow(orm, PackingItems, { trip: dst, is_private: 1 })).toMatchObject({ owner_id: 2 });
+      const copied = await findRow(orm, TripFiles, { trip: dst });
+      if (!copied) throw new Error('Missing portable attachment');
+      temporary.add(copied.filename);
+      expect(copied.reservation_id).toBe((await findRow(orm, Reservations, { trip: dst }))?.id);
+      const download = await request(server)
+        .get('/api/trips/' + dst + '/files/' + copied.id + '/download')
+        .set('Cookie', sessionCookie(2))
+        .expect(200);
+      expect(download.text ?? Buffer.from(download.body as Uint8Array).toString()).toBe('train');
+      await updateRows(orm, TodoItems, { trip: dst }, { name: 'Edited on cloud' });
+      const next = { ...later, mode: 'append' };
+      const plan = await post(dst, 2, 'preview', next).expect(200);
+      expect(plan.body).toMatchObject({ adds: 1, guests: 0, removes: 0 });
+      await post(dst, 2, 'import', { ...next, receipt: plan.body.receipt }).expect(200);
+      expect((await findRows(orm, TodoItems, { trip: dst })).map((r) => r.name).sort()).toEqual([
+        'Check in',
+        'Edited on cloud',
+      ]);
+      expect((await post(dst, 2, 'preview', next).expect(200)).body.adds).toBe(0);
+      // Another installation using the same row numbers has no mapping to the renamed task.
+      expect((await post(dst, 2, 'preview', { ...otherHost, mode: 'append' }).expect(200)).body.adds).toBeGreaterThan(
+        0,
+      );
+
+      const file = snapshot.rows.trip_files?.[0];
+      if (!file) throw new Error('Missing file');
+      const reject = async () => {
+        const archive = await sealTrip(snapshot, first.transferCode);
+        await post(dst, 2, 'preview', { ...body, archive }).expect(400);
+      };
+      file.original_name = 'unsafe.html';
+      await reject();
+      file.original_name = 'safe.txt';
+      file.file_size = 4;
+      await reject();
+      file.file_size = 5;
+      file.filename = 'private';
+      await reject();
+      expect(await findRows(orm, TodoItems, { trip: dst })).toHaveLength(2);
+    } finally {
+      restore();
+    }
   });
 
   it('adds only missing items across later exports regardless of renames on both sides', async () => {

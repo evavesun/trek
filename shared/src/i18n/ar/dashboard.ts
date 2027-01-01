@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'تصدير إلى خادم آخر',
+  'dashboard.transfer.code': 'رمز النقل',
+  'dashboard.transfer.share': 'يتطلب الاستيراد الملف والرمز. احفظ الرمز قبل الإغلاق وأرسله بشكل منفصل عن الملف.',
+  'dashboard.transfer.invalidCode': 'تعذرت قراءة الملف. تحقق من رمز النقل وأنواع المرفقات المسموح بها في الوجهة.',
   'dashboard.transfer.title': 'تصدير رحلة أو استيرادها',
   'dashboard.transfer.plan': 'إعدادات الرحلة والخطط اليومية والأماكن والجولات والإقامة والملاحظات وحجوزات النقل',
   'dashboard.transfer.files': 'نسخ مستقلة من المرفقات',

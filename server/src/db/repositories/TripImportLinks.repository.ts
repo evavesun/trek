@@ -552,7 +552,7 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
       .execute();
   }
 
-  /** Values come from the server's fixed, authenticated projection with locally remapped foreign keys. */
+  /** Values come from the checked export projection with locally remapped foreign keys. */
   async add({ table, row }: TransferInsert, hasId: boolean): Promise<number | undefined> {
     const query = this.db().insertInto(table).values(row);
     if (hasId) {

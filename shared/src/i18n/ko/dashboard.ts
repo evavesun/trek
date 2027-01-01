@@ -1,6 +1,12 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': '다른 서버로 내보내기',
+  'dashboard.transfer.code': '전송 코드',
+  'dashboard.transfer.share':
+    '가져오려면 파일과 코드가 모두 필요합니다. 창을 닫기 전에 코드를 저장하고 파일과 별도로 보내세요.',
+  'dashboard.transfer.invalidCode':
+    '파일을 읽을 수 없습니다. 전송 코드와 대상 서버에서 허용하는 첨부 파일 형식을 확인하세요.',
   'dashboard.transfer.title': '여행 내보내기 및 가져오기',
   'dashboard.transfer.plan': '여행 설정, 일별 계획, 장소, 투어, 숙소, 메모 및 교통 예약',
   'dashboard.transfer.files': '첨부 파일의 독립 사본',

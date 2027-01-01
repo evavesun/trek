@@ -44,7 +44,7 @@ export type TransferInsert = {
   [K in SectionTable]: { table: K; row: Insertable<DB[K]> };
 }[SectionTable];
 
-/** The server's own export projection has been authenticated and all foreign keys resolved.
+/** The export projection has been validated and all foreign keys resolved.
  * The destination database must allocate any new primary key. */
 export function transferInsert(table: SectionTable, row: TransferRow): TransferInsert {
   if (!Object.keys(row).length || 'id' in row) throw new Error('Invalid trip insert');

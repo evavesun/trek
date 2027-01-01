@@ -8,6 +8,7 @@ import { BudgetModule } from '../budget/budget.module';
 import { CalendarModule } from '../calendar/calendar.module';
 import { CollabModule } from '../collab/collab.module';
 import { DaysModule } from '../days/days.module';
+import { AllowedFileTypesModule } from '../files/allowed-file-types.module';
 import { FilesModule } from '../files/files.module';
 import { McpSharedModule } from '../mcp-shared/mcp-shared.module';
 import { PackingModule } from '../packing/packing.module';
@@ -59,6 +60,7 @@ import { MulterModule } from '@nestjs/platform-express';
     TodoModule,
     PackingModule,
     FilesModule,
+    AllowedFileTypesModule,
     ReservationsModule,
     DaysModule,
     PermissionsModule,

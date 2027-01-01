@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': '跨服务器导出',
+  'dashboard.transfer.code': '迁移码',
+  'dashboard.transfer.share': '导入需要文件和迁移码。关闭窗口前请保存迁移码，并与文件分开发送。',
+  'dashboard.transfer.invalidCode': '无法读取文件。请检查迁移码和目标站点支持的附件格式。',
   'dashboard.transfer.title': '导出或导入行程',
   'dashboard.transfer.plan': '行程设置、每日安排、地点、游程、住宿、备注与交通预订',
   'dashboard.transfer.files': '附件原件的独立副本',

@@ -1,6 +1,12 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Exporta a un altre servidor',
+  'dashboard.transfer.code': 'Codi de transferència',
+  'dashboard.transfer.share':
+    'Per importar calen el fitxer i el codi. Desa el codi abans de tancar i envia’l per separat.',
+  'dashboard.transfer.invalidCode':
+    'No es pot llegir el fitxer. Comprova el codi i els tipus d’adjunt admesos a la destinació.',
   'dashboard.transfer.title': 'Exporta o importa un viatge',
   'dashboard.transfer.plan': 'Ajustos, plans diaris, llocs, rutes, allotjaments, notes i reserves de transport',
   'dashboard.transfer.files': 'Còpies independents dels adjunts',

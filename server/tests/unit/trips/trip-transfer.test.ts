@@ -1,4 +1,5 @@
-import { type Archive, type Target } from '../../../src/nest/trips/trip-archive';
+import { parsePortableTrip } from '../../../src/nest/trips/portable-trip';
+import { exportArchive, openTrip, type Archive, type Target } from '../../../src/nest/trips/trip-archive';
 import { mapTicket, planTransfer } from '../../../src/nest/trips/trip-transfer-plan';
 
 import { describe, expect, it, vi } from 'vitest';
@@ -138,5 +139,73 @@ describe('settlements and receipt participants', () => {
     expect(() => mapTicket('{', remap)).toThrow('Invalid receipt');
     expect(() => mapTicket('{"items":[{"parts":["7"]}]}', remap)).toThrow('Invalid receipt participant');
     expect(remap).not.toHaveBeenCalled();
+  });
+});
+
+describe('validation of portable files before planning changes', () => {
+  const notes = {
+    ...source({
+      collab_notes: [],
+      collab_links: [{ id: 1, title: 'Station', url: 'https://example.test', pinned: 0 }],
+    }),
+    origin: 'a'.repeat(64),
+    sections: ['notes'],
+  };
+  it('requires the complete selected projection and rejects undeclared or repeated rows', () => {
+    expect(parsePortableTrip(notes)).toEqual(notes);
+    expect(() => parsePortableTrip({ ...notes, sections: ['notes', 'notes'] })).toThrow('Duplicate section');
+    expect(() => parsePortableTrip({ ...notes, rows: { collab_notes: [] } })).toThrow('Inconsistent selection');
+    expect(() => parsePortableTrip({ ...notes, rows: { ...notes.rows, days: [] } })).toThrow('Inconsistent selection');
+    expect(() => parsePortableTrip({ ...notes, rows: { ...notes.rows, users: [] } })).toThrow();
+    const link = notes.rows.collab_links?.[0];
+    const withLinks = (links: unknown[]) =>
+      parsePortableTrip({ ...notes, rows: { ...notes.rows, collab_links: links } });
+    expect(() => withLinks([link, link])).toThrow('Duplicate item');
+    expect(() => withLinks([{ ...link, trip_id: 8 }])).toThrow();
+    expect(() => withLinks([{ ...link, url: 'file:///tmp/sample' }])).toThrow();
+    expect(() => parsePortableTrip({ ...notes, contents: { '1': 'eA==' } })).toThrow('Unexpected attachment');
+  });
+  it('rejects a private item in a shared-only package and refuses missing attachment bytes', () => {
+    const item = {
+      id: 1,
+      name: 'Bag',
+      checked: 0,
+      category: null,
+      sort_order: 0,
+      weight_grams: null,
+      bag_id: null,
+      quantity: 1,
+      is_private: 1,
+      packed_quantity: 0,
+    };
+    const packing = { ...notes, sections: ['packing'], rows: { packing_bags: [], packing_items: [item] } };
+    expect(() => parsePortableTrip(packing)).toThrow('Unselected packing list');
+    expect(parsePortableTrip({ ...packing, sections: ['private'] }).rows.packing_items).toEqual([item]);
+    const file = {
+      id: 1,
+      original_name: 'pass.txt',
+      file_size: 1,
+      place_id: null,
+      reservation_id: null,
+      mime_type: null,
+      description: null,
+      note_id: null,
+      starred: 0,
+    };
+    const files = { ...notes, sections: ['files'], rows: { trip_files: [file], file_links: [] } };
+    expect(() => parsePortableTrip(files)).toThrow('Missing attachment');
+    expect(() =>
+      parsePortableTrip({
+        ...files,
+        rows: { ...files.rows, trip_files: [{ ...file, original_name: '../ticket.txt' }] },
+      }),
+    ).toThrow();
+  });
+  it('does not offer a download for a source with an incomplete projection', async () => {
+    await expect(exportArchive(source({}), 1, true)).rejects.toThrow('Trip data cannot be exported');
+  });
+  it('rejects a malformed code without falling back to the local installation key', async () => {
+    await expect(openTrip('TREK-TRIP-2.' + 'a'.repeat(60), 'short')).rejects.toThrow('Invalid trip archive');
+    await expect(openTrip('TREK-TRIP-1.' + 'a'.repeat(60), 'a'.repeat(43))).rejects.toThrow('Invalid trip archive');
   });
 });

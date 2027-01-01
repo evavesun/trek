@@ -1,6 +1,12 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Exportálás másik szerverre',
+  'dashboard.transfer.code': 'Átviteli kód',
+  'dashboard.transfer.share':
+    'Az importáláshoz a fájl és a kód is kell. Bezárás előtt mentsd el a kódot, és küldd el külön a fájltól.',
+  'dashboard.transfer.invalidCode':
+    'A fájl nem olvasható. Ellenőrizd a kódot és a célkiszolgálón engedélyezett melléklettípusokat.',
   'dashboard.transfer.title': 'Utazás exportálása vagy importálása',
   'dashboard.transfer.plan': 'Beállítások, napi tervek, helyek, túrák, szállások, jegyzetek és utazási foglalások',
   'dashboard.transfer.files': 'A mellékletek önálló másolatai',

@@ -1,6 +1,12 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Ekspor ke server lain',
+  'dashboard.transfer.code': 'Kode transfer',
+  'dashboard.transfer.share':
+    'Impor memerlukan file dan kode. Simpan kode sebelum menutup dan kirimkan secara terpisah dari file.',
+  'dashboard.transfer.invalidCode':
+    'File tidak dapat dibaca. Periksa kode dan jenis lampiran yang diizinkan di server tujuan.',
   'dashboard.transfer.title': 'Ekspor atau impor perjalanan',
   'dashboard.transfer.plan':
     'Pengaturan perjalanan, rencana harian, tempat, tur, penginapan, catatan dan pemesanan transportasi',

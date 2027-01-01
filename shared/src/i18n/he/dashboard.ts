@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'ייצוא לשרת אחר',
+  'dashboard.transfer.code': 'קוד העברה',
+  'dashboard.transfer.share': 'לייבוא דרושים הקובץ והקוד. יש לשמור את הקוד לפני הסגירה ולשלוח אותו בנפרד מהקובץ.',
+  'dashboard.transfer.invalidCode': 'לא ניתן לקרוא את הקובץ. יש לבדוק את הקוד ואת סוגי הקבצים המצורפים המותרים ביעד.',
   'dashboard.transfer.title': 'ייצוא או ייבוא טיול',
   'dashboard.transfer.plan': 'הגדרות הטיול, תכנון יומי, מקומות, סיורים, לינה, הערות והזמנות תחבורה',
   'dashboard.transfer.files': 'עותקים עצמאיים של קבצים מצורפים',

@@ -9,9 +9,9 @@ async function requireSynced(id: number) {
   if (await offlineDb.mutationQueue.where('tripId').equals(id).count()) throw new Error('unsynced');
 }
 export const tripTransferRepo = {
-  async download(id: number, sections: TripSection[]) {
+  async download(id: number, sections: TripSection[], portable = false) {
     await requireSynced(id);
-    return tripTransferApi.download(id, sections);
+    return tripTransferApi.download(id, sections, portable);
   },
   async preview(id: number, body: TripPreviewRequest) {
     await requireSynced(id);

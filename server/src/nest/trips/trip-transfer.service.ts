@@ -5,7 +5,7 @@ import { DomainError } from '../common/domain-error';
 import { legacyBoundIntegerText } from '../common/row-id';
 import { UnitOfWork } from '../database/unit-of-work';
 import { TripMembersService } from '../trip-members/trip-members.service';
-import { inOrder, openTrip, reviewKey, sealTrip, type Archive, type Target } from './trip-archive';
+import { exportArchive, inOrder, openTrip, reviewKey, type Archive, type Target } from './trip-archive';
 import { TripTransferFiles } from './trip-transfer-files';
 import { mapTicket, paymentActors, planTransfer, type Plan } from './trip-transfer-plan';
 import { InjectRepository } from '@mikro-orm/nestjs';
@@ -27,7 +27,7 @@ export class TripTransferService {
     return header;
   }
 
-  async exportTrip(id: number, owner: number, sections: TripSection[]) {
+  async exportTrip(id: number, owner: number, sections: TripSection[], portable = false) {
     const snapshot: Archive = await this.uow.transactional(async () => {
       const header = await this.header(id, owner);
       if (!sections.includes('plan')) {
@@ -58,7 +58,7 @@ export class TripTransferService {
       return { header, sections, rows, people, contents: {} };
     });
     await this.files.collect(snapshot);
-    return { archive: await sealTrip(snapshot) };
+    return exportArchive(snapshot, owner, portable);
   }
 
   private async target(id: number, owner: number, source: Archive): Promise<Target> {
@@ -70,7 +70,8 @@ export class TripTransferService {
   }
 
   private async prepare(id: number, owner: number, body: TripPreviewRequest) {
-    const source = await openTrip(body.archive);
+    const source = await openTrip(body.archive, body.transferCode);
+    if (source.origin) await this.files.validatePortable(source);
     const target = await this.uow.transactional(() => this.target(id, owner, source));
     const files =
       body.mode === 'append' && source.rows.trip_files?.length && target.rows.trip_files?.length

@@ -1,6 +1,11 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Başka bir sunucuya aktar',
+  'dashboard.transfer.code': 'Aktarım kodu',
+  'dashboard.transfer.share':
+    'İçe aktarmak için dosya ve kod gerekir. Kapatmadan önce kodu kaydedin ve dosyadan ayrı gönderin.',
+  'dashboard.transfer.invalidCode': 'Dosya okunamadı. Kodu ve hedef sunucuda izin verilen ek türlerini kontrol edin.',
   'dashboard.transfer.title': 'Geziyi dışa veya içe aktar',
   'dashboard.transfer.plan':
     'Gezi ayarları, günlük planlar, yerler, turlar, konaklamalar, notlar ve ulaşım rezervasyonları',

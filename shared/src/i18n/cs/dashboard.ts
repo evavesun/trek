@@ -1,6 +1,10 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Exportovat na jiný server',
+  'dashboard.transfer.code': 'Kód přenosu',
+  'dashboard.transfer.share': 'K importu potřebujete soubor i kód. Před zavřením kód uložte a odešlete jej zvlášť.',
+  'dashboard.transfer.invalidCode': 'Soubor nelze přečíst. Zkontrolujte kód a typy příloh povolené na cílovém serveru.',
   'dashboard.transfer.title': 'Export nebo import cesty',
   'dashboard.transfer.plan': 'Nastavení cesty, denní plány, místa, túry, ubytování, poznámky a rezervace dopravy',
   'dashboard.transfer.files': 'Samostatné kopie příloh',

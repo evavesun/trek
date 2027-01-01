@@ -5,7 +5,7 @@ import {
   type TransferRow as Row,
 } from '../../db/repositories/_shared/trip-transfer';
 import { DomainError } from '../common/domain-error';
-import type { Archive, Target } from './trip-archive';
+import { sourceNamespace, type Archive, type Target } from './trip-archive';
 import type { TripTransferMode } from '@trek/shared';
 
 const match: Record<SectionTable, string> = {
@@ -151,7 +151,8 @@ export function planTransfer(
   const known = new Map(target.links.map((link) => [link.source_key, link.target_id]));
   const mapped = new Map<string, number>();
   let next = -1;
-  const key = (kind: string, id: number) => [source.header.id, kind, id].join('/');
+  const namespace = sourceNamespace(source);
+  const key = (kind: string, id: number) => [namespace, kind, id].join('/');
   function associate(k: string, id: number) {
     mapped.set(k, id);
     if (known.get(k) !== id) plan.links.set(k, id);
@@ -160,7 +161,7 @@ export function planTransfer(
     const k = key('payer', sourceId);
     const previous = mapped.get(k) ?? known.get(k);
     if (previous && (previous < 0 || target.members.includes(previous))) return previous;
-    if (target.members.includes(sourceId)) return sourceId;
+    if (!source.origin && target.members.includes(sourceId)) return sourceId;
     const name = source.people.find((p) => p.id === sourceId)?.name;
     if (!name) throw new DomainError(409, 'A payment participant is unavailable');
     const temp = next--;
@@ -175,7 +176,7 @@ export function planTransfer(
     if (!rows) {
       if (!target.rows[table]?.length) continue;
       const available = byId(target.rows[table] ?? []);
-      const prefix = [source.header.id, table, ''].join('/');
+      const prefix = [namespace, table, ''].join('/');
       for (const [k, id] of known) if (k.startsWith(prefix) && available.has(id)) mapped.set(k, id);
       continue;
     }

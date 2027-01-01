@@ -6,7 +6,9 @@ import {
   ArrowUpFromLine,
   Briefcase,
   CalendarDays,
+  Check,
   CheckSquare,
+  Copy,
   FileText,
   LockKeyhole,
   NotebookText,
@@ -14,7 +16,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from '../../i18n';
 import type { Trip } from '../../types';
 import Modal from '../shared/Modal';
@@ -74,9 +76,118 @@ export default function TripTransfer({ trips, onImported, onCreate }: Props) {
   );
 }
 
+function ExportCode({ code, close }: { code: string; close: () => void }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      field.current?.focus();
+      field.current?.select();
+    }
+  }
+  return (
+    <Modal
+      isOpen
+      title={t('dashboard.transfer.code')}
+      onClose={close}
+      size="md"
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <button type="button" onClick={close} className="rounded-lg border border-edge-secondary px-3 py-2 text-body">
+            {t('common.close')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void copy()}
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-body font-medium text-accent-text"
+          >
+            {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+            {copied ? t('common.copied') : t('common.copy')}
+          </button>
+        </div>
+      }
+    >
+      <p className="text-body text-content-secondary">{t('dashboard.transfer.share')}</p>
+      <textarea
+        ref={field}
+        readOnly
+        value={code}
+        rows={2}
+        dir="ltr"
+        spellCheck={false}
+        autoComplete="off"
+        aria-label={t('dashboard.transfer.code')}
+        onFocus={(e) => e.currentTarget.select()}
+        className="mt-4 w-full resize-none break-all rounded-xl border border-edge-secondary bg-surface-tertiary p-3 font-mono text-body text-content"
+      />
+    </Modal>
+  );
+}
+
+function ImportFields({ form }: { form: ReturnType<typeof useTripTransfer> }) {
+  const { t, mode } = form;
+  return (
+    <>
+      <label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-edge-secondary bg-surface-tertiary p-4 focus-within:border-accent">
+        <FileText size={20} className="shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1 truncate">{form.file?.name ?? t('common.select') + ' .trek'}</span>
+        <input
+          type="file"
+          className="sr-only"
+          aria-label={t('common.select') + ' .trek'}
+          accept=".trek"
+          onChange={(e) => void form.readFile(e.target.files?.[0])}
+        />
+      </label>
+      {form.needsCode && (
+        <label className="block space-y-1.5 font-medium">
+          <span>{t('dashboard.transfer.code')}</span>
+          <input
+            type="password"
+            dir="ltr"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={form.inputCode}
+            onChange={(e) => form.setInputCode(e.target.value)}
+            className="block w-full min-w-0 rounded-xl border border-edge-secondary bg-surface-card px-3 py-2 font-mono text-content"
+          />
+        </label>
+      )}
+      <div className="space-y-2">
+        {(['append', 'replace'] as const).map((choice) => (
+          <label
+            key={choice}
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${mode === choice ? 'border-accent bg-surface-tertiary' : 'border-edge-secondary'}`}
+          >
+            <input
+              type="radio"
+              name="transfer-mode"
+              checked={mode === choice}
+              onChange={() => form.setMode(choice)}
+              className="mt-1"
+            />
+            <span>
+              <strong>{choice === 'append' ? t('dashboard.transfer.append') : t('dashboard.transfer.replace')}</strong>
+              <span className="mt-1 block text-caption leading-relaxed text-content-secondary">
+                {choice === 'append' ? t('dashboard.transfer.keep') : t('dashboard.transfer.warning')}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () => void }) {
   const form = useTripTransfer(trips, onClose, onImported);
   const { t, preview, importing, busy, mode, sections } = form;
+  if (form.savedCode) return <ExportCode code={form.savedCode} close={onClose} />;
   const join = (...parts: string[]) => parts.join(' · ');
   const labels: Record<TripSection, string> = {
     plan: t('dashboard.transfer.plan'),
@@ -155,47 +266,25 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                 ))}
               </select>
             </label>
-            <p className="text-caption leading-relaxed text-content-secondary">{t('dashboard.transfer.privacy')}</p>
             {importing ? (
-              <>
-                <label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-edge-secondary bg-surface-tertiary p-4 focus-within:border-accent">
-                  <FileText size={20} className="shrink-0" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">{form.file?.name ?? t('common.select') + ' .trek'}</span>
-                  <input
-                    type="file"
-                    className="sr-only"
-                    aria-label={t('common.select') + ' .trek'}
-                    accept=".trek"
-                    onChange={(e) => form.setFile(e.target.files?.[0])}
-                  />
-                </label>
-                <div className="space-y-2">
-                  {(['append', 'replace'] as const).map((choice) => (
-                    <label
-                      key={choice}
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${mode === choice ? 'border-accent bg-surface-tertiary' : 'border-edge-secondary'}`}
-                    >
-                      <input
-                        type="radio"
-                        name="transfer-mode"
-                        checked={mode === choice}
-                        onChange={() => form.setMode(choice)}
-                        className="mt-1"
-                      />
-                      <span>
-                        <strong>
-                          {choice === 'append' ? t('dashboard.transfer.append') : t('dashboard.transfer.replace')}
-                        </strong>
-                        <span className="mt-1 block text-caption leading-relaxed text-content-secondary">
-                          {choice === 'append' ? t('dashboard.transfer.keep') : t('dashboard.transfer.warning')}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </>
+              <ImportFields form={form} />
             ) : (
               <>
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-tertiary p-3">
+                  <span className="flex-1">
+                    <strong>{t('dashboard.transfer.portable')}</strong>
+                    <span className="mt-1 block text-caption leading-relaxed text-content-secondary">
+                      {form.portable ? t('dashboard.transfer.share') : t('dashboard.transfer.privacy')}
+                    </span>
+                  </span>
+                  <input
+                    role="switch"
+                    type="checkbox"
+                    checked={form.portable}
+                    onChange={(e) => form.setPortable(e.target.checked)}
+                    className="h-4 w-4 shrink-0"
+                  />
+                </label>
                 <div className="flex items-center justify-between">
                   <span className="text-caption text-content-secondary">
                     {sections.length} / {TRIP_SECTIONS.length}

@@ -11,13 +11,27 @@ const sections = z
   .max(TRIP_SECTIONS.length)
   .refine((keys) => new Set(keys).size === keys.length);
 export type TripSection = (typeof TRIP_SECTIONS)[number];
-export const tripExportRequestSchema = z.strictObject({ sections });
-const archive = z.string().min(50).max(TRIP_ARCHIVE_LIMIT).startsWith('TREK-TRIP-1.');
+export const tripExportRequestSchema = z.strictObject({ sections, portable: z.boolean().optional() });
+export const LOCAL_TRIP_PREFIX = 'TREK-TRIP-1.';
+export const PORTABLE_TRIP_PREFIX = 'TREK-TRIP-2.';
+const archive = z
+  .string()
+  .min(50)
+  .max(TRIP_ARCHIVE_LIMIT)
+  .refine((value) => value.startsWith(LOCAL_TRIP_PREFIX) || value.startsWith(PORTABLE_TRIP_PREFIX));
+const transferCode = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{43}$/)
+  .optional();
+const matchingFormat = (input: { archive: string; transferCode?: string }) =>
+  input.archive.startsWith(PORTABLE_TRIP_PREFIX) === (input.transferCode !== undefined);
 const mode = z.enum(['append', 'replace']);
 const receipt = z.string().regex(/^[a-f0-9]{64}$/);
-export const tripExportResponseSchema = z.object({ archive });
-export const tripPreviewRequestSchema = z.strictObject({ archive, mode });
-export const tripImportRequestSchema = tripPreviewRequestSchema.extend({ receipt });
+export const tripExportResponseSchema = z.strictObject({ archive, transferCode }).refine(matchingFormat);
+const preview = z.strictObject({ archive, transferCode, mode });
+export const tripPreviewRequestSchema = preview.refine(matchingFormat);
+export const tripImportRequestSchema = preview.extend({ receipt }).refine(matchingFormat);
+export type TripExportResponse = z.infer<typeof tripExportResponseSchema>;
 const total = z.number().int().nonnegative();
 export const tripPreviewResponseSchema = z.object({
   sections,

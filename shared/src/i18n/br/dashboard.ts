@@ -1,6 +1,12 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Exportar para outro servidor',
+  'dashboard.transfer.code': 'Código de transferência',
+  'dashboard.transfer.share':
+    'Para importar, é necessário ter o arquivo e o código. Salve o código antes de fechar e envie-o separadamente.',
+  'dashboard.transfer.invalidCode':
+    'Não foi possível ler o arquivo. Confira o código e os tipos de anexo aceitos no destino.',
   'dashboard.transfer.title': 'Exportar ou importar viagem',
   'dashboard.transfer.plan':
     'Configurações, roteiro diário, locais, passeios, estadias, notas e reservas de transporte',

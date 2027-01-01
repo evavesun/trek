@@ -1,6 +1,12 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.portable': 'Εξαγωγή σε άλλο διακομιστή',
+  'dashboard.transfer.code': 'Κωδικός μεταφοράς',
+  'dashboard.transfer.share':
+    'Η εισαγωγή απαιτεί το αρχείο και τον κωδικό. Αποθηκεύστε τον κωδικό πριν κλείσετε και στείλτε τον χωριστά.',
+  'dashboard.transfer.invalidCode':
+    'Δεν είναι δυνατή η ανάγνωση του αρχείου. Ελέγξτε τον κωδικό και τους αποδεκτούς τύπους συνημμένων στον προορισμό.',
   'dashboard.transfer.title': 'Εξαγωγή ή εισαγωγή ταξιδιού',
   'dashboard.transfer.plan':
     'Ρυθμίσεις, ημερήσιο πρόγραμμα, μέρη, εκδρομές, διαμονές, σημειώσεις και κρατήσεις μεταφοράς',

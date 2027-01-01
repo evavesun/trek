@@ -1,16 +1,22 @@
-import type { TripImportRequest, TripPreviewRequest, TripSection, TripTransferPreview } from '@trek/shared';
+import type {
+  TripExportResponse,
+  TripImportRequest,
+  TripPreviewRequest,
+  TripSection,
+  TripTransferPreview,
+} from '@trek/shared';
 import apiClient from './client';
 
 const url = (tripId: number) => `/trips/${tripId}/transfer`;
 
 export const tripTransferApi = {
-  async download(tripId: number, sections: TripSection[]) {
-    const result = await apiClient.post<{ archive: string }>(
+  async download(tripId: number, sections: TripSection[], portable: boolean) {
+    const result = await apiClient.post<TripExportResponse>(
       url(tripId) + '/export',
-      { sections },
+      { sections, portable },
       { timeout: 120000 }
     );
-    return result.data.archive;
+    return result.data;
   },
   async preview(tripId: number, body: TripPreviewRequest) {
     const result = await apiClient.post<TripTransferPreview>(url(tripId) + '/preview', body, { timeout: 120000 });
