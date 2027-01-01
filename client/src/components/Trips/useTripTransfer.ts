@@ -65,7 +65,9 @@ function usePhotoRange(sections: TripSection[]) {
   const enabled = sections.length === 1 && (sections[0] === 'pictures' || sections[0] === 'album');
   const range: TripPhotoRange | undefined =
     enabled && (first || last) ? [Number(first || 1), Number(last || 50000)] : undefined;
-  const valid = !range || (range.every((v) => Number.isInteger(v) && v >= 1 && v <= 50000) && range[0] <= range[1]);
+  const valid =
+    !range ||
+    (range.every((v) => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 50000) && range[0] <= range[1]);
   const clear = () => {
     setFirst('');
     setLast('');
