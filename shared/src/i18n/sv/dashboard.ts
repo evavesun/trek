@@ -30,8 +30,8 @@ const dashboard: TranslationStrings = {
     'Kan inte läsa ett foto. Kontrollera bilderna eller albumanslutningen och exportera igen.',
   'dashboard.transfer.large': 'Foton och bilagor får totalt vara 24 MB. Exportera i delar.',
   'dashboard.transfer.stale': 'Uppgifterna har ändrats. Förhandsgranska igen.',
-  'dashboard.transfer.failed':
-    'Överföringen misslyckades. Kontrollera att filen är hel, kommer från denna sida och att resan är din.',
+  'dashboard.transfer.failed': 'Överföringen misslyckades. Kontrollera filen och din åtkomst till resan.',
+  'dashboard.transfer.kept': 'De här uppgifterna behålls eftersom du saknar behörighet att ändra dem',
   'dashboard.title': 'Mina resor',
   'dashboard.subtitle.loading': 'Laddar resor...',
   'dashboard.subtitle.trips': '{count} resor ({archived} i arkivet)',

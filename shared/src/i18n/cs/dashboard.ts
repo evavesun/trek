@@ -26,8 +26,8 @@ const dashboard: TranslationStrings = {
   'dashboard.transfer.photoError': 'Fotku nelze přečíst. Zkontrolujte obrázky nebo připojení k albu a opakujte export.',
   'dashboard.transfer.large': 'Fotky a přílohy mají celkový limit 24 MB. Exportujte po částech.',
   'dashboard.transfer.stale': 'Data se změnila. Znovu zobrazte náhled.',
-  'dashboard.transfer.failed':
-    'Přenos selhal. Zkontrolujte, zda je soubor úplný, pochází z tohoto webu a cesta vám patří.',
+  'dashboard.transfer.failed': 'Přenos se nezdařil. Zkontrolujte soubor a přístup k cestě.',
+  'dashboard.transfer.kept': 'Bez oprávnění k úpravám zůstanou tyto údaje beze změny',
   'dashboard.title': 'Moje cesty',
   'dashboard.subtitle.loading': 'Načítání cest...',
   'dashboard.subtitle.trips': '{count} cest ({archived} v archivu)',

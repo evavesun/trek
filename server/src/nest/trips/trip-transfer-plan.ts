@@ -189,7 +189,21 @@ export function planTransfer(
   const mapped = new Map<string, number>();
   let next = -1;
   const namespace = sourceNamespace(source);
-  const key = (kind: string, id: number) => [namespace, kind, id].join('/');
+  const recipient = target.member ?? target.owner;
+  // Keep old owner keys and shared itinerary links, including those used by later photo-only imports.
+  const privateBags = new Set(
+    source.rows.packing_bags?.filter((row) => row.user_id != null).map((row) => Number(row.id)),
+  );
+  const privateItems = new Set(source.rows.packing_items?.filter((row) => row.is_private).map((row) => Number(row.id)));
+  const key = (kind: string, id: number) => {
+    const personal =
+      kind === 'categories' ||
+      kind === 'tags' ||
+      (kind === 'packing_bags' && privateBags.has(id)) ||
+      (kind === 'packing_items' && privateItems.has(id));
+    const prefix = personal && target.member !== undefined ? namespace + '/member-' + recipient : namespace;
+    return [prefix, kind, id].join('/');
+  };
   function associate(k: string, id: number) {
     mapped.set(k, id);
     if (known.get(k) !== id) plan.links.set(k, id);
@@ -269,7 +283,7 @@ export function planTransfer(
       }
       const actors = paymentActors(table, data);
       if (table === 'budget_settlements') for (const field of actors) data[field] = actor(Number(data[field]));
-      if (table === 'packing_bags' && data.user_id != null) data.user_id = target.owner;
+      if (table === 'packing_bags' && data.user_id != null) data.user_id = recipient;
       const options = matches.get(
         signature(table, data) + (table === 'places' ? (sourceTours.get(sourceId) ?? '') : ''),
       );
@@ -291,18 +305,18 @@ export function planTransfer(
       if (table !== 'budget_settlements') for (const field of actors) data[field] = actor(Number(data[field]));
       if (TRIP_ROWS.has(table)) data.trip_id = target.header.id;
       if (table === 'categories' || table === 'tags' || table === 'collab_notes' || table === 'collab_links')
-        data.user_id = target.owner;
-      if (table === 'packing_items' && data.is_private) data.owner_id = target.owner;
+        data.user_id = recipient;
+      if (table === 'packing_items' && data.is_private) data.owner_id = recipient;
       if (table === 'reservations' && data.metadata != null)
         data.metadata = mapTransit(data.metadata, (source) =>
           source > 0 ? mapped.get(key('day_assignments', source)) : undefined,
         );
       if (table === 'budget_items') data.ticket_json = mapTicket(data.ticket_json, actor);
       if (table === 'trip_files') {
-        data.uploaded_by = target.owner;
+        data.uploaded_by = recipient;
         plan.files.add(sourceId);
       }
-      if (mode === 'append' && table === 'days')
+      if ((mode === 'append' || target.keepSettings) && table === 'days')
         data.date = nextDate(target.header.start_date, Number(data.day_number));
       if (mode === 'append' && table === 'day_assignments' && Number(data.day_id) > 0) {
         const day = Number(data.day_id);

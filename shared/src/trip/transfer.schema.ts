@@ -57,6 +57,8 @@ export const tripPreviewResponseSchema = z.object({
   pictures: total.optional(),
   album: total.optional(),
   skippedPhotos: total.optional(),
+  keepSettings: z.boolean().optional(),
+  keepCover: z.boolean().optional(),
   guests: total,
   source: z.string(),
   target: z.string(),

@@ -29,8 +29,8 @@ const dashboard: TranslationStrings = {
     '写真を読み込めません。元の画像やアルバムの接続を確認して再度エクスポートしてください。',
   'dashboard.transfer.large': '写真と添付ファイルは合計24 MBまでです。分けてエクスポートしてください。',
   'dashboard.transfer.stale': '変更がありました。もう一度プレビューしてください。',
-  'dashboard.transfer.failed':
-    '処理できません。このサイトのファイルか、破損していないか、旅行の所有者かを確認してください。',
+  'dashboard.transfer.failed': '転送できませんでした。ファイルと旅行へのアクセス権を確認してください。',
+  'dashboard.transfer.kept': '編集権限がないため、次の項目は変更されません',
   'dashboard.title': 'マイ旅行',
   'dashboard.subtitle.loading': '旅行を読み込み中...',
   'dashboard.subtitle.trips': '{count}件の旅行（{archived}件アーカイブ）',

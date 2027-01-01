@@ -49,6 +49,10 @@ export interface Archive {
 export interface Target {
   header: Header;
   owner: number;
+  /** Only set for collaborators. Private rows and mappings belong to the importer. */
+  member?: number;
+  keepSettings?: boolean;
+  keepCover?: boolean;
   cover?: string | null;
   gallery?: Awaited<ReturnType<TripImportLinksRepository['privateAlbum']>>;
   rows: TransferRows;

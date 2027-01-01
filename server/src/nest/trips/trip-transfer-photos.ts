@@ -66,9 +66,10 @@ function limit(total: number) {
   if (total > 24 * 1024 * 1024) tooLarge();
 }
 
-export function albumKey(source: Archive, photo?: AlbumImage) {
+export function albumKey(source: Archive, member?: number, photo?: AlbumImage) {
   const group = photo?.legacy ? 'legacy' : 'album';
-  return [sourceNamespace(source), group, photo?.id ?? 0].join('/');
+  const namespace = sourceNamespace(source);
+  return [member === undefined ? namespace : namespace + '/member-' + member, group, photo?.id ?? 0].join('/');
 }
 
 function planPhotos(source: Archive, target: Target, plan: Plan, mode: TripTransferMode, allowed: string) {
@@ -88,7 +89,7 @@ function planPhotos(source: Archive, target: Target, plan: Plan, mode: TripTrans
     if ('data' in photo) check(photo.data, photo.credit !== undefined);
     const targetId = photo.id === 0 ? 0 : plan.places.get(photo.id);
     const current = targetId === 0 ? target.cover : existing.get(Number(targetId));
-    if (targetId === undefined || (current && mode === 'append')) {
+    if (targetId === undefined || (targetId === 0 && target.keepCover) || (current && mode === 'append')) {
       skipped++;
       continue;
     }
@@ -101,7 +102,7 @@ function planPhotos(source: Archive, target: Target, plan: Plan, mode: TripTrans
     const type = check(photo.data);
     if (Buffer.byteLength(photo.data, 'base64') > MAX_FILE_SIZE) tooLarge();
     if (!isUploadTypeAllowed('photo.' + (type === 'jpeg' ? 'jpg' : type), 'image/' + type, allowed)) invalid();
-    const previous = known.get(albumKey(source, photo));
+    const previous = known.get(albumKey(source, target.member, photo));
     if (previous && galleryIds.has(previous)) skipped++;
     else album.push(photo);
   }
@@ -111,6 +112,7 @@ function planPhotos(source: Archive, target: Target, plan: Plan, mode: TripTrans
     skipped,
     replaced,
     gallery: target.gallery,
+    member: target.member,
     uploads: pictures.some((p) => 'data' in p.photo) || album.length > 0,
   };
 }
@@ -299,11 +301,11 @@ export class TripTransferPhotos {
     await inOrder(stage.urls, ([place, url]) => this.repo.setArtwork(id, place === 0 ? 0 : resolve(place), url));
     if (!stage.names.size) return;
     const gallery = plan.gallery?.id ?? (await this.repo.newAlbum(id, owner, source.header.title));
-    if (!plan.gallery) await this.repo.remember(id, albumKey(source), gallery);
+    if (!plan.gallery) await this.repo.remember(id, albumKey(source, plan.member), gallery);
     let order = plan.gallery?.photos.reduce((last, p) => Math.max(last, p.sort_order ?? 0), -1) ?? -1;
     await inOrder(stage.names, async ([photo, name]) => {
       const inserted = await this.repo.albumPhoto(gallery, name, photo.caption, photo.takenAt, ++order);
-      await this.repo.remember(id, albumKey(source, photo), inserted);
+      await this.repo.remember(id, albumKey(source, plan.member, photo), inserted);
     });
   }
 }

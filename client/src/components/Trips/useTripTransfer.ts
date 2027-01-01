@@ -1,4 +1,5 @@
 import {
+  isPermissionKey,
   LOCAL_TRIP_PREFIX,
   PORTABLE_TRIP_PREFIX,
   TRIP_ARCHIVE_LIMIT,
@@ -17,7 +18,17 @@ import { useToast } from '../shared/Toast';
 
 function transferError(reason: unknown, needsCode: boolean, t: ReturnType<typeof useTranslation>['t']) {
   const message = reason instanceof Error ? reason.message : '';
-  const status = (reason as { response?: { status?: number } })?.response?.status;
+  const response = (reason as { response?: { status?: number; data?: { permission?: string; error?: string } } })
+    ?.response;
+  const status = response?.status;
+  if (status === 403) {
+    if (response?.data?.error === 'Uploads are disabled in demo mode')
+      return t('demo.welcome.limitsTitle') + ' · ' + t('demo.limit.uploads');
+    const permission = response?.data?.permission;
+    if (permission === 'add_guest') return t('perm.level.tripOwner') + ' · ' + t('members.addGuest');
+    const denied = t('trip.journal.errorForbidden');
+    return permission && isPermissionKey(permission) ? denied + ' ' + t(`perm.action.${permission}`) : denied;
+  }
   if (message === 'browser-settings') return t('dashboard.transfer.checkBrowser');
   if (message === 'offline') return t('common.needsConnection');
   else if (message === 'unsynced') return t('dashboard.transfer.pending');

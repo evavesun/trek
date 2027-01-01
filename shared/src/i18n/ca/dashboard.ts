@@ -29,8 +29,8 @@ const dashboard: TranslationStrings = {
     'No es pot llegir una foto. Comprova les imatges o la connexió amb l’àlbum i torna a exportar.',
   'dashboard.transfer.large': 'Les fotos i els adjunts tenen un límit total de 24 MB. Exporta per parts.',
   'dashboard.transfer.stale': 'Les dades han canviat. Torna a previsualitzar.',
-  'dashboard.transfer.failed':
-    'Ha fallat la transferència. Comprova que el fitxer és íntegre, prové d’aquest lloc i que el viatge és teu.',
+  'dashboard.transfer.failed': 'Ha fallat la transferència. Comprova el fitxer i l’accés al viatge.',
+  'dashboard.transfer.kept': 'Es conserven aquestes dades perquè no les pots editar',
   'dashboard.title': 'Els meus viatges',
   'dashboard.subtitle.loading': 'Carregant viatges...',
   'dashboard.subtitle.trips': '{count} viatges (arxivats: {archived})',

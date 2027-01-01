@@ -30,8 +30,8 @@ const dashboard: TranslationStrings = {
     'Foto non leggibile. Verifica le immagini o la connessione all’album e ripeti l’esportazione.',
   'dashboard.transfer.large': 'Foto e allegati non possono superare 24 MB in totale. Esporta in più parti.',
   'dashboard.transfer.stale': 'Dati modificati. Ripeti l’anteprima.',
-  'dashboard.transfer.failed':
-    'Trasferimento non riuscito. Controlla che il file sia integro, provenga da questo sito e il viaggio sia tuo.',
+  'dashboard.transfer.failed': 'Trasferimento non riuscito. Verifica il file e il tuo accesso al viaggio.',
+  'dashboard.transfer.kept': 'Questi dati rimarranno invariati perché non hai i permessi per modificarli',
   'dashboard.title': 'I miei Viaggi',
   'dashboard.subtitle.loading': 'Caricamento viaggi...',
   'dashboard.subtitle.trips': '{count} viaggi ({archived} in archivio)',

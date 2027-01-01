@@ -664,7 +664,14 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
   }
 
   /** A replacement keeps the trip identity, permissions, feeds, archive and uploads owned by other domains. */
-  async clearSelected(tripId: number, owner: number, selected: ReadonlySet<TripSection>, header: Header, now: string) {
+  async clearSelected(
+    tripId: number,
+    actor: number,
+    selected: ReadonlySet<TripSection>,
+    header: Header,
+    now: string,
+    settingsOwner: number | null,
+  ) {
     const db = this.db();
     if (selected.has('files')) {
       await db
@@ -690,7 +697,7 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
         .deleteFrom('packing_items')
         .where('trip_id', '=', tripId)
         .where('is_private', '=', 1)
-        .where('owner_id', '=', owner)
+        .where('owner_id', '=', actor)
         .execute();
     if (selected.has('packing')) {
       await db.deleteFrom('packing_items').where('trip_id', '=', tripId).where('is_private', '=', 0).execute();
@@ -703,6 +710,7 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
       await db.deleteFrom('day_accommodations').where('trip_id', '=', tripId).execute();
       await db.deleteFrom('days').where('trip_id', '=', tripId).execute();
       await db.deleteFrom('places').where('trip_id', '=', tripId).execute();
+      if (settingsOwner === null) return;
       await db
         .updateTable('trips')
         .set({
@@ -716,7 +724,7 @@ export class TripImportLinksRepository extends TrekRepository<TripImportLinks> {
           updated_at: now,
         })
         .where('id', '=', tripId)
-        .where('user_id', '=', owner)
+        .where('user_id', '=', settingsOwner)
         .execute();
     }
   }

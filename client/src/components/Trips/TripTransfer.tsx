@@ -319,6 +319,7 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                 {trips.map((trip) => (
                   <option key={trip.id} value={trip.id}>
                     {trip.title} · #{trip.id}
+                    {trip.is_owner === 0 ? ' · ' + t('dashboard.shared') : ''}
                     {trip.start_date ? ' · ' + trip.start_date : ''}
                   </option>
                 ))}
@@ -378,6 +379,16 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                 {preview.sections.map((s) => labels[s]).join(' / ')}
               </p>
             </div>
+            {(preview.keepSettings || preview.keepCover) && (
+              <div role="note" className="rounded-xl bg-surface-tertiary p-3">
+                <p>{t('dashboard.transfer.kept')}</p>
+                <strong>
+                  {[preview.keepSettings && t('trip.settings.title'), preview.keepCover && t('dashboard.coverImage')]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </strong>
+              </div>
+            )}
             <dl className="grid grid-cols-2 gap-2">
               {[
                 [t('budget.table.days'), preview.days],

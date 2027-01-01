@@ -237,7 +237,7 @@ export function useDashboard() {
   return {
     // cross-cutting
     demoMode, locale, t, navigate,
-    transferTrips: [...trips, ...archivedTrips].filter(trip => trip.is_owner === 1),
+    transferTrips: [...trips, ...archivedTrips],
     onImported: () => { void loadTrips(); loadSideData() },
     // data + derived
     spotlight, heroBundle, stats, upcoming, gridTrips, isLoading,
