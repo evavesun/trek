@@ -57,15 +57,17 @@ describe('ALL_ENTITIES', () => {
    * + trek_photo_signals, what a photo's pixels say, for picking photos for a book
    * + journey_book_revisions, the books a whole-book design replaced, for its undo
    * + trip_member_removals, who another member took off a trip, so its invite link refuses them
-   * + assistant_attachments, the files attached in the trip chat, kept with their conversation)
+   * + assistant_attachments, the files attached in the trip chat, kept with their conversation
+   * + trip_import_links, source items already matched to a destination trip)
    * is registered, and no two share a class name (a silent duplicate would
    * shadow one of them in `orm.getMetadata()`, exactly the kind of drift
    * `entity-schema-parity.test.ts` can't see — it iterates the metadata map,
    * which de-duplicates by class name).
    */
-  it('ENT-003: exactly 165 entities, every class name unique', () => {
-    expect(ALL_ENTITIES.length).toBe(165);
+  it('ENT-003: exactly 166 entities, every class name unique', () => {
+    expect(ALL_ENTITIES.length).toBe(166);
     const names = ALL_ENTITIES.map((s) => s.meta.className);
+    expect(names).toContain('TripImportLinks');
     expect(new Set(names).size).toBe(names.length);
   });
 
