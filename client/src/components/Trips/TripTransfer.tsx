@@ -1,4 +1,4 @@
-import { TRIP_SECTIONS, type TripSection } from '@trek/shared';
+import { TRIP_SECTIONS, type TripSection, type TripTransferPreview } from '@trek/shared';
 import {
   ArrowDownToLine,
   ArrowLeftRight,
@@ -240,6 +240,21 @@ function PortableOption({ form }: { form: ReturnType<typeof useTripTransfer> }) 
   );
 }
 
+function PreservedTripFields({ preview }: { preview: TripTransferPreview }) {
+  const { t } = useTranslation();
+  const fields = [
+    preview.keepSettings && t('trip.settings.title'),
+    preview.keepCover && t('dashboard.coverImage'),
+  ].filter(Boolean);
+  if (!fields.length) return null;
+  return (
+    <div role="note" className="rounded-xl bg-surface-tertiary p-3">
+      <p>{t('dashboard.transfer.kept')}</p>
+      <strong>{fields.join(' · ')}</strong>
+    </div>
+  );
+}
+
 function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () => void }) {
   const form = useTripTransfer(trips, onClose, onImported);
   const { t, preview, importing, busy, mode, sections } = form;
@@ -379,16 +394,7 @@ function TransferDialog({ trips, onClose, onImported }: Props & { onClose: () =>
                 {preview.sections.map((s) => labels[s]).join(' / ')}
               </p>
             </div>
-            {(preview.keepSettings || preview.keepCover) && (
-              <div role="note" className="rounded-xl bg-surface-tertiary p-3">
-                <p>{t('dashboard.transfer.kept')}</p>
-                <strong>
-                  {[preview.keepSettings && t('trip.settings.title'), preview.keepCover && t('dashboard.coverImage')]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </strong>
-              </div>
-            )}
+            <PreservedTripFields preview={preview} />
             <dl className="grid grid-cols-2 gap-2">
               {[
                 [t('budget.table.days'), preview.days],
