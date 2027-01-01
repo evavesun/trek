@@ -139,6 +139,7 @@ import { TrekPhotosSchema } from './TrekPhotos.entity';
 import { TripAlbumLinksSchema } from './TripAlbumLinks.entity';
 import { TripDocumentLinksSchema } from './TripDocumentLinks.entity';
 import { TripFilesSchema } from './TripFiles.entity';
+import { TripImportLinksSchema } from './TripImportLinks.entity';
 import { TripInviteTokensSchema } from './TripInviteTokens.entity';
 import { TripJournalLinkMembersSchema } from './TripJournalLinkMembers.entity';
 import { TripJournalLinksSchema } from './TripJournalLinks.entity';
@@ -306,6 +307,7 @@ export const ALL_ENTITIES: readonly EntitySchema[] = [
   TripAlbumLinksSchema,
   TripDocumentLinksSchema,
   TripFilesSchema,
+  TripImportLinksSchema,
   TripInviteTokensSchema,
   TripJournalLinkMembersSchema,
   TripJournalLinksSchema,

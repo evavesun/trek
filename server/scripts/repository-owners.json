@@ -140,6 +140,7 @@
   "TripAlbumLinks": "memories",
   "TripDocumentLinks": "doc-sync",
   "TripFiles": "files",
+  "TripImportLinks": "trips",
   "TripInviteTokens": "trip-invite",
   "TripJournalLinkMembers": "journey",
   "TripJournalLinks": "journey",

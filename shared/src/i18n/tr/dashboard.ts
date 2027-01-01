@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': 'Geziyi dışa veya içe aktar',
+  'dashboard.transfer.plan': 'Gezi ayarları, günlük planlar, yerler, turlar, konaklamalar, notlar ve ulaşım rezervasyonları',
+  'dashboard.transfer.files': 'Eklerin bağımsız kopyaları',
+  'dashboard.transfer.target': 'Hedef gezi',
+  'dashboard.transfer.append': 'Yalnız eksik öğeleri ekle',
+  'dashboard.transfer.keep': 'Mevcut öğeler ve düzenlemeler değişmez.',
+  'dashboard.transfer.replace': 'Tümünü değiştir',
+  'dashboard.transfer.warning': 'İçe aktarmadan önce dosyadaki bölümlerin temizleneceğini ve bağlantıların kaldırılabileceğini anlıyorum. Geri alınamaz.',
+  'dashboard.transfer.privacy': 'Dosyaya sahip herkes seçilen verileri bu TREK sitesine aktarabilir. Yalnızca güvendiğiniz kişilerle paylaşın.',
+  'dashboard.transfer.guests': 'Oturum açamayan misafir olarak eklenen ödeme katılımcıları',
+  'dashboard.transfer.pending': 'Önce gezinin çevrimdışı değişikliklerini eşitleyin.',
+  'dashboard.transfer.large': 'Dosya çok büyük. Daha az bölüm seçin. Eklerin toplam sınırı 24 MB.',
+  'dashboard.transfer.stale': 'Veriler değişti. Tekrar önizleyin.',
+  'dashboard.transfer.failed': 'Aktarım başarısız. Dosyanın sağlam ve bu siteden olduğunu, gezinin size ait olduğunu doğrulayın.',
   'dashboard.title': 'Seyahatlerim',
   'dashboard.subtitle.loading': 'Seyahatler yükleniyor...',
   'dashboard.subtitle.trips': '{count} seyahat ({archived} arşivde)',

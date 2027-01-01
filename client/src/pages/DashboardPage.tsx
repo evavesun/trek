@@ -1,3 +1,4 @@
+import TripTransfer from '../components/Trips/TripTransfer'
 import React from 'react'
 import { useTranslation } from '../i18n'
 import Navbar from '../components/Layout/Navbar'
@@ -101,7 +102,7 @@ function DashboardPageDesktop(): React.ReactElement {
   // Page = wiring container: all state, data loading and mutations live in the
   // useDashboard data hook; this component only renders what it returns.
   const {
-    demoMode, locale, t, navigate,
+    demoMode, locale, t, navigate, transferTrips, onImported,
     spotlight, heroBundle, stats, upcoming, gridTrips, isLoading,
     loadError, retryLoad,
     tripFilter, setTripFilter, viewMode, toggleViewMode,
@@ -174,7 +175,10 @@ function DashboardPageDesktop(): React.ReactElement {
 
             <section>
               <div className="sec-head">
-                <h3 className="sec-title">{t('dashboard.title')}</h3>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="sec-title">{t('dashboard.title')}</h3>
+                  <TripTransfer trips={transferTrips} onImported={onImported} onCreate={() => { setEditingTrip(null); setShowForm(true) }} />
+                </div>
                 <div className="sec-tools">
                   {/* Trip search (#2190): every trip, by title, date or a place on it */}
                   <label className={`dash-search${search.active ? ' on' : ''}`}>

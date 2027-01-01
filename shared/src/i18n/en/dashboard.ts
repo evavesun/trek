@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': 'Export or import a trip',
+  'dashboard.transfer.plan': 'Trip settings, daily plans, places, tours, stays, notes and transport bookings',
+  'dashboard.transfer.files': 'Attachments as independent copies',
+  'dashboard.transfer.target': 'Destination trip',
+  'dashboard.transfer.append': 'Add missing items only',
+  'dashboard.transfer.keep': 'Keep existing items and edits unchanged.',
+  'dashboard.transfer.replace': 'Replace all',
+  'dashboard.transfer.warning': 'I understand the included sections will be cleared before import. Related links may be removed. This cannot be undone.',
+  'dashboard.transfer.privacy': 'Anyone with the file can import the selected data on this TREK site. Only share it with people you trust.',
+  'dashboard.transfer.guests': 'Payment participants added as guests without login access',
+  'dashboard.transfer.pending': 'Sync offline changes for this trip first.',
+  'dashboard.transfer.large': 'File too large. Export fewer sections. Attachments are limited to 24 MB in total.',
+  'dashboard.transfer.stale': 'Data changed. Preview again.',
+  'dashboard.transfer.failed': 'Transfer failed. Check the file is intact, from this site, and that you own the trip.',
   'dashboard.title': 'My Trips',
   'dashboard.subtitle.loading': 'Loading trips...',
   'dashboard.subtitle.trips': '{count} trips ({archived} archived)',

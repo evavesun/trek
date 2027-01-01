@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': 'Exporta o importa un viatge',
+  'dashboard.transfer.plan': 'Ajustos, plans diaris, llocs, rutes, allotjaments, notes i reserves de transport',
+  'dashboard.transfer.files': 'Còpies independents dels adjunts',
+  'dashboard.transfer.target': 'Viatge de destinació',
+  'dashboard.transfer.append': 'Afegeix només el que falta',
+  'dashboard.transfer.keep': 'Es conserven els elements i els canvis existents.',
+  'dashboard.transfer.replace': 'Substitueix-ho tot',
+  'dashboard.transfer.warning': 'Entenc que les seccions incloses es buidaran abans d’importar i es poden perdre enllaços. No es pot desfer.',
+  'dashboard.transfer.privacy': 'Qui tingui el fitxer pot importar la selecció en aquest lloc TREK. Comparteix-lo només amb persones de confiança.',
+  'dashboard.transfer.guests': 'Participants dels pagaments afegits com a convidats sense accés',
+  'dashboard.transfer.pending': 'Sincronitza primer els canvis fora de línia del viatge.',
+  'dashboard.transfer.large': 'Fitxer massa gran. Exporta menys seccions. Màxim de 24 MB d’adjunts en total.',
+  'dashboard.transfer.stale': 'Les dades han canviat. Torna a previsualitzar.',
+  'dashboard.transfer.failed': 'Ha fallat la transferència. Comprova que el fitxer és íntegre, prové d’aquest lloc i que el viatge és teu.',
   'dashboard.title': 'Els meus viatges',
   'dashboard.subtitle.loading': 'Carregant viatges...',
   'dashboard.subtitle.trips': '{count} viatges (arxivats: {archived})',

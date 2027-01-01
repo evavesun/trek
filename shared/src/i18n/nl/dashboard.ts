@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': 'Reis exporteren of importeren',
+  'dashboard.transfer.plan': 'Reisinstellingen, dagplannen, plaatsen, tochten, verblijf, notities en vervoerboekingen',
+  'dashboard.transfer.files': 'Losse kopieën van bijlagen',
+  'dashboard.transfer.target': 'Doelreis',
+  'dashboard.transfer.append': 'Alleen ontbrekende items toevoegen',
+  'dashboard.transfer.keep': 'Bestaande items en wijzigingen blijven behouden.',
+  'dashboard.transfer.replace': 'Alles vervangen',
+  'dashboard.transfer.warning': 'Ik begrijp dat de opgenomen onderdelen eerst worden gewist en dat koppelingen verloren kunnen gaan. Dit is definitief.',
+  'dashboard.transfer.privacy': 'Iedereen met het bestand kan de selectie op deze TREK-site importeren. Deel het alleen met mensen die je vertrouwt.',
+  'dashboard.transfer.guests': 'Deelnemers aan betalingen toegevoegd als gasten zonder toegang',
+  'dashboard.transfer.pending': 'Synchroniseer eerst de offline wijzigingen voor deze reis.',
+  'dashboard.transfer.large': 'Bestand te groot. Exporteer minder onderdelen. Bijlagen samen maximaal 24 MB.',
+  'dashboard.transfer.stale': 'Gegevens gewijzigd. Bekijk het voorbeeld opnieuw.',
+  'dashboard.transfer.failed': 'Overdracht mislukt. Controleer of het bestand intact is, van deze site komt en de reis van jou is.',
   'dashboard.title': 'Mijn reizen',
   'dashboard.subtitle.loading': 'Reizen laden...',
   'dashboard.subtitle.trips': '{count} reizen ({archived} gearchiveerd)',

@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': '여행 내보내기 및 가져오기',
+  'dashboard.transfer.plan': '여행 설정, 일별 계획, 장소, 투어, 숙소, 메모 및 교통 예약',
+  'dashboard.transfer.files': '첨부 파일의 독립 사본',
+  'dashboard.transfer.target': '가져올 대상 여행',
+  'dashboard.transfer.append': '없는 항목만 추가',
+  'dashboard.transfer.keep': '기존 항목과 수정 내용을 유지합니다.',
+  'dashboard.transfer.replace': '모두 덮어쓰기',
+  'dashboard.transfer.warning': '가져오기 전에 포함된 항목이 삭제되고 관련 링크도 사라질 수 있으며 실행 취소할 수 없음을 이해합니다.',
+  'dashboard.transfer.privacy': '파일을 가진 누구나 이 TREK 사이트에서 선택한 데이터를 가져올 수 있습니다. 신뢰하는 사람에게만 공유하세요.',
+  'dashboard.transfer.guests': '로그인할 수 없는 게스트로 추가할 정산 참여자',
+  'dashboard.transfer.pending': '먼저 이 여행의 오프라인 변경 사항을 동기화하세요.',
+  'dashboard.transfer.large': '파일이 너무 큽니다. 나눠서 내보내세요. 첨부 파일은 총 24 MB까지 가능합니다.',
+  'dashboard.transfer.stale': '내용이 바뀌었습니다. 다시 미리 보세요.',
+  'dashboard.transfer.failed': '전송 실패. 이 사이트의 온전한 파일이며 본인 소유 여행인지 확인하세요.',
   'dashboard.title': '내 여행',
   'dashboard.subtitle.loading': '여행 불러오는 중...',
   'dashboard.subtitle.trips': '{count}개 여행 ({archived}개 보관됨)',

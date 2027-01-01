@@ -1,0 +1,378 @@
+import { BudgetItemPayers } from '../../src/db/entities/BudgetItemPayers.entity';
+import { BudgetItems } from '../../src/db/entities/BudgetItems.entity';
+import { DayAccommodations } from '../../src/db/entities/DayAccommodations.entity';
+import { DayAssignments } from '../../src/db/entities/DayAssignments.entity';
+import { DayNotes } from '../../src/db/entities/DayNotes.entity';
+import { Days } from '../../src/db/entities/Days.entity';
+import { PackingBags } from '../../src/db/entities/PackingBags.entity';
+import { PackingItems } from '../../src/db/entities/PackingItems.entity';
+import { Places } from '../../src/db/entities/Places.entity';
+import { Reservations } from '../../src/db/entities/Reservations.entity';
+import { TodoItems } from '../../src/db/entities/TodoItems.entity';
+import { Tours } from '../../src/db/entities/Tours.entity';
+import { TripFiles } from '../../src/db/entities/TripFiles.entity';
+import { TripMembers } from '../../src/db/entities/TripMembers.entity';
+import { Trips } from '../../src/db/entities/Trips.entity';
+import { Users } from '../../src/db/entities/Users.entity';
+import { TripImportLinksRepository } from '../../src/db/repositories/TripImportLinks.repository';
+import { DomainError } from '../../src/nest/common/domain-error';
+import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
+import { RealtimeModule } from '../../src/nest/realtime/realtime.module';
+import { StorageService } from '../../src/nest/storage/storage.service';
+import { openTrip } from '../../src/nest/trips/trip-archive';
+import { TripsModule } from '../../src/nest/trips/trips.module';
+import { createSnapshotTestDb } from '../helpers/db-mock';
+import { makeDayAssignment } from '../helpers/factories/itinerary';
+import { makePlace } from '../helpers/factories/places';
+import { deleteRows, findRow, findRows, insertRow, updateRows } from '../helpers/factories/rows';
+import { makeTrip, makeDay } from '../helpers/factories/trips';
+import { makeUser } from '../helpers/factories/users';
+import { createTestMikroOrmModule, createTestOrm, type TestOrm } from '../helpers/test-orm';
+import { TestUnitOfWorkModule } from '../helpers/test-uow';
+import { sessionCookie } from './harness';
+import { type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { TRIP_SECTIONS } from '@trek/shared';
+
+import cookieParser from 'cookie-parser';
+import { ZodValidationPipe } from 'nestjs-zod';
+import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import { Readable } from 'node:stream';
+import request from 'supertest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+
+describe('trip transfer between different accounts', () => {
+  let orm: TestOrm;
+  let app: INestApplication;
+  let server: Server;
+  let storage: StorageService;
+  let a: number;
+  let b: number;
+  const temporary = new Set<string>();
+  const post = (trip: number, user: number, method: string, data: object) =>
+    request(server)
+      .post('/api/trips/' + trip + '/transfer/' + method)
+      .set('Cookie', sessionCookie(user))
+      .send(data);
+  beforeAll(async () => {
+    const db = createSnapshotTestDb();
+    orm = await createTestOrm(db);
+    await Promise.all(
+      [1, 2, 3].map((id) => makeUser(orm, { id, username: 'sample' + id, email: 'sample' + id + '@example.test' })),
+    );
+    const ref = await Test.createTestingModule({
+      imports: [
+        await TestUnitOfWorkModule.forRoot(db),
+        await createTestMikroOrmModule(db),
+        RealtimeModule,
+        TripsModule,
+      ],
+    }).compile();
+    app = ref.createNestApplication();
+    app.use(cookieParser());
+    app.useGlobalFilters(new TrekExceptionFilter());
+    app.useGlobalPipes(new ZodValidationPipe());
+    await app.init();
+    await app.listen(0, '127.0.0.1');
+    server = app.getHttpServer();
+    storage = app.get(StorageService);
+    a = (await makeTrip(orm, 1, { title: 'A' })).id;
+    b = (await makeTrip(orm, 2, { title: 'B' })).id;
+    await insertRow(orm, TripMembers, { trip: a, user: 3, invitedByRef: 1 });
+  });
+  afterAll(async () => {
+    await Promise.all([...temporary].map((key) => storage.delete('files', key)));
+    await app?.close();
+    await orm?.close();
+  });
+
+  it('rejects a member, unreviewed changes, forged files and stale or cross-mode previews', async () => {
+    await post(a, 3, 'export', { sections: ['plan'] }).expect(403);
+    await post(a, 2, 'export', { sections: ['plan'] }).expect(404);
+    await post(a, 1, 'export', { sections: [] }).expect(400);
+    const exp = await post(a, 1, 'export', { sections: ['todos'] }).expect(200);
+    const archive = String(exp.body.archive);
+    const body = { archive, mode: 'replace' };
+    await post(b, 2, 'preview', { ...body, archive: archive + 'a' }).expect(400);
+    await post(b, 2, 'import', body).expect(400);
+    const preview = await post(b, 2, 'preview', body).expect(200);
+    const reviewed = { ...body, receipt: preview.body.receipt };
+    await post(b, 2, 'import', { ...reviewed, mode: 'append' }).expect(409);
+    await insertRow(orm, TodoItems, { trip: b, name: 'Changed after preview' });
+    await post(b, 2, 'import', reviewed).expect(409);
+    expect(await findRows(orm, TodoItems, { trip: b })).toHaveLength(1);
+  });
+
+  it('copies the complete selected trip, remaps relationships and lets B download the independent attachment', async () => {
+    const day = await makeDay(orm, a, { title: 'A day' });
+    const place = await makePlace(orm, a, { name: 'Station', lat: 35, lng: 135 });
+    await insertRow(orm, Tours, { place: place.id, tourTypeRef: 'hike' });
+    const stop = await makeDayAssignment(orm, day.id, place.id, { leg_transport_mode: 'walk' });
+    await insertRow(orm, DayNotes, { day: day.id, trip: a, text: 'Meet at platform 7' });
+    const stay = await insertRow(orm, DayAccommodations, {
+      trip: a,
+      place: place.id,
+      startDay: day.id,
+      endDay: day.id,
+      notes: 'Check in',
+    });
+    const booking = await insertRow(orm, Reservations, {
+      trip: a,
+      day: day.id,
+      place: place.id,
+      assignment: stop.id,
+      accommodation_id: String(stay),
+      title: 'Rail ticket',
+      type: 'train',
+    });
+    const item = await insertRow(orm, BudgetItems, {
+      trip: a,
+      name: 'Train',
+      total_price: 50,
+      reservation: booking,
+      paidByUser: 1,
+      ticket_json: JSON.stringify({ items: [{ name: 'Adult', price: '50', parts: [1, 3] }] }),
+    });
+    await insertRow(orm, BudgetItemPayers, { budgetItem: item, user: 1, amount: 50 });
+    await insertRow(orm, PackingItems, { trip: a, name: 'Passport', owner: 1, is_private: 1 });
+    await insertRow(orm, PackingItems, { trip: a, name: 'Hidden', owner: 3, is_private: 1 });
+    await insertRow(orm, PackingItems, { trip: a, name: 'Bag' });
+    await insertRow(orm, TodoItems, { trip: a, name: 'Reserve' });
+    const filename = randomUUID() + '.txt';
+    temporary.add(filename);
+    await storage.put('files', filename, Readable.from([Buffer.from('sample ticket')]));
+    await insertRow(orm, TripFiles, {
+      trip: a,
+      filename,
+      original_name: 'ticket.txt',
+      reservation: booking,
+      file_size: 13,
+      mime_type: 'text/plain',
+    });
+    const exp = await post(a, 1, 'export', { sections: TRIP_SECTIONS }).expect(200);
+    const body = { archive: exp.body.archive, mode: 'replace' };
+    const preview = await post(b, 2, 'preview', body).expect(200);
+    expect(preview.body).toMatchObject({
+      target: 'B',
+      source: 'A',
+      guests: 2,
+      files: 1,
+      packing: 2,
+      tours: 1,
+      assignments: 1,
+    });
+    expect((await findRow(orm, Trips, { id: b }))?.title).toBe('B');
+    await storage.delete('files', filename);
+    temporary.delete(filename);
+    await post(b, 2, 'import', { ...body, receipt: preview.body.receipt }).expect(200);
+    const copied = await findRow(orm, TripFiles, { trip: b });
+    if (!copied) throw new Error('Missing imported copied');
+    expect(copied).toBeTruthy();
+    temporary.add(copied.filename);
+    expect(copied.filename).not.toBe(filename);
+    const fileUrl = '/api/trips/' + b + '/files/' + copied.id + '/download';
+    const download = await request(server).get(fileUrl).set('Cookie', sessionCookie(2)).expect(200);
+    expect(download.text ?? Buffer.from(download.body as Uint8Array).toString()).toBe('sample ticket');
+    await request(server).get(fileUrl).set('Cookie', sessionCookie(1)).expect(404);
+    expect(await findRow(orm, Trips, { id: b })).toMatchObject({ title: 'A', user_id: 2 });
+    expect(await findRows(orm, PackingItems, { trip: b })).toHaveLength(2);
+    expect(await findRow(orm, PackingItems, { trip: b, is_private: 1 })).toMatchObject({
+      owner_id: 2,
+      name: 'Passport',
+    });
+    const placeB = await findRow(orm, Places, { trip: b });
+    if (!placeB) throw new Error('Missing imported placeB');
+    const dayB = await findRow(orm, Days, { trip: b });
+    if (!dayB) throw new Error('Missing imported dayB');
+    expect(await findRow(orm, Tours, { place: placeB.id })).toBeTruthy();
+    expect(await findRow(orm, DayNotes, { trip: b })).toMatchObject({ day_id: dayB.id, text: 'Meet at platform 7' });
+    const stopB = await findRow(orm, DayAssignments, { day: dayB.id });
+    if (!stopB) throw new Error('Missing imported stopB');
+    expect(stopB).toMatchObject({ place_id: placeB.id, leg_transport_mode: 'walk' });
+    const stayB = await findRow(orm, DayAccommodations, { trip: b });
+    if (!stayB) throw new Error('Missing imported stayB');
+    const bookingB = await findRow(orm, Reservations, { trip: b });
+    if (!bookingB) throw new Error('Missing imported bookingB');
+    expect(Number(bookingB.accommodation_id)).toBe(stayB.id);
+    expect(copied.reservation_id).toBe(bookingB.id);
+    expect(bookingB.assignment_id).toBe(stopB.id);
+    const cost = await findRow(orm, BudgetItems, { trip: b });
+    if (!cost) throw new Error('Missing imported cost');
+    const payer = await findRow(orm, BudgetItemPayers, { budgetItem: cost.id });
+    if (!payer) throw new Error('Missing imported payer');
+    expect(payer.amount).toBe(50);
+    const receiptGuest = await findRow(orm, Users, { is_guest: 1, display_name: 'sample3' });
+    expect(receiptGuest?.id).toBeGreaterThan(3);
+    expect(JSON.parse(cost.ticket_json ?? 'null')).toEqual({
+      items: [{ name: 'Adult', price: '50', parts: [payer.user_id, receiptGuest?.id] }],
+    });
+    expect(await findRow(orm, Users, { id: payer.user_id })).toMatchObject({ is_guest: 1, display_name: 'sample1' });
+    expect(await findRows(orm, TodoItems, { trip: b })).toHaveLength(1);
+    const append = { ...body, mode: 'append' };
+    const again = await post(b, 2, 'preview', append).expect(200);
+    expect(again.body).toMatchObject({ adds: 0, guests: 0, removes: 0 });
+    await post(b, 2, 'import', { ...append, receipt: again.body.receipt }).expect(200);
+  });
+
+  it('allows the new account to import even after the source account and original bytes are gone', async () => {
+    const { user } = await makeUser(orm, { username: 'former', email: 'former@example.test' });
+    const src = (await makeTrip(orm, user.id, { title: 'Former trip' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'New account' })).id;
+    const filename = randomUUID() + '.txt';
+    temporary.add(filename);
+    await storage.put('files', filename, Readable.from([Buffer.from('portable')]));
+    await insertRow(orm, TripFiles, {
+      trip: src,
+      filename,
+      uploadedByRef: user.id,
+      original_name: 'pass.txt',
+      mime_type: 'text/plain',
+      file_size: 8,
+    });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Personal list', owner: user.id, is_private: 1 });
+    await insertRow(orm, BudgetItems, { trip: src, name: 'Fare', total_price: 24, paidByUser: user.id });
+    const exp = await post(src, user.id, 'export', { sections: TRIP_SECTIONS }).expect(200);
+    await storage.delete('files', filename);
+    temporary.delete(filename);
+    await deleteRows(orm, Trips, { id: src });
+    await deleteRows(orm, Users, { id: user.id });
+    expect(await findRow(orm, Users, { id: user.id })).toBeFalsy();
+    const data = { archive: exp.body.archive, mode: 'replace' };
+    const preview = await post(dst, 2, 'preview', data).expect(200);
+    expect(preview.body).toMatchObject({ files: 1, packing: 1, budget: 1, guests: 1 });
+    await post(dst, 2, 'import', { ...data, receipt: preview.body.receipt }).expect(200);
+    const file = await findRow(orm, TripFiles, { trip: dst });
+    if (!file) throw new Error('Missing independent file');
+    temporary.add(file.filename);
+    expect(file.uploaded_by).toBe(2);
+    const downloaded = await request(server)
+      .get('/api/trips/' + dst + '/files/' + file.id + '/download')
+      .set('Cookie', sessionCookie(2))
+      .expect(200);
+    expect(downloaded.text ?? Buffer.from(downloaded.body as Uint8Array).toString()).toBe('portable');
+    expect(await findRow(orm, PackingItems, { trip: dst })).toMatchObject({ owner_id: 2, is_private: 1 });
+    expect(await findRow(orm, Users, { display_name: 'former' })).toMatchObject({ is_guest: 1 });
+  });
+
+  it('matches attachments by content and reconnects a later files-only delivery to an imported booking', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Train' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Train copy' })).id;
+    const reservation = await insertRow(orm, Reservations, { trip: src, title: 'Seat 15', type: 'train' });
+    async function attach(trip: number, text: string) {
+      const filename = randomUUID() + '.txt';
+      temporary.add(filename);
+      await storage.put('files', filename, Readable.from([Buffer.from(text)]));
+      await insertRow(orm, TripFiles, {
+        trip,
+        filename,
+        original_name: 'ticket.txt',
+        file_size: text.length,
+        ...(trip === src ? { reservation } : {}),
+      });
+    }
+    await attach(src, '15-A');
+    await attach(src, '15-B');
+    await attach(dst, '15-A');
+    await attach(dst, '15-C');
+    const add = async (sections: string[]) => {
+      const exp = await post(src, 1, 'export', { sections }).expect(200);
+      const data = { archive: exp.body.archive, mode: 'append' };
+      const preview = await post(dst, 2, 'preview', data).expect(200);
+      await post(dst, 2, 'import', { ...data, receipt: preview.body.receipt }).expect(200);
+      return preview.body;
+    };
+    await add(['plan']);
+    expect(await add(['files'])).toMatchObject({ adds: 1, skips: 1 });
+    const files = await findRows(orm, TripFiles, { trip: dst });
+    for (const file of files) temporary.add(file.filename);
+    expect(files).toHaveLength(3);
+    const booking = await findRow(orm, Reservations, { trip: dst });
+    expect(booking?.id).not.toBe(reservation);
+    expect(files.filter((f) => f.reservation_id === booking?.id)).toHaveLength(1);
+    expect(await add(['files'])).toMatchObject({ adds: 0, skips: 2 });
+  });
+
+  it('scopes packing exports and preserves the other lists during replacement', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Packing source', description: 'Plan only' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Packing destination' })).id;
+    const bag = await insertRow(orm, PackingBags, { trip: src, name: 'Carry-on', user: 1 });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Medicine', owner: 1, is_private: 1, bag });
+    await insertRow(orm, PackingItems, { trip: src, name: 'Map' });
+    await insertRow(orm, PackingItems, { trip: dst, name: 'Keep shared' });
+    await insertRow(orm, PackingItems, { trip: dst, name: 'Previous', owner: 2, is_private: 1 });
+    await insertRow(orm, PackingItems, { trip: dst, name: 'Other member', owner: 3, is_private: 1 });
+    const shared = await post(src, 1, 'export', { sections: ['packing'] }).expect(200);
+    const decoded = await openTrip(shared.body.archive);
+    expect(decoded.header.description).toBeNull();
+    expect(decoded.rows.packing_bags).toEqual([]);
+    expect(decoded.rows.packing_items?.map((p) => p.name)).toEqual(['Map']);
+    const exp = await post(src, 1, 'export', { sections: ['private'] }).expect(200);
+    const data = { archive: exp.body.archive, mode: 'replace' };
+    const preview = await post(dst, 2, 'preview', data).expect(200);
+    expect(preview.body).toMatchObject({ packing: 1, removes: 1 });
+    await post(dst, 2, 'import', { ...data, receipt: preview.body.receipt }).expect(200);
+    expect((await findRows(orm, PackingItems, { trip: dst })).map((p) => p.name).sort()).toEqual([
+      'Keep shared',
+      'Medicine',
+      'Other member',
+    ]);
+    const copiedBag = await findRow(orm, PackingBags, { trip: dst });
+    expect(copiedBag).toMatchObject({ name: 'Carry-on', user_id: 2 });
+    expect(await findRow(orm, PackingItems, { trip: dst, name: 'Medicine' })).toMatchObject({
+      bag_id: copiedBag?.id,
+      owner_id: 2,
+      is_private: 1,
+    });
+    expect((await findRow(orm, Trips, { id: dst }))?.title).toBe('Packing destination');
+  });
+
+  it('restores the previous data if insertion fails after the replacement started', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Rollback source' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Rollback destination' })).id;
+    await insertRow(orm, TodoItems, { trip: src, name: 'New' });
+    await insertRow(orm, TodoItems, { trip: dst, name: 'Keep me' });
+    const exp = await post(src, 1, 'export', { sections: ['todos'] }).expect(200);
+    const data = { archive: exp.body.archive, mode: 'replace' };
+    const preview = await post(dst, 2, 'preview', data).expect(200);
+    const fail = vi
+      .spyOn(TripImportLinksRepository.prototype, 'add')
+      .mockRejectedValueOnce(new DomainError(409, 'Simulated conflict'));
+    try {
+      await post(dst, 2, 'import', { ...data, receipt: preview.body.receipt }).expect(409);
+      expect(fail).toHaveBeenCalledOnce();
+    } finally {
+      fail.mockRestore();
+    }
+    expect((await findRows(orm, TodoItems, { trip: dst })).map((t) => t.name)).toEqual(['Keep me']);
+  });
+
+  it('adds only missing items across later exports regardless of renames on both sides', async () => {
+    const src = (await makeTrip(orm, 1, { title: 'Source' })).id;
+    const dst = (await makeTrip(orm, 2, { title: 'Keep title' })).id;
+    await makeDay(orm, src, { title: 'Day A' });
+    await makeDay(orm, dst, { title: 'Keep day' });
+    await insertRow(orm, TodoItems, { trip: src, name: 'First' });
+    await insertRow(orm, TodoItems, { trip: dst, name: 'First' });
+    await insertRow(orm, TodoItems, { trip: dst, name: 'B only' });
+    const transfer = async () => {
+      const exp = await post(src, 1, 'export', { sections: ['plan', 'todos'] }).expect(200);
+      const data = { archive: exp.body.archive, mode: 'append' };
+      const preview = await post(dst, 2, 'preview', data).expect(200);
+      await post(dst, 2, 'import', { ...data, receipt: preview.body.receipt }).expect(200);
+    };
+    await transfer();
+    await updateRows(orm, TodoItems, { trip: src, name: 'First' }, { name: 'A edited' });
+    await updateRows(orm, TodoItems, { trip: dst, name: 'First' }, { name: 'B edited' });
+    await insertRow(orm, TodoItems, { trip: src, name: 'New' });
+    await transfer();
+    await transfer();
+    expect((await findRows(orm, TodoItems, { trip: dst })).map((r) => r.name).sort()).toEqual([
+      'B edited',
+      'B only',
+      'New',
+    ]);
+    expect((await findRow(orm, Days, { trip: dst }))?.title).toBe('Keep day');
+    expect((await findRow(orm, Trips, { id: dst }))?.title).toBe('Keep title');
+  });
+});

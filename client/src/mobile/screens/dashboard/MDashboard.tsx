@@ -1,3 +1,4 @@
+import TripTransfer from '../../../components/Trips/TripTransfer'
 import React, { useEffect, useState } from 'react'
 import {
   Archive, ArchiveRestore, ArrowRight, Bell, CalendarDays, CalendarPlus, Copy,
@@ -43,7 +44,7 @@ interface CardAction {
  */
 export default function MDashboard(): React.ReactElement {
   const {
-    demoMode, locale, t, navigate,
+    demoMode, locale, t, navigate, transferTrips, onImported,
     spotlight, upcoming, gridTrips, isLoading, loadError, retryLoad,
     tripFilter, setTripFilter, viewMode, toggleViewMode,
     showForm, setShowForm, editingTrip, setEditingTrip,
@@ -119,6 +120,7 @@ export default function MDashboard(): React.ReactElement {
     }
     return (
       <>
+        <div className="mt-3 flex justify-end"><TripTransfer trips={transferTrips} onImported={onImported} onCreate={openCreate} /></div>
         <div className="mt-[14px] flex items-center gap-[7px]">
           {/* The chips scroll inside their own box on narrow viewports or large
               system font scales; without it this row was the widest thing on

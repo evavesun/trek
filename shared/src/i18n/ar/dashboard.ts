@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': 'تصدير رحلة أو استيرادها',
+  'dashboard.transfer.plan': 'إعدادات الرحلة والخطط اليومية والأماكن والجولات والإقامة والملاحظات وحجوزات النقل',
+  'dashboard.transfer.files': 'نسخ مستقلة من المرفقات',
+  'dashboard.transfer.target': 'الرحلة المستهدفة',
+  'dashboard.transfer.append': 'إضافة العناصر الناقصة فقط',
+  'dashboard.transfer.keep': 'الاحتفاظ بالعناصر والتعديلات الحالية دون تغيير.',
+  'dashboard.transfer.replace': 'استبدال الكل',
+  'dashboard.transfer.warning': 'أفهم أن الأقسام الموجودة في الملف ستُمسح قبل الاستيراد وقد تُحذف الروابط المرتبطة بها. لا يمكن التراجع عن ذلك.',
+  'dashboard.transfer.privacy': 'يمكن لمن يملك الملف استيراد البيانات المحددة على موقع TREK هذا. شاركه فقط مع من تثق بهم.',
+  'dashboard.transfer.guests': 'المشاركون في الدفع الذين سيُضافون كضيوف دون إمكانية تسجيل الدخول',
+  'dashboard.transfer.pending': 'زامن أولًا تغييرات الرحلة التي أجريتها دون اتصال.',
+  'dashboard.transfer.large': 'الملف كبير جدًا. صدّر أقسامًا أقل. الحد الإجمالي للمرفقات 24 ميغابايت.',
+  'dashboard.transfer.stale': 'تغيّرت البيانات. راجع المعاينة مجددًا.',
+  'dashboard.transfer.failed': 'تعذر النقل. تحقق من سلامة الملف وأن مصدره هذا الموقع وأنك مالك الرحلة.',
   'dashboard.title': 'رحلاتي',
   'dashboard.subtitle.loading': 'جارٍ تحميل الرحلات...',
   'dashboard.subtitle.trips': '{count} رحلة ({archived} مؤرشفة)',

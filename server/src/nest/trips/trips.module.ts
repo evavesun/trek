@@ -1,3 +1,4 @@
+import { TripImportLinks } from '../../db/entities/TripImportLinks.entity';
 import { PluginGuardsModule } from '../../nest-rpc/plugin-guards.module';
 import { AccommodationsModule } from '../accommodations/accommodations.module';
 import { AddonsModule } from '../addons/addons.module';
@@ -25,12 +26,16 @@ import { TripReadModelModule } from '../trip-read-model/trip-read-model.module';
 import { UnsplashModule } from '../unsplash/unsplash.module';
 import { VacayModule } from '../vacay/vacay.module';
 import { TripPromptsMcp } from './trip-prompts.mcp';
+import { TripTransferFiles } from './trip-transfer-files';
+import { TripTransferController } from './trip-transfer.controller';
+import { TripTransferService } from './trip-transfer.service';
 import { TripWritesService } from './trip-writes.service';
 import { TripsController } from './trips.controller';
 import { MAX_COVER_SIZE, TRIP_COVER_FILE_FILTER } from './trips.controller';
 import { TripsMcp } from './trips.mcp';
 import { TripsRpc } from './trips.rpc';
 import { TripsService } from './trips.service';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 
@@ -38,6 +43,7 @@ import { MulterModule } from '@nestjs/platform-express';
  *  not capture the nested sub-domain mounts (collab, files, ...). */
 @Module({
   imports: [
+    MikroOrmModule.forFeature([TripImportLinks]),
     MulterModule.registerAsync({
       imports: [StorageModule],
       inject: [StorageService],
@@ -73,8 +79,16 @@ import { MulterModule } from '@nestjs/platform-express';
     TripReadModelModule,
     SettingsModule,
   ],
-  controllers: [TripsController],
-  providers: [TripsService, TripWritesService, TripsMcp, TripPromptsMcp, TripsRpc],
+  controllers: [TripsController, TripTransferController],
+  providers: [
+    TripTransferService,
+    TripTransferFiles,
+    TripsService,
+    TripWritesService,
+    TripsMcp,
+    TripPromptsMcp,
+    TripsRpc,
+  ],
   // Exported for FeedsModule (ICS feeds) and PluginsModule (RPC host injection).
   exports: [TripsService],
 })

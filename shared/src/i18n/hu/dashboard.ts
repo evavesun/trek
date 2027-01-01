@@ -1,6 +1,20 @@
 import type { TranslationStrings } from '../types';
 
 const dashboard: TranslationStrings = {
+  'dashboard.transfer.title': 'Utazás exportálása vagy importálása',
+  'dashboard.transfer.plan': 'Beállítások, napi tervek, helyek, túrák, szállások, jegyzetek és utazási foglalások',
+  'dashboard.transfer.files': 'A mellékletek önálló másolatai',
+  'dashboard.transfer.target': 'Célutazás',
+  'dashboard.transfer.append': 'Csak a hiányzók hozzáadása',
+  'dashboard.transfer.keep': 'A meglévő elemek és módosítások változatlanok maradnak.',
+  'dashboard.transfer.replace': 'Összes felülírása',
+  'dashboard.transfer.warning': 'Tudomásul veszem, hogy az érintett részek importálás előtt törlődnek, és a kapcsolatok elveszhetnek. Ez nem vonható vissza.',
+  'dashboard.transfer.privacy': 'A fájllal bárki importálhatja a kijelölt adatokat ezen a TREK-oldalon. Csak megbízható emberekkel ossza meg.',
+  'dashboard.transfer.guests': 'Az elszámoláshoz belépés nélküli vendégként hozzáadott résztvevők',
+  'dashboard.transfer.pending': 'Előbb szinkronizálja az utazás offline módosításait.',
+  'dashboard.transfer.large': 'Túl nagy fájl. Exportáljon kevesebb részt. A mellékletek összmérete legfeljebb 24 MB.',
+  'dashboard.transfer.stale': 'Az adatok módosultak. Nézze meg újra az előnézetet.',
+  'dashboard.transfer.failed': 'Az átvitel sikertelen. Ellenőrizze, hogy a fájl ép, erről a webhelyről származik és az utazás az Öné.',
   'dashboard.title': 'Utazásaim',
   'dashboard.subtitle.loading': 'Utazások betöltése...',
   'dashboard.subtitle.trips': '{count} utazás ({archived} archivált)',
