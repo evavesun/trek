@@ -1,6 +1,6 @@
 import { parsePortableTrip } from '../../../src/nest/trips/portable-trip';
 import { exportArchive, openTrip, type Archive, type Target } from '../../../src/nest/trips/trip-archive';
-import { mapTicket, planTransfer } from '../../../src/nest/trips/trip-transfer-plan';
+import { mapTicket, mapTransit, planTransfer } from '../../../src/nest/trips/trip-transfer-plan';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -207,5 +207,43 @@ describe('validation of portable files before planning changes', () => {
   it('rejects a malformed code without falling back to the local installation key', async () => {
     await expect(openTrip('TREK-TRIP-2.' + 'a'.repeat(60), 'short')).rejects.toThrow('Invalid trip archive');
     await expect(openTrip('TREK-TRIP-1.' + 'a'.repeat(60), 'a'.repeat(43))).rejects.toThrow('Invalid trip archive');
+  });
+});
+
+describe('manual transit assignment references', () => {
+  it.each(['append', 'replace'] as const)('maps both ends during %s and preserves times and notes', (mode) => {
+    const metadata = JSON.stringify({
+      extra: 'keep',
+      manual_transit: { version: 1, from_assignment_id: 50, to_assignment_id: 51, duration_minutes: 40 },
+    });
+    const data = source({
+      days: [{ id: 1, day_number: 1 }],
+      places: [
+        { id: 10, name: 'A' },
+        { id: 11, name: 'B' },
+      ],
+      day_assignments: [
+        { id: 50, day_id: 1, place_id: 10, order_index: 0 },
+        { id: 51, day_id: 1, place_id: 11, order_index: 1 },
+      ],
+      reservations: [{ id: 5, day_id: 1, title: 'Transit', metadata, notes: 'platform', reservation_time: '09:00' }],
+    });
+    const plan = planTransfer(data, destination(), mode);
+    const stops = plan.inserts.filter((i) => i.table === 'day_assignments');
+    const row = plan.inserts.find((i) => i.table === 'reservations')!.data;
+    expect(row).toMatchObject({ notes: 'platform', reservation_time: '09:00' });
+    const result = mapTransit(row.metadata, (id) => stops.findIndex((v) => v.temp === id) + 300);
+    expect(JSON.parse(String(result))).toEqual({
+      extra: 'keep',
+      manual_transit: { version: 1, from_assignment_id: 300, to_assignment_id: 301, duration_minutes: 40 },
+    });
+    expect(data.rows.reservations![0].metadata).toBe(metadata);
+  });
+  it('leaves unanchored records intact and marks dangling references ambiguous', () => {
+    const plain = '{"manual_transit":{"version":1,"duration_minutes":14}}';
+    expect(mapTransit(plain, () => undefined)).toBe(plain);
+    expect(
+      JSON.parse(String(mapTransit('{"manual_transit":{"version":1,"from_assignment_id":2}}', () => undefined))),
+    ).toEqual({ manual_transit: { version: 1, ambiguous: true } });
   });
 });

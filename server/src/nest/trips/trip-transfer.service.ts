@@ -7,7 +7,7 @@ import { UnitOfWork } from '../database/unit-of-work';
 import { TripMembersService } from '../trip-members/trip-members.service';
 import { exportArchive, inOrder, openTrip, reviewKey, type Archive, type Target } from './trip-archive';
 import { TripTransferFiles } from './trip-transfer-files';
-import { mapTicket, paymentActors, planTransfer, type Plan } from './trip-transfer-plan';
+import { mapTicket, mapTransit, paymentActors, planTransfer, type Plan } from './trip-transfer-plan';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
 import type { TripImportRequest, TripPreviewRequest, TripSection, TripTransferPreview } from '@trek/shared';
@@ -152,6 +152,7 @@ export class TripTransferService {
       }
       if (item.table === 'reservations' && row.accommodation_id != null)
         row.accommodation_id = legacyBoundIntegerText(Number(row.accommodation_id));
+      if (item.table === 'reservations' && row.metadata != null) row.metadata = mapTransit(row.metadata, resolve);
       if (item.table === 'budget_items') row.ticket_json = mapTicket(row.ticket_json, resolve);
       if (item.table === 'trip_files') {
         const name = names.get(item.sourceId);
